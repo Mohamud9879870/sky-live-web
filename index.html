@@ -44,9 +44,39 @@
       margin: 0 auto;
       min-height: 100vh;
       position: relative;
-      background: rgba(9, 13, 28, 0.82);
+      background: rgba(9, 13, 28, 0.84);
       border-left: 1px solid rgba(255, 255, 255, 0.06);
       border-right: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    /* Room Themes / Wallpapers */
+    .room-stage-wrap {
+      border-radius: 16px;
+      padding: 10px;
+      margin-bottom: 12px;
+      border: 1px solid rgba(246, 196, 83, 0.25);
+      transition: background 0.3s ease;
+    }
+    .theme-royal {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(124, 58, 237, 0.42), transparent 65%),
+        linear-gradient(180deg, rgba(22, 27, 62, 0.96), rgba(10, 14, 32, 0.98));
+    }
+    .theme-gold {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(246, 196, 83, 0.32), transparent 65%),
+        linear-gradient(180deg, rgba(44, 30, 12, 0.95), rgba(13, 14, 26, 0.98));
+    }
+    .theme-neon {
+      background:
+        radial-gradient(circle at 80% 10%, rgba(34, 211, 238, 0.32), transparent 60%),
+        radial-gradient(circle at 20% 20%, rgba(236, 72, 153, 0.28), transparent 60%),
+        linear-gradient(180deg, rgba(14, 24, 54, 0.96), rgba(8, 12, 26, 0.98));
+    }
+    .theme-ocean {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.28), transparent 65%),
+        linear-gradient(180deg, rgba(10, 38, 48, 0.96), rgba(7, 15, 28, 0.98));
     }
 
     .topbar {
@@ -56,8 +86,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 10px 12px;
+      gap: 6px;
+      padding: 10px 10px;
       background: rgba(8, 12, 26, 0.95);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
@@ -66,43 +96,47 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       font-weight: 800;
-      font-size: 16px;
+      font-size: 14px;
       color: var(--gold);
+      white-space: nowrap;
     }
 
     .coins-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       background: linear-gradient(135deg, rgba(246, 196, 83, 0.22), rgba(217, 155, 38, 0.12));
       border: 1px solid var(--gold);
       color: var(--gold);
-      padding: 5px 10px;
+      padding: 5px 8px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
+      white-space: nowrap;
     }
 
-    .top-actions { display: flex; gap: 6px; }
+    .top-actions { display: flex; gap: 5px; }
 
     .btn {
       border: none;
       border-radius: 10px;
-      padding: 7px 11px;
-      font-size: 12px;
+      padding: 7px 9px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
       transition: 0.2s;
       color: var(--text);
       background: var(--bg-soft);
+      white-space: nowrap;
     }
 
     .btn:hover { transform: translateY(-1px); opacity: 0.95; }
     .btn-gold { background: linear-gradient(135deg, var(--gold), var(--gold-2)); color: #161004; }
     .btn-purple { background: linear-gradient(135deg, var(--purple), #5b21b6); color: #fff; }
     .btn-green { background: linear-gradient(135deg, #16a34a, var(--green)); color: #fff; }
+    .btn-cyan { background: linear-gradient(135deg, #0891b2, var(--cyan)); color: #05131a; }
 
     .screen { display: none; padding: 12px; animation: fadeIn 0.2s ease; }
     .screen.active { display: block; }
@@ -128,6 +162,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
     }
 
     .login-box {
@@ -243,12 +278,19 @@
       margin-bottom: 10px;
     }
 
+    .room-tools-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
     .mic-stages { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
     .stage-btn {
       padding: 7px;
       border-radius: 10px;
-      background: var(--bg-soft);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(7, 10, 22, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       color: var(--muted);
       font-size: 12px;
       font-weight: 700;
@@ -260,13 +302,13 @@
       border-color: var(--gold);
     }
 
-    .mics-grid { display: grid; gap: 8px; margin-bottom: 12px; }
+    .mics-grid { display: grid; gap: 8px; margin-bottom: 6px; }
     .mics-9 { grid-template-columns: repeat(3, 1fr); }
     .mics-12 { grid-template-columns: repeat(4, 1fr); }
     .mics-16 { grid-template-columns: repeat(4, 1fr); }
 
     .mic-seat {
-      background: rgba(255, 255, 255, 0.04);
+      background: rgba(7, 10, 22, 0.52);
       border: 1px solid rgba(246, 196, 83, 0.24);
       border-radius: 14px;
       padding: 8px 5px;
@@ -275,7 +317,7 @@
       transition: 0.18s;
     }
     .mic-seat:hover { border-color: var(--gold); }
-    .mic-seat.occupied { background: rgba(124, 58, 237, 0.18); border-color: var(--cyan); }
+    .mic-seat.occupied { background: rgba(124, 58, 237, 0.22); border-color: var(--cyan); }
     .mic-seat.locked { opacity: 0.65; border-color: var(--red); }
 
     .seat-circle {
@@ -294,17 +336,17 @@
     .seat-num { font-size: 9px; color: var(--muted); }
 
     .chat-box {
-      max-height: 155px;
+      height: 245px;
       overflow-y: auto;
-      background: rgba(5, 8, 19, 0.75);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 12px;
-      padding: 8px;
-      margin-bottom: 8px;
-      font-size: 12px;
+      background: rgba(5, 8, 19, 0.85);
+      border: 1px solid rgba(246, 196, 83, 0.2);
+      border-radius: 14px;
+      padding: 10px;
+      margin-bottom: 10px;
+      font-size: 13px;
     }
-    .chat-msg { margin-bottom: 6px; line-height: 1.45; }
-    .chat-sender { color: var(--gold); font-weight: 700; }
+    .chat-msg { margin-bottom: 8px; line-height: 1.55; }
+    .chat-sender { color: var(--gold); font-weight: 800; }
     .chat-system { color: var(--cyan); font-weight: 700; }
 
     .profile-header { display: flex; align-items: center; gap: 12px; }
@@ -353,12 +395,24 @@
     }
     .gift-item.selected { border-color: var(--gold); background: rgba(246, 196, 83, 0.16); }
 
-    .games-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
-    .game-card {
-      background: linear-gradient(135deg, rgba(124, 58, 237, 0.22), rgba(246, 196, 83, 0.12));
-      border: 1px solid rgba(246, 196, 83, 0.25);
+    .topup-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+    .topup-card {
+      background: linear-gradient(135deg, rgba(22, 163, 74, 0.16), rgba(246, 196, 83, 0.12));
+      border: 1px solid rgba(34, 197, 94, 0.35);
       border-radius: 13px;
       padding: 10px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .topup-coins { color: var(--gold); font-weight: 800; font-size: 13px; }
+    .topup-price { color: #4ade80; font-weight: 700; font-size: 11px; margin-top: 3px; }
+
+    .games-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .game-card {
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.24), rgba(246, 196, 83, 0.12));
+      border: 1px solid rgba(246, 196, 83, 0.25);
+      border-radius: 13px;
+      padding: 9px 6px;
       text-align: center;
       cursor: pointer;
     }
@@ -432,12 +486,41 @@
       <div class="brand">✨ Sky Live</div>
       <div class="coins-pill" id="coinsDisplay">🪙 15,000</div>
       <div class="top-actions">
+        <button class="btn btn-green" onclick="togglePanel('globalTopupPanel')">⚡ شحن</button>
         <button class="btn btn-gold" onclick="showScreen('login')">دخول</button>
         <button class="btn" onclick="showScreen('profile')">حسابي</button>
       </div>
     </header>
 
     <div class="toast" id="toastBox"></div>
+
+    <!-- Cheap Coins Topup Box (Available from Topbar) -->
+    <div style="padding: 8px 12px 0;">
+      <div class="panel-box" id="globalTopupPanel" style="display:none; margin-bottom:4px;">
+        <div class="section-title">
+          <span>⚡ شحن الكوينزات الرخيص</span>
+          <button class="btn" onclick="togglePanel('globalTopupPanel')">إغلاق</button>
+        </div>
+        <div class="topup-grid">
+          <div class="topup-card" onclick="buyCoins(1000, '$0.25')">
+            <div class="topup-coins">🪙 +1,000 كوينز</div>
+            <div class="topup-price">فقط $0.25 (رخيص جدًا)</div>
+          </div>
+          <div class="topup-card" onclick="buyCoins(3500, '$0.50')">
+            <div class="topup-coins">🪙 +3,500 كوينز</div>
+            <div class="topup-price">فقط $0.50</div>
+          </div>
+          <div class="topup-card" onclick="buyCoins(8000, '$1.00')">
+            <div class="topup-coins">🪙 +8,000 كوينز</div>
+            <div class="topup-price">فقط $1.00</div>
+          </div>
+          <div class="topup-card" onclick="buyCoins(20000, '$2.00')">
+            <div class="topup-coins">🪙 +20,000 كوينز</div>
+            <div class="topup-price">فقط $2.00 (باقة الملوك)</div>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <!-- 1. Login Screen -->
     <section class="screen" id="screen-login">
@@ -533,13 +616,61 @@
         🍀 العمده حصل على 500 مرة في Lucky • أرسل admin الرايقة هدية x1
       </div>
 
-      <div class="card" style="padding:10px;">
+      <div class="room-stage-wrap theme-royal" id="roomStageWrap">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
           <div>
             <strong id="activeRoomTitle" style="font-size:14px;">ديوانية سكاي لايف</strong>
             <div style="font-size:11px; color:var(--muted);" id="activeRoomHost">المضيف: أبو مسلم</div>
           </div>
           <button class="btn" onclick="showScreen('lobby')">← خروج للغرف</button>
+        </div>
+
+        <div class="room-tools-bar">
+          <button class="btn btn-cyan" onclick="togglePanel('musicDrawer')">🎵 موسيقى الهاتف</button>
+          <button class="btn btn-purple" onclick="togglePanel('wallpaperDrawer')">🖼️ خلفية الغرفة</button>
+          <button class="btn btn-green" onclick="togglePanel('roomTopupDrawer')">⚡ شحن رخيص</button>
+        </div>
+
+        <div class="panel-box" id="musicDrawer" style="display:none; margin-bottom:10px;">
+          <div class="section-title">
+            <span>🎵 ملف موسيقى الهاتف</span>
+            <span style="font-size:11px; color:var(--cyan);" id="musicStatus">جاهز</span>
+          </div>
+          <input type="file" accept="audio/*" class="input" id="audioFileInput" onchange="loadAudioFile(event)" style="margin-bottom:8px;" />
+          <div style="font-size:12px; color:var(--muted); margin-bottom:6px;" id="trackTitle">لم يتم اختيار ملف صوتي بعد</div>
+          <audio id="audioPlayer" controls style="width:100%; height:34px;"></audio>
+        </div>
+
+        <div class="panel-box" id="wallpaperDrawer" style="display:none; margin-bottom:10px;">
+          <div class="section-title">🖼️ اختر خلفية الغرفة</div>
+          <div class="filter-row" style="margin-bottom:0;">
+            <div class="chip active" onclick="setRoomWallpaper('theme-royal', this)">ليلي بنفسجي</div>
+            <div class="chip" onclick="setRoomWallpaper('theme-gold', this)">سماء ذهبية</div>
+            <div class="chip" onclick="setRoomWallpaper('theme-neon', this)">شفق نيون</div>
+            <div class="chip" onclick="setRoomWallpaper('theme-ocean', this)">أفق زمردي</div>
+          </div>
+        </div>
+
+        <div class="panel-box" id="roomTopupDrawer" style="display:none; margin-bottom:10px;">
+          <div class="section-title">⚡ شحن كوينزات رخيص داخل الغرفة</div>
+          <div class="topup-grid">
+            <div class="topup-card" onclick="buyCoins(1000, '$0.25')">
+              <div class="topup-coins">🪙 +1,000 كوينز</div>
+              <div class="topup-price">فقط $0.25</div>
+            </div>
+            <div class="topup-card" onclick="buyCoins(3500, '$0.50')">
+              <div class="topup-coins">🪙 +3,500 كوينز</div>
+              <div class="topup-price">فقط $0.50</div>
+            </div>
+            <div class="topup-card" onclick="buyCoins(8000, '$1.00')">
+              <div class="topup-coins">🪙 +8,000 كوينز</div>
+              <div class="topup-price">فقط $1.00</div>
+            </div>
+            <div class="topup-card" onclick="buyCoins(20000, '$2.00')">
+              <div class="topup-coins">🪙 +20,000 كوينز</div>
+              <div class="topup-price">فقط $2.00</div>
+            </div>
+          </div>
         </div>
 
         <div class="mic-stages">
@@ -551,28 +682,10 @@
         <div class="mics-grid mics-16" id="micsGrid"></div>
       </div>
 
-      <div class="card">
-        <div class="section-title">
-          <span>🎵 تشغيل الموسيقى من الهاتف</span>
-          <span style="font-size:11px; color:var(--cyan);" id="musicStatus">جاهز</span>
-        </div>
-        <input type="file" accept="audio/*" class="input" id="audioFileInput" onchange="loadAudioFile(event)" style="margin-bottom:8px;" />
-        <div style="font-size:12px; color:var(--muted); margin-bottom:6px;" id="trackTitle">لم يتم اختيار ملف صوتي بعد</div>
-        <audio id="audioPlayer" controls style="width:100%; height:34px;"></audio>
-      </div>
-
-      <div class="card">
-        <div class="section-title">💬 دردشة الغرفة</div>
-        <div class="chat-box" id="chatBox"></div>
-        <div style="display:flex; gap:6px;">
-          <input type="text" class="input" id="chatInput" placeholder="اكتب رسالة في الغرفة..." onkeydown="if(event.key==='Enter') sendChat()" />
-          <button class="btn btn-gold" onclick="sendChat()">إرسال</button>
-        </div>
-      </div>
-
+      <!-- Gifts Box Panel -->
       <div class="panel-box" id="giftsPanel" style="display:none;">
         <div class="section-title">
-          <span>🎁 صندوق الهدايا</span>
+          <span>🎁 صندوق الهدايا (أسعار اقتصادية)</span>
           <button class="btn" onclick="togglePanel('giftsPanel')">إغلاق</button>
         </div>
         <div class="filter-row" style="margin-bottom:6px;">
@@ -598,32 +711,43 @@
         <button class="btn btn-gold" style="width:100%;" onclick="sendGift()">إرسال الهدية الآن</button>
       </div>
 
+      <!-- Games Hub Panel (6 Games + Daily Task) -->
       <div class="panel-box" id="gamesPanel" style="display:none;">
         <div class="section-title">
-          <span>🎮 مركز الألعاب (4 ألعاب)</span>
+          <span>🎮 مركز الألعاب (6 ألعاب)</span>
           <button class="btn" onclick="togglePanel('gamesPanel')">إغلاق</button>
         </div>
 
         <div class="games-grid">
           <div class="game-card" onclick="playCleopatra()">
-            <div style="font-size:22px;">👑</div>
-            <div style="font-weight:800; font-size:12px; margin-top:4px;">CleopatraSlots</div>
-            <div style="font-size:10px; color:var(--muted);">رهان 200 كوينز</div>
+            <div style="font-size:20px;">👑</div>
+            <div style="font-weight:800; font-size:11px; margin-top:3px;">CleopatraSlots</div>
+            <div style="font-size:10px; color:var(--muted);">رهان 20</div>
           </div>
           <div class="game-card" onclick="playDice()">
-            <div style="font-size:22px;">🎲</div>
-            <div style="font-weight:800; font-size:12px; margin-top:4px;">نرد الحظ</div>
-            <div style="font-size:10px; color:var(--muted);">رهان 200 كوينز</div>
+            <div style="font-size:20px;">🎲</div>
+            <div style="font-weight:800; font-size:11px; margin-top:3px;">نرد الحظ</div>
+            <div style="font-size:10px; color:var(--muted);">رهان 20</div>
           </div>
           <div class="game-card" onclick="playWheel()">
-            <div style="font-size:22px;">🎡</div>
-            <div style="font-weight:800; font-size:12px; margin-top:4px;">عجلة الحظ الملكية</div>
-            <div style="font-size:10px; color:var(--muted);">رهان 300 كوينز</div>
+            <div style="font-size:20px;">🎡</div>
+            <div style="font-weight:800; font-size:11px; margin-top:3px;">عجلة الحظ</div>
+            <div style="font-size:10px; color:var(--muted);">رهان 25</div>
           </div>
           <div class="game-card" onclick="playLucky77()">
-            <div style="font-size:22px;">7️⃣</div>
-            <div style="font-weight:800; font-size:12px; margin-top:4px;">لعبة 77</div>
-            <div style="font-size:10px; color:var(--muted);">مضاعفات x7 و x77</div>
+            <div style="font-size:20px;">7️⃣</div>
+            <div style="font-weight:800; font-size:11px; margin-top:3px;">لعبة 77</div>
+            <div style="font-size:10px; color:var(--muted);">x7 و x77</div>
+          </div>
+          <div class="game-card" onclick="playRoulette()">
+            <div style="font-size:20px;">🎯</div>
+            <div style="font-weight:800; font-size:11px; margin-top:3px;">روليت الحظ</div>
+            <div style="font-size:10px; color:var(--muted);">رهان 25</div>
+          </div>
+          <div class="game-card" onclick="playCards()">
+            <div style="font-size:20px;">🃏</div>
+            <div style="font-weight:800; font-size:11px; margin-top:3px;">كوتشينة الملك</div>
+            <div style="font-size:10px; color:var(--muted);">رهان 20</div>
           </div>
         </div>
 
@@ -631,7 +755,17 @@
           اختر لعبة لتجربة حظك!
         </div>
 
-        <button class="btn btn-green" style="width:100%;" onclick="claimDailyTask()">✅ استلام مكافأة المهام اليومية (+500 كوينز)</button>
+        <button class="btn btn-green" style="width:100%;" onclick="claimDailyTask()">✅ استلام مكافأة المهام اليومية (+300 كوينز)</button>
+      </div>
+
+      <!-- Expanded Text Chat Box at Bottom -->
+      <div class="card">
+        <div class="section-title">💬 الدردشة النصية للغرفة</div>
+        <div class="chat-box" id="chatBox"></div>
+        <div style="display:flex; gap:6px;">
+          <input type="text" class="input" id="chatInput" placeholder="اكتب رسالتك هنا..." onkeydown="if(event.key==='Enter') sendChat()" />
+          <button class="btn btn-gold" onclick="sendChat()">إرسال</button>
+        </div>
       </div>
     </section>
 
@@ -685,34 +819,31 @@
         <pre class="spec-box" id="specsText">اسم البرنامج: Sky Live (سكاي لايف)
 الملف: index.html (جاهز للرفع المباشر على GitHub في فرع main)
 
-1. شاشة تسجيل الدخول:
-- دعم تسجيل الدخول برقم الهاتف أو حساب Gmail مع اسم المستخدم وكلمة المرور وخيار الدخول السريع.
+1. تسجيل الدخول:
+- برقم الهاتف أو حساب Gmail مع اسم المستخدم وكلمة المرور وخيار الدخول السريع.
 
-2. شاشة الغرف من الخارج (اللوبي):
-- بحث فوري عن الغرف والمضيفين.
-- تصنيفات: (الكل، دردشة، ألعاب، سهرات، VIP).
-- إنشاء غرفة جديدة وتحديد عدد الميكات المبدئي.
+2. الغرف من الخارج (اللوبي):
+- بحث فوري، تصنيفات (الكل، دردشة، ألعاب، سهرات، VIP)، وإنشاء غرفة جديدة.
 
 3. الغرفة الصوتية الداخلية:
-- اختيار عدد الميكات على 3 مراحل: (9 ميكات، 12 ميك، 16 ميك) والافتراضي 16 ميك.
-- صعود/نزول، كتم الصوت، وقفل/فتح الميكات.
-- شريط هدايا الحظ العلوي ودردشة مباشرة.
+- 16 ميك افتراضيًا مع تبديل (9 ميكات، 12 ميك، 16 ميك).
+- ملف موسيقى الهاتف منسدل داخل الغرفة + اختيار خلفيات الغرفة.
+- صندوق دردشة نصية موسع أسفل الغرفة.
 
-4. تشغيل الموسيقى من الهاتف:
-- اختيار ملفات صوتية من ذاكرة الهاتف وتشغيلها والتحكم بها داخل الغرفة.
+4. صندوق الهدايا (4 أقسام بأسعار اقتصادية و6 هدايا لكل خانة):
+- هدايا عادية (5 إلى 60 كوينز).
+- هدايا المحظوظ (10 إلى 80 كوينز مع مضاعفات x10 / x50 / x500).
+- هدايا الدول (10 إلى 70 كوينز).
+- هدايا الـ CP خواتم وارتباط (20 إلى 180 كوينز).
 
-5. صندوق الهدايا (4 أقسام):
-- هدايا عادية.
-- هدايا المحظوظ (مضاعفات عشوائية x10 / x50 / x500).
-- هدايا الدول.
-- هدايا الـ CP (خواتم وارتباط).
-- اختيار المستلم والعدد وخصم الرصيد وتحديث جدار الشهرة.
+5. مركز الألعاب (6 ألعاب) والمهام اليومية:
+- CleopatraSlots، نرد الحظ، عجلة الحظ، لعبة 77، روليت الحظ، كوتشينة الملك، والمهام اليومية.
 
-6. الألعاب (4 ألعاب) والمهام:
-- CleopatraSlots، نرد الحظ، عجلة الحظ الملكية، لعبة 77، والمهام اليومية.
+6. شحن كوينزات رخيص:
+- باقات فورية منخفضة السعر (+1,000، +3,500، +8,000، +20,000 كوينز).
 
 7. الملف الشخصي وجدار الشهرة:
-- عرض بيانات المستخدم، المستويات، الوكالة، وأقسام جدار الشهرة (هدية، دخولية، إطار، شارة).</pre>
+- بيانات الحساب، المستويات، الوكالة، وجدار الشهرة (هدية، دخولية، إطار، شارة).</pre>
       </div>
     </section>
 
@@ -753,24 +884,36 @@
       mics: [],
       gifts: {
         normal: [
-          { name: "وردة ذهبية", price: 50, icon: "🌹" },
-          { name: "سيارة فاخرة", price: 500, icon: "🏎️" },
-          { name: "تاج ملكي", price: 1200, icon: "👑" }
+          { name: "وردة حمراء", price: 5, icon: "🌹" },
+          { name: "باقة فل", price: 10, icon: "💐" },
+          { name: "قلب مضيء", price: 15, icon: "💖" },
+          { name: "بالون احتفال", price: 25, icon: "🎈" },
+          { name: "سيارة فاخرة", price: 40, icon: "🏎️" },
+          { name: "تاج ملكي", price: 60, icon: "👑" }
         ],
         lucky: [
-          { name: "صندوق المحظوظ", price: 100, icon: "🍀" },
-          { name: "نجمة الحظ", price: 250, icon: "🌟" },
-          { name: "كنز 777", price: 500, icon: "💎" }
+          { name: "برعم الحظ", price: 10, icon: "🌱" },
+          { name: "صندوق المحظوظ", price: 15, icon: "🍀" },
+          { name: "نجمة الحظ", price: 25, icon: "🌟" },
+          { name: "جوهرة السعد", price: 35, icon: "💠" },
+          { name: "شهاب ذهبي", price: 50, icon: "☄️" },
+          { name: "كنز 777", price: 80, icon: "💎" }
         ],
         countries: [
-          { name: "علم مصر", price: 150, icon: "🇪🇬" },
-          { name: "علم السعودية", price: 150, icon: "🇸🇦" },
-          { name: "برج ومجد", price: 400, icon: "🏙️" }
+          { name: "علم مصر", price: 10, icon: "🇪🇬" },
+          { name: "علم السعودية", price: 10, icon: "🇸🇦" },
+          { name: "علم الإمارات", price: 15, icon: "🇦🇪" },
+          { name: "علم العراق", price: 20, icon: "🇮🇶" },
+          { name: "علم المغرب", price: 30, icon: "🇲🇦" },
+          { name: "مجد العرب", price: 70, icon: "🌍" }
         ],
         cp: [
-          { name: "خاتم الارتباط", price: 800, icon: "💍" },
-          { name: "قلب الـ CP", price: 600, icon: "💞" },
-          { name: "عهد الثنائي", price: 1500, icon: "🥂" }
+          { name: "وردة الارتباط", price: 20, icon: "🌷" },
+          { name: "سوار الثنائي", price: 35, icon: "📿" },
+          { name: "خاتم فضي", price: 50, icon: "💍" },
+          { name: "قلب الـ CP", price: 80, icon: "💞" },
+          { name: "خاتم الماس", price: 120, icon: "💎" },
+          { name: "عهد الارتباط", price: 180, icon: "🥂" }
         ]
       },
       wall: {
@@ -813,6 +956,13 @@
       document.getElementById("coinsDisplay").textContent = "🪙 " + state.coins.toLocaleString("en-US");
     }
 
+    function buyCoins(amount, priceLabel) {
+      state.coins += amount;
+      updateCoins();
+      toast(`تم شحن +${amount.toLocaleString("en-US")} كوينز (${priceLabel})`);
+      appendChat("النظام", `⚡ ${state.user.name} قام بشحن +${amount.toLocaleString("en-US")} كوينز بباقة رخيصة (${priceLabel})`, true);
+    }
+
     function showScreen(name) {
       document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
       const target = document.getElementById("screen-" + name);
@@ -832,6 +982,15 @@
     function togglePanel(id) {
       const el = document.getElementById(id);
       el.style.display = el.style.display === "none" ? "block" : "none";
+    }
+
+    function setRoomWallpaper(themeClass, el) {
+      const wrap = document.getElementById("roomStageWrap");
+      wrap.classList.remove("theme-royal", "theme-gold", "theme-neon", "theme-ocean");
+      wrap.classList.add(themeClass);
+      el.parentElement.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      el.classList.add("active");
+      toast("تم تغيير خلفية الغرفة");
     }
 
     function setLoginMode(mode) {
@@ -1073,12 +1232,12 @@
     }
 
     function playCleopatra() {
-      const bet = 200;
+      const bet = 20;
       if (state.coins < bet) return toast("رصيدك لا يكفي للرهان");
       state.coins -= bet;
       const icons = ["👑", "🏺", "💎", "🐍"];
       const r = [0, 0, 0].map(() => icons[Math.floor(Math.random() * icons.length)]);
-      const win = (r[0] === r[1] && r[1] === r[2]) ? 1200 : (r[0] === r[1] || r[1] === r[2] ? 300 : 0);
+      const win = (r[0] === r[1] && r[1] === r[2]) ? 160 : (r[0] === r[1] || r[1] === r[2] ? 45 : 0);
       state.coins += win;
       updateCoins();
       const msg = `CleopatraSlots: [ ${r.join(" | ")} ] — ${win ? "ربحت +" + win + " كوينز!" : "حظ أوفر"}`;
@@ -1087,30 +1246,30 @@
     }
 
     function playDice() {
-      const bet = 200;
+      const bet = 20;
       if (state.coins < bet) return toast("رصيدك لا يكفي");
       state.coins -= bet;
       const d1 = Math.ceil(Math.random() * 6);
       const d2 = Math.ceil(Math.random() * 6);
-      const win = (d1 + d2 >= 9) ? 450 : 0;
+      const win = (d1 + d2 >= 9) ? 55 : 0;
       state.coins += win;
       updateCoins();
       document.getElementById("gameResultBox").textContent = `نرد الحظ: 🎲 ${d1} + 🎲 ${d2} = ${d1 + d2} — ${win ? "ربحت +" + win : "حاول مجددًا"}`;
     }
 
     function playWheel() {
-      const bet = 300;
+      const bet = 25;
       if (state.coins < bet) return toast("رصيدك لا يكفي");
       state.coins -= bet;
-      const prizes = [0, 150, 500, 900, 1500];
+      const prizes = [0, 20, 60, 120, 250];
       const win = prizes[Math.floor(Math.random() * prizes.length)];
       state.coins += win;
       updateCoins();
-      document.getElementById("gameResultBox").textContent = `عجلة الحظ الملكية: 🎡 النتيجة ${win ? "+" + win + " كوينز" : "لا توجد جائزة هذه المرة"}`;
+      document.getElementById("gameResultBox").textContent = `عجلة الحظ: 🎡 النتيجة ${win ? "+" + win + " كوينز" : "لا توجد جائزة هذه المرة"}`;
     }
 
     function playLucky77() {
-      const bet = 250;
+      const bet = 20;
       if (state.coins < bet) return toast("رصيدك لا يكفي");
       state.coins -= bet;
       const pool = ["7", "77", "777", "⭐", "🔔"];
@@ -1127,10 +1286,34 @@
       if (mult >= 7) appendChat("النظام", `7️⃣ ${state.user.name} حقق مضاعفة x${mult} في لعبة 77!`, true);
     }
 
-    function claimDailyTask() {
-      state.coins += 500;
+    function playRoulette() {
+      const bet = 25;
+      if (state.coins < bet) return toast("رصيدك لا يكفي");
+      state.coins -= bet;
+      const slots = ["🔴 أحمر", "⚫ أسود", "🟢 ذهبي"];
+      const pick = slots[Math.floor(Math.random() * slots.length)];
+      const win = pick.includes("ذهبي") ? 150 : (pick.includes("أحمر") ? 50 : 0);
+      state.coins += win;
       updateCoins();
-      toast("تم استلام +500 كوينز من المهام اليومية");
+      document.getElementById("gameResultBox").textContent = `روليت الحظ: 🎯 توقف المؤشر على ${pick} — ${win ? "ربحت +" + win : "حظ أوفر"}`;
+    }
+
+    function playCards() {
+      const bet = 20;
+      if (state.coins < bet) return toast("رصيدك لا يكفي");
+      state.coins -= bet;
+      const cards = ["🂡 الآس", "🂮 الملك", "🂭 الملكة", "🂫 الشايب"];
+      const c = cards[Math.floor(Math.random() * cards.length)];
+      const win = c.includes("الآس") || c.includes("الملك") ? 65 : 0;
+      state.coins += win;
+      updateCoins();
+      document.getElementById("gameResultBox").textContent = `كوتشينة الملك: 🃏 سحبت ${c} — ${win ? "ربحت +" + win : "حاول مرة أخرى"}`;
+    }
+
+    function claimDailyTask() {
+      state.coins += 300;
+      updateCoins();
+      toast("تم استلام +300 كوينز من المهام اليومية");
     }
 
     function setWallTab(tab, el) {
