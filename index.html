@@ -2572,7 +2572,6 @@
 
   function getExtraBoxes() {
     const children = Array.from(dockBody.children);
-    // أول 3 عناصر تابعة للخطوة 1 (الرصيد، الأزرار، سجل الحالة)
     return children.slice(3).filter((el) => el !== step8Box);
   }
 
@@ -2604,3 +2603,4 @@
   };
 })();
 </script>
+
