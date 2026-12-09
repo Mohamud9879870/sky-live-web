@@ -2434,3 +2434,116 @@
   });
 })();
 </script>
+<!-- Sky Live - الخطوة 7: حفظ حالة الاختبار تلقائياً في المتصفح (تضاف في الأسفل) -->
+<script>
+(function () {
+  const dockBody = document.getElementById('skyStep1Body');
+  if (!dockBody) return;
+
+  const STORAGE_KEY = 'sky_live_test_dock_v7';
+
+  const step7Box = document.createElement('div');
+  step7Box.style.cssText = 'margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.12);';
+  step7Box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="color:#a3e635;font-weight:bold;">حفظ تلقائي (خطوة 7)</span>
+      <span id="skySaveStatus" style="font-size:10px;color:#bef264;">مفعل</span>
+    </div>
+    <div style="font-size:10.5px;color:#cbd5e1;line-height:1.45;margin-top:3px;">
+      يتم حفظ رصيد العميل والمحفظة وشارة CP والسجل والشات تلقائياً عند التحديث، ومسحها عند الضغط على <strong>إعادة ضبط</strong>.
+    </div>
+  `;
+  dockBody.appendChild(step7Box);
+
+  function captureState() {
+    const cEl = document.getElementById('skyClientCoins');
+    const fEl = document.getElementById('skyFounderCoins');
+    const lEl = document.getElementById('skyStep1Log');
+    const hist = document.getElementById('skyStep3History');
+    const feed = document.getElementById('skyRoomChatFeed');
+    const badge = document.getElementById('skyCpBadge');
+    const micSel = document.getElementById('skyMicCountSelect');
+
+    return {
+      clientCoins: cEl ? cEl.textContent : '10,000',
+      founderCoins: fEl ? fEl.textContent : '0',
+      logText: lEl ? lEl.textContent : '',
+      historyHtml: hist ? hist.innerHTML : '',
+      chatHtml: feed ? feed.innerHTML : '',
+      micCount: micSel ? micSel.value : '16',
+      cpActive: badge ? badge.textContent.includes('نشطة') : false
+    };
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(captureState()));
+      const st = document.getElementById('skySaveStatus');
+      if (st) {
+        st.textContent = 'تم الحفظ';
+        clearTimeout(window._skySaveTimer);
+        window._skySaveTimer = setTimeout(() => {
+          st.textContent = 'مفعل';
+        }, 1200);
+      }
+    } catch (_) {}
+  }
+
+  function restoreState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const data = JSON.parse(raw);
+
+      const cEl = document.getElementById('skyClientCoins');
+      const fEl = document.getElementById('skyFounderCoins');
+      const lEl = document.getElementById('skyStep1Log');
+      const hist = document.getElementById('skyStep3History');
+      const feed = document.getElementById('skyRoomChatFeed');
+      const badge = document.getElementById('skyCpBadge');
+      const micSel = document.getElementById('skyMicCountSelect');
+
+      if (cEl && data.clientCoins) cEl.textContent = data.clientCoins;
+      if (fEl && data.founderCoins) fEl.textContent = data.founderCoins;
+      if (lEl && data.logText) lEl.textContent = data.logText;
+      if (hist && data.historyHtml) hist.innerHTML = data.historyHtml;
+      if (feed && data.chatHtml) feed.innerHTML = data.chatHtml;
+      if (micSel && data.micCount) {
+        micSel.value = data.micCount;
+        if (typeof window.skyChangeRoomMics === 'function') {
+          window.skyChangeRoomMics(data.micCount);
+        }
+      }
+      if (badge && data.cpActive) {
+        badge.textContent = 'CP: شارة نشطة 💍';
+        badge.style.background = '#be185d';
+        badge.style.color = '#fff';
+      }
+    } catch (_) {}
+  }
+
+  const origReset = window.skyResetTestDock;
+  if (typeof origReset === 'function') {
+    window.skyResetTestDock = function () {
+      origReset();
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (_) {}
+    };
+  }
+
+  restoreState();
+
+  const observer = new MutationObserver(() => {
+    saveState();
+  });
+
+  observer.observe(dockBody, {
+    childList: true,
+    subtree: true,
+    characterData: true
+  });
+
+  window.addEventListener('beforeunload', saveState);
+})();
+</script>
