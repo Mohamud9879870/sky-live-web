@@ -2183,3 +2183,107 @@
   };
 })();
 </script>
+<!-- Sky Live - الخطوة 4: الشات المباشر داخل الغرفة وتنبيه الهدايا وإعادة الضبط (تضاف في الأسفل) -->
+<script>
+(function () {
+  const dockBody = document.getElementById('skyStep1Body');
+  if (!dockBody) return;
+
+  const step4Box = document.createElement('div');
+  step4Box.style.cssText = 'margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.12);';
+  step4Box.innerHTML = `
+    <div id="skyBannerAlert" style="display:none;background:linear-gradient(90deg,#be185d,#7c3aed);color:#fff;padding:5px 8px;border-radius:7px;font-size:11px;font-weight:bold;margin-bottom:6px;text-align:center;"></div>
+    <div style="margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:6px;">
+      <span style="color:#34d399;font-weight:bold;">شات الغرفة والتحكم (خطوة 4)</span>
+      <button type="button" onclick="skyResetTestDock()" style="background:#334155;color:#f8fafc;border:1px solid #475569;border-radius:6px;padding:2px 7px;cursor:pointer;font-size:10.5px;">إعادة ضبط</button>
+    </div>
+    <div style="display:flex;gap:5px;margin-bottom:6px;">
+      <input id="skyRoomChatInput" type="text" placeholder="اكتب رسالة للغرفة..." style="flex:1;min-width:0;background:#0f172a;color:#f8fafc;border:1px solid #475569;border-radius:7px;padding:4px 7px;font-size:11px;" />
+      <button type="button" onclick="skySendRoomChat()" style="background:#059669;color:#fff;border:none;border-radius:7px;padding:4px 9px;cursor:pointer;font-size:11px;">إرسال</button>
+    </div>
+    <div id="skyRoomChatFeed" style="max-height:70px;overflow-y:auto;background:rgba(15,23,42,0.75);border-radius:8px;padding:6px;font-size:10.5px;line-height:1.45;color:#e2e8f0;">
+      لا توجد رسائل في الغرفة بعد.
+    </div>
+  `;
+  dockBody.appendChild(step4Box);
+
+  function showAlertBanner(text) {
+    const banner = document.getElementById('skyBannerAlert');
+    if (!banner) return;
+    banner.textContent = text;
+    banner.style.display = 'block';
+    clearTimeout(window._skyBannerTimer);
+    window._skyBannerTimer = setTimeout(() => {
+      banner.style.display = 'none';
+    }, 3500);
+  }
+
+  function appendChatLine(sender, text, highlight) {
+    const feed = document.getElementById('skyRoomChatFeed');
+    if (!feed) return;
+    if (feed.textContent.includes('لا توجد رسائل في الغرفة بعد')) {
+      feed.textContent = '';
+    }
+    const line = document.createElement('div');
+    line.style.marginBottom = '3px';
+    line.style.color = highlight ? '#fde047' : '#e2e8f0';
+    line.textContent = `${sender}: ${text}`;
+    feed.prepend(line);
+  }
+
+  window.skySendRoomChat = function () {
+    const input = document.getElementById('skyRoomChatInput');
+    if (!input) return;
+    const msg = input.value.trim();
+    if (!msg) return;
+    appendChatLine('العميل', msg, false);
+    input.value = '';
+  };
+
+  window.skyResetTestDock = function () {
+    const cEl = document.getElementById('skyClientCoins');
+    const fEl = document.getElementById('skyFounderCoins');
+    const lEl = document.getElementById('skyStep1Log');
+    const hist = document.getElementById('skyStep3History');
+    const feed = document.getElementById('skyRoomChatFeed');
+    const badge = document.getElementById('skyCpBadge');
+
+    if (cEl) cEl.textContent = '10,000';
+    if (fEl) fEl.textContent = '0';
+    if (lEl) lEl.textContent = 'تمت إعادة ضبط رصيد الاختبار إلى 10,000 كوينز.';
+    if (hist) hist.textContent = 'سجل العمليات يظهر هنا تلقائياً...';
+    if (feed) feed.textContent = 'لا توجد رسائل في الغرفة بعد.';
+    if (badge) {
+      badge.textContent = 'CP: غير مفعل';
+      badge.style.background = '#334155';
+      badge.style.color = '#cbd5e1';
+    }
+    showAlertBanner('تمت إعادة ضبط لوحة الاختبار');
+  };
+
+  // ربط تنبيه الشريط العام عند إرسال هدايا الدول أو خاتم CP
+  const origCountry = window.skySendCountryGift;
+  if (typeof origCountry === 'function') {
+    window.skySendCountryGift = function (countryName, price, mode) {
+      origCountry(countryName, price, mode);
+      const logText = document.getElementById('skyStep1Log')?.textContent || '';
+      if (logText.includes('تم إرسال')) {
+        showAlertBanner(`🎉 هدية دولة (${countryName}) في الغرفة!`);
+        appendChatLine('النظام', `أرسل هدية دولة (${countryName}) بقيمة ${price.toLocaleString()} كوينز`, true);
+      }
+    };
+  }
+
+  const origGift = window.skySendGift;
+  if (typeof origGift === 'function') {
+    window.skySendGift = function (type, price, qty) {
+      origGift(type, price, qty);
+      const logText = document.getElementById('skyStep1Log')?.textContent || '';
+      if (type === 'cp' && logText.includes('خاتم الارتباط')) {
+        showAlertBanner('💍 تم تفعيل خاتم الارتباط (CP) في الغرفة!');
+        appendChatLine('النظام', 'تم إرسال خاتم الارتباط وتفعيل شارة CP!', true);
+      }
+    };
+  }
+})();
+</script>
