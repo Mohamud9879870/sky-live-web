@@ -1961,3 +1961,106 @@
   };
 })();
 </script>
+<!-- Sky Live - الخطوة 2: هدايا الدول والمضاعفات المتدرجة وشارة CP (تضاف في الأسفل) -->
+<script>
+(function () {
+  const dockBody = document.getElementById('skyStep1Body');
+  if (!dockBody) return;
+
+  const step2Box = document.createElement('div');
+  step2Box.style.cssText = 'margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.12);';
+  step2Box.innerHTML = `
+    <div style="margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;">
+      <span style="color:#38bdf8;font-weight:bold;">هدايا الدول والـ CP (خطوة 2)</span>
+      <span id="skyCpBadge" style="background:#334155;color:#cbd5e1;padding:2px 7px;border-radius:999px;font-size:10px;">CP: غير مفعل</span>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px;">
+      <button type="button" onclick="skySendCountryGift('السعودية', 15000, 'split10_90')" style="background:#0f766e;color:#fff;border:none;border-radius:7px;padding:4px 7px;cursor:pointer;font-size:11px;">السعودية (15k)</button>
+      <button type="button" onclick="skySendCountryGift('مصر', 15000, 'fixed100')" style="background:#1d4ed8;color:#fff;border:none;border-radius:7px;padding:4px 7px;cursor:pointer;font-size:11px;">مصر (15k)</button>
+      <button type="button" onclick="skySendCountryGift('الإمارات', 25000, 'split10_90')" style="background:#6d28d9;color:#fff;border:none;border-radius:7px;padding:4px 7px;cursor:pointer;font-size:11px;">الإمارات (25k)</button>
+      <button type="button" onclick="skySendCountryGift('فرنسا / برج إيفل', 50000, 'split10_90')" style="background:#b45309;color:#fff;border:none;border-radius:7px;padding:4px 7px;cursor:pointer;font-size:11px;">فرنسا (50k)</button>
+      <button type="button" onclick="skySendLuckyTier(1000, 5)" style="background:#be123c;color:#fff;border:none;border-radius:7px;padding:4px 7px;cursor:pointer;font-size:11px;">محظوظ متدرج x5 (5k)</button>
+    </div>
+  `;
+  dockBody.appendChild(step2Box);
+
+  function updateCpBadge(active) {
+    const badge = document.getElementById('skyCpBadge');
+    if (!badge) return;
+    if (active) {
+      badge.textContent = 'CP: شارة نشطة 💍';
+      badge.style.background = '#be185d';
+      badge.style.color = '#fff';
+    } else {
+      badge.textContent = 'CP: غير مفعل';
+      badge.style.background = '#334155';
+      badge.style.color = '#cbd5e1';
+    }
+  }
+
+  window.skySendCountryGift = function (countryName, price, mode) {
+    const cEl = document.getElementById('skyClientCoins');
+    const fEl = document.getElementById('skyFounderCoins');
+    const lEl = document.getElementById('skyStep1Log');
+    if (!cEl || !fEl || !lEl) return;
+
+    const currentClient = Number(cEl.textContent.replace(/,/g, '')) || 0;
+    const currentFounder = Number(fEl.textContent.replace(/,/g, '')) || 0;
+
+    if (currentClient < price) {
+      lEl.textContent = `الرصيد غير كافٍ لإرسال هدية ${countryName} (${price.toLocaleString()} كوينز).`;
+      return;
+    }
+
+    const nextClient = currentClient - price;
+    cEl.textContent = nextClient.toLocaleString();
+
+    if (mode === 'fixed100') {
+      lEl.textContent = `تم إرسال هدية علم/معلم (${countryName}) بقيمة ${price.toLocaleString()} — 100% للميكات والمؤسس 0.`;
+    } else {
+      const micShare = Math.floor(price * 0.10);
+      const founderShare = price - micShare;
+      fEl.textContent = (currentFounder + founderShare).toLocaleString();
+      lEl.textContent = `تم إرسال هدية دولة (${countryName}) بقيمة ${price.toLocaleString()} — 10% للميك (${micShare.toLocaleString()}) و90% للمؤسس (${founderShare.toLocaleString()}).`;
+    }
+  };
+
+  window.skySendLuckyTier = function (unitPrice, qty) {
+    const cEl = document.getElementById('skyClientCoins');
+    const lEl = document.getElementById('skyStep1Log');
+    if (!cEl || !lEl) return;
+
+    const totalCost = unitPrice * qty;
+    const currentClient = Number(cEl.textContent.replace(/,/g, '')) || 0;
+
+    if (currentClient < totalCost) {
+      lEl.textContent = `الرصيد غير كافٍ لرمي محظوظ (${totalCost.toLocaleString()} كوينز).`;
+      return;
+    }
+
+    const tiers = [2, 3, 5, 10, 25, 50, 100, 500];
+    const mult = tiers[Math.floor(Math.random() * tiers.length)];
+    // مردود مضبوط بحيث لا يتجاوز أبداً إجمالي ما تم رميه (totalCost)
+    const payout = Math.min(totalCost, Math.floor((totalCost * mult) / 100));
+    const nextClient = currentClient - totalCost + payout;
+
+    cEl.textContent = nextClient.toLocaleString();
+    lEl.textContent = `محظوظ (${qty} إكس = ${totalCost.toLocaleString()}) بمضاعف x${mult}: المردود ${payout.toLocaleString()} كوينز (بحد أقصى ${totalCost.toLocaleString()}).`;
+  };
+
+  // مراقبة تفعيل خاتم الـ CP عند الضغط على زر خاتم CP في الخطوة 1
+  const origSendGift = window.skySendGift;
+  if (typeof origSendGift === 'function') {
+    window.skySendGift = function (type, price, qty) {
+      origSendGift(type, price, qty);
+      if (type === 'cp') {
+        const cEl = document.getElementById('skyClientCoins');
+        const currentClient = Number(cEl?.textContent.replace(/,/g, '')) || 0;
+        if (currentClient >= 0 && document.getElementById('skyStep1Log')?.textContent.includes('خاتم الارتباط')) {
+          updateCpBadge(true);
+        }
+      }
+    };
+  }
+})();
+</script>
