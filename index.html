@@ -1,29 +1,27 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>زينة لايف / Xena Live - النسخة الشاملة للغرف والصوت والـ PK والهدايا</title>
+  <title>زينة لايف - النسخة الكاملة</title>
   <style>
     :root {
       --bg-dark: #070b1a;
       --bg-navy: #0e1733;
       --card-dark: #121c3d;
       --card-2: #1a2444;
-      --card-light: #ffffff;
       --surface-soft: #f3f5fc;
       --accent: #38bdf8;
       --accent-2: #818cf8;
       --gold: #fbbf24;
-      --gold-deep: #b45309;
       --ok: #22c55e;
       --danger: #ef4444;
       --text: #f8fafc;
       --text-dark: #111827;
       --muted: #94a3b8;
       --muted-dark: #6b7280;
-      --border: rgba(255, 255, 255, 0.1);
-      --gold-border: rgba(251, 191, 36, 0.75);
+      --border: rgba(255, 255, 255, 0.12);
       --shadow-gold: 0 0 18px rgba(251, 191, 36, 0.28);
     }
 
@@ -43,16 +41,16 @@
       color: var(--text);
       display: flex;
       justify-content: center;
-      padding: 12px;
+      padding: 10px;
     }
 
     .app-shell {
       width: 100%;
       max-width: 460px;
-      min-height: calc(100vh - 24px);
-      background: rgba(10, 16, 36, 0.94);
+      min-height: calc(100vh - 20px);
+      background: rgba(10, 16, 36, 0.95);
       border: 1px solid var(--border);
-      border-radius: 28px;
+      border-radius: 26px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -64,7 +62,7 @@
       display: none;
       flex: 1;
       flex-direction: column;
-      padding-bottom: 84px;
+      padding-bottom: 124px;
     }
 
     .view.active {
@@ -76,9 +74,8 @@
       background:
         radial-gradient(ellipse at 50% 18%, rgba(30, 64, 175, 0.35), transparent 65%),
         linear-gradient(180deg, #090e24 0%, #0b1433 45%, #060916 100%);
-      padding: 12px 12px 124px;
+      padding: 12px 12px 132px;
       position: relative;
-      overflow-x: hidden;
       transition: background 0.3s ease;
     }
 
@@ -94,14 +91,6 @@
         linear-gradient(180deg, #241505 0%, #382008 45%, #0d0803 100%);
     }
 
-    .room-ribbon-bg {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background:
-        linear-gradient(125deg, transparent 35%, rgba(251, 191, 36, 0.08) 49%, rgba(56, 189, 248, 0.08) 51%, transparent 65%);
-    }
-
     .room-topbar {
       display: flex;
       align-items: center;
@@ -114,51 +103,62 @@
     .room-host-pill {
       display: flex;
       align-items: center;
-      gap: 7px;
-      background: rgba(15, 23, 42, 0.78);
-      border: 1px solid rgba(251, 191, 36, 0.45);
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(251, 191, 36, 0.5);
       border-radius: 999px;
-      padding: 3px 9px 3px 5px;
+      padding: 4px 10px 4px 6px;
+    }
+
+    .host-mini-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      color: #111827;
+      font-size: 11px;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
     }
 
     .room-host-meta {
       display: flex;
       flex-direction: column;
-      line-height: 1.15;
+      line-height: 1.2;
     }
 
     .room-host-name {
-      font-size: 11.5px;
-      font-weight: 700;
+      font-size: 12px;
+      font-weight: 800;
       color: #fff;
     }
 
     .room-host-id {
-      font-size: 9.5px;
+      font-size: 10px;
       color: var(--gold);
     }
 
     .room-top-actions {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
     }
 
-    .icon-circle-btn {
-      width: 29px;
-      height: 29px;
-      border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(15, 23, 42, 0.78);
+    .top-pill-btn {
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(15, 23, 42, 0.85);
       color: #fff;
-      font-size: 12.5px;
-      display: grid;
-      place-items: center;
+      font-size: 10.5px;
+      font-weight: 700;
       cursor: pointer;
     }
 
-    .icon-circle-btn.danger {
-      border-color: rgba(239, 68, 68, 0.55);
+    .top-pill-btn.exit {
+      border-color: rgba(239, 68, 68, 0.6);
       color: #fca5a5;
     }
 
@@ -166,65 +166,40 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 5px;
+      gap: 6px;
       margin-top: 8px;
       flex-wrap: wrap;
       position: relative;
       z-index: 2;
     }
 
-    .live-eq-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
+    .count-badge {
       background: rgba(34, 197, 94, 0.16);
       border: 1px solid rgba(34, 197, 94, 0.55);
       color: #86efac;
-      font-size: 10px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-
-    .pop-btn {
-      background: linear-gradient(90deg, rgba(251, 191, 36, 0.22), rgba(245, 158, 11, 0.35));
-      border: 1px solid var(--gold);
-      color: #fef3c7;
-      font-size: 10px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-
-    .music-pill-btn {
-      background: linear-gradient(90deg, rgba(56, 189, 248, 0.24), rgba(129, 140, 248, 0.34));
-      border: 1px solid rgba(56, 189, 248, 0.75);
-      color: #e0f2fe;
-      font-size: 10px;
+      font-size: 10.5px;
       font-weight: 800;
-      padding: 3px 8px;
+      padding: 4px 9px;
       border-radius: 999px;
       cursor: pointer;
     }
 
-    .pk-pill-btn {
-      background: linear-gradient(90deg, rgba(239, 68, 68, 0.28), rgba(245, 158, 11, 0.32));
-      border: 1px solid rgba(251, 191, 36, 0.8);
+    .action-chip {
+      background: rgba(26, 36, 68, 0.92);
+      border: 1px solid rgba(251, 191, 36, 0.55);
       color: #fde68a;
-      font-size: 10px;
+      font-size: 10.5px;
       font-weight: 800;
-      padding: 3px 8px;
+      padding: 4px 9px;
       border-radius: 999px;
       cursor: pointer;
     }
 
-    /* شريط تحدي PK داخل الغرفة */
-    .pk-battle-box {
+    .pk-battle-box,
+    .music-player-box {
       margin-top: 8px;
-      background: rgba(15, 23, 42, 0.9);
-      border: 1.5px solid rgba(251, 191, 36, 0.75);
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(251, 191, 36, 0.65);
       border-radius: 14px;
       padding: 8px 10px;
       display: none;
@@ -234,17 +209,20 @@
       z-index: 3;
     }
 
-    .pk-battle-box.active {
+    .pk-battle-box.active,
+    .music-player-box.active {
       display: flex;
     }
 
-    .pk-header-row {
+    .pk-header-row,
+    .music-row-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       font-size: 11px;
       font-weight: 800;
-      color: var(--gold);
+      color: #fde68a;
     }
 
     .pk-scores-row {
@@ -253,80 +231,34 @@
       align-items: center;
       gap: 6px;
       text-align: center;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
     }
 
     .pk-team-a {
-      background: rgba(56, 189, 248, 0.18);
-      border: 1px solid rgba(56, 189, 248, 0.5);
+      background: rgba(56, 189, 248, 0.2);
+      border: 1px solid rgba(56, 189, 248, 0.55);
       border-radius: 10px;
-      padding: 5px;
+      padding: 6px;
       cursor: pointer;
       color: #e0f2fe;
     }
 
-    .pk-vs {
-      color: var(--gold);
-      font-size: 12px;
-      font-weight: 900;
-    }
-
     .pk-team-b {
-      background: rgba(245, 158, 11, 0.18);
+      background: rgba(245, 158, 11, 0.2);
       border: 1px solid rgba(251, 191, 36, 0.55);
       border-radius: 10px;
-      padding: 5px;
+      padding: 6px;
       cursor: pointer;
       color: #fef3c7;
     }
 
-    .music-player-box {
-      margin-top: 8px;
-      background: rgba(15, 23, 42, 0.88);
-      border: 1px solid rgba(56, 189, 248, 0.5);
-      border-radius: 14px;
-      padding: 8px 10px;
-      display: none;
-      flex-direction: column;
-      gap: 6px;
-      position: relative;
-      z-index: 3;
-    }
-
-    .music-player-box.active {
-      display: flex;
-    }
-
-    .music-row-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .music-track-name {
-      font-size: 11px;
-      font-weight: 800;
-      color: #fde68a;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      flex: 1;
-    }
-
-    .music-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .music-mini-btn {
-      background: rgba(30, 41, 82, 0.95);
+    .mini-btn {
+      background: #1e2952;
       border: 1px solid rgba(255, 255, 255, 0.16);
       color: #fff;
       border-radius: 999px;
-      padding: 3px 8px;
+      padding: 3px 9px;
       font-size: 10px;
       font-weight: 700;
       cursor: pointer;
@@ -336,23 +268,22 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 10px;
+      font-size: 10.5px;
       color: #cbd5e1;
     }
 
     .music-vol-row input[type="range"] {
       flex: 1;
       accent-color: var(--gold);
-      cursor: pointer;
     }
 
     .lucky-banner {
-      margin: 8px auto 4px;
-      width: 90%;
+      margin: 9px auto 4px;
+      width: 94%;
       background: linear-gradient(90deg, #451a03, #92400e 30%, #f59e0b 50%, #92400e 70%, #451a03);
       border: 1.5px solid #fde68a;
       border-radius: 12px;
-      padding: 5px 10px;
+      padding: 6px 10px;
       text-align: center;
       box-shadow: var(--shadow-gold);
       position: relative;
@@ -362,20 +293,20 @@
 
     .lucky-banner-top {
       font-size: 12px;
-      font-weight: 800;
+      font-weight: 900;
       color: #fffbeb;
     }
 
     .lucky-banner-sub {
       font-size: 10px;
       color: #fef08a;
-      margin-top: 1px;
+      margin-top: 2px;
     }
 
     .seats-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 10px 5px;
+      gap: 10px 6px;
       margin-top: 12px;
       position: relative;
       z-index: 2;
@@ -385,48 +316,39 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 2.5px;
+      gap: 3px;
       position: relative;
     }
 
     .seat-emote-bubble {
       position: absolute;
-      top: -13px;
+      top: -12px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.95);
+      background: #0f172a;
       border: 1px solid var(--gold);
       border-radius: 999px;
-      padding: 1px 5px;
+      padding: 1px 6px;
       font-size: 12px;
-      line-height: 1.15;
       z-index: 5;
-      animation: popEmote 0.25s ease;
       pointer-events: none;
     }
 
-    @keyframes popEmote {
-      from { transform: translateX(-50%) scale(0.6); opacity: 0; }
-      to { transform: translateX(-50%) scale(1); opacity: 1; }
-    }
-
     .seat-ring {
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       padding: 2px;
       background: linear-gradient(135deg, #fde047, #d97706, #38bdf8);
       display: grid;
       place-items: center;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
-      position: relative;
       cursor: pointer;
       transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
 
     .seat-ring.speaking {
       transform: scale(1.08);
-      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.7), 0 0 16px rgba(34, 197, 94, 0.65);
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.75), 0 0 16px rgba(34, 197, 94, 0.7);
     }
 
     .seat-inner {
@@ -436,8 +358,8 @@
       background: radial-gradient(circle at 30% 25%, #1e2d5c, #090e22);
       display: grid;
       place-items: center;
-      overflow: hidden;
-      font-size: 12px;
+      font-size: 11px;
+      font-weight: 800;
       color: var(--gold);
     }
 
@@ -449,37 +371,37 @@
     }
 
     .seat-name {
-      font-size: 9px;
+      font-size: 9.5px;
       color: #fef08a;
-      max-width: 56px;
+      max-width: 62px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      line-height: 1.1;
+      line-height: 1.15;
     }
 
     .seat-voice-tag {
-      font-size: 8px;
+      font-size: 8.5px;
       color: #86efac;
-      font-weight: 700;
-      line-height: 1;
+      font-weight: 800;
+      line-height: 1.1;
     }
 
     .seat-emote-btn {
-      background: rgba(251, 191, 36, 0.14);
+      background: rgba(251, 191, 36, 0.15);
       border: 1px solid rgba(251, 191, 36, 0.45);
       color: #fde68a;
       border-radius: 999px;
       font-size: 8.5px;
       font-weight: 700;
-      padding: 1px 5px;
+      padding: 1px 6px;
       cursor: pointer;
     }
 
     .emote-picker-bar {
       margin-top: 10px;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(251, 191, 36, 0.45);
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(251, 191, 36, 0.5);
       border-radius: 14px;
       padding: 8px 10px;
       display: none;
@@ -495,11 +417,11 @@
     }
 
     .emote-choice {
-      background: rgba(30, 41, 82, 0.9);
+      background: #1e2952;
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 10px;
       padding: 4px 8px;
-      font-size: 16px;
+      font-size: 15px;
       cursor: pointer;
     }
 
@@ -516,17 +438,17 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      width: 90px;
+      width: 96px;
     }
 
     .promo-chip {
-      background: linear-gradient(135deg, rgba(30, 41, 82, 0.92), rgba(15, 23, 42, 0.95));
+      background: linear-gradient(135deg, rgba(30, 41, 82, 0.95), rgba(15, 23, 42, 0.98));
       border: 1px solid rgba(251, 191, 36, 0.6);
       border-radius: 10px;
-      padding: 5px 7px;
+      padding: 6px 7px;
       text-align: center;
-      font-size: 9.5px;
-      font-weight: 700;
+      font-size: 10px;
+      font-weight: 800;
       color: #fde68a;
       cursor: pointer;
     }
@@ -534,8 +456,8 @@
     .promo-chip span {
       display: block;
       color: #38bdf8;
-      font-size: 8.5px;
-      margin-top: 1px;
+      font-size: 9px;
+      margin-top: 2px;
     }
 
     .game-float-box {
@@ -546,15 +468,16 @@
     }
 
     .game-orb {
-      width: 40px;
-      height: 40px;
-      border-radius: 13px;
+      padding: 0 11px;
+      height: 36px;
+      border-radius: 12px;
       background: linear-gradient(145deg, #38bdf8, #4f46e5);
-      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
       display: grid;
       place-items: center;
-      font-size: 18px;
-      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.45);
       cursor: pointer;
     }
 
@@ -564,7 +487,7 @@
       gap: 16px;
       margin-top: 12px;
       padding-bottom: 6px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
       position: relative;
       z-index: 2;
     }
@@ -574,7 +497,7 @@
       border: none;
       color: var(--muted);
       font-size: 12.5px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
       padding: 4px 2px;
       position: relative;
@@ -600,14 +523,14 @@
       display: flex;
       flex-direction: column;
       gap: 7px;
-      max-height: 170px;
+      max-height: 165px;
       overflow-y: auto;
       position: relative;
       z-index: 2;
     }
 
     .sys-msg {
-      background: rgba(15, 23, 42, 0.72);
+      background: rgba(15, 23, 42, 0.78);
       border-right: 3px solid var(--gold);
       border-radius: 10px;
       padding: 7px 10px;
@@ -639,10 +562,10 @@
     }
 
     .task-banner-cta {
-      background: rgba(0, 0, 0, 0.32);
+      background: rgba(0, 0, 0, 0.35);
       color: #fde047;
       font-size: 10.5px;
-      font-weight: 700;
+      font-weight: 800;
       padding: 4px 9px;
       border-radius: 999px;
       white-space: nowrap;
@@ -655,14 +578,14 @@
       transform: translateX(-50%);
       width: 100%;
       max-width: 460px;
-      padding: 7px 12px;
-      background: rgba(7, 11, 26, 0.94);
+      padding: 7px 10px;
+      background: rgba(7, 11, 26, 0.96);
       backdrop-filter: blur(10px);
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
       display: none;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       z-index: 20;
     }
 
@@ -674,19 +597,18 @@
     .room-ctrl-right {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 5px;
     }
 
     .ctrl-btn {
-      width: 34px;
       height: 34px;
-      border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
       background: #141e3d;
       color: #fff;
-      font-size: 14px;
-      display: grid;
-      place-items: center;
+      font-size: 11px;
+      font-weight: 800;
       cursor: pointer;
     }
 
@@ -697,15 +619,14 @@
     }
 
     .gift-orb-btn {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 999px;
       border: 2px solid var(--gold);
       background: radial-gradient(circle at 30% 25%, #f59e0b, #78350f);
       color: #fff;
-      font-size: 17px;
-      display: grid;
-      place-items: center;
+      font-size: 12px;
+      font-weight: 900;
       box-shadow: var(--shadow-gold);
       cursor: pointer;
     }
@@ -714,7 +635,7 @@
     .gift-modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.72);
+      background: rgba(2, 6, 23, 0.75);
       display: none;
       align-items: flex-end;
       justify-content: center;
@@ -751,7 +672,7 @@
     }
 
     .gift-close-btn {
-      background: rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.14);
       color: #fff;
       border: none;
       border-radius: 999px;
@@ -788,7 +709,7 @@
     }
 
     .gift-item-card {
-      background: rgba(26, 36, 68, 0.9);
+      background: rgba(26, 36, 68, 0.92);
       border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 14px;
       padding: 8px 4px;
@@ -798,11 +719,11 @@
 
     .gift-item-card.selected {
       border-color: var(--gold);
-      background: rgba(245, 158, 11, 0.22);
+      background: rgba(245, 158, 11, 0.24);
     }
 
     .gift-emoji {
-      font-size: 24px;
+      font-size: 22px;
     }
 
     .gift-name {
@@ -845,7 +766,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: rgba(26, 36, 68, 0.72);
+      background: rgba(26, 36, 68, 0.75);
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 12px;
       padding: 8px 10px;
@@ -853,7 +774,7 @@
       font-size: 12px;
     }
 
-    /* ================= 2. شاشة الغرف (حفلة / اهتمام) ================= */
+    /* ================= 2. شاشة الغرف ================= */
     .rooms-view {
       background: var(--surface-soft);
       color: var(--text-dark);
@@ -877,7 +798,7 @@
       background: none;
       border: none;
       font-size: 18px;
-      font-weight: 800;
+      font-weight: 900;
       color: var(--muted-dark);
       cursor: pointer;
       padding-bottom: 4px;
@@ -893,16 +814,15 @@
       gap: 8px;
     }
 
-    .light-circle-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
+    .light-pill-btn {
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 999px;
       border: 1px solid #e5e7eb;
       background: #fff;
       color: #1f2937;
-      font-size: 15px;
-      display: grid;
-      place-items: center;
+      font-size: 11px;
+      font-weight: 800;
       cursor: pointer;
     }
 
@@ -923,7 +843,6 @@
       flex-direction: column;
       justify-content: flex-end;
       position: relative;
-      overflow: hidden;
       cursor: pointer;
     }
 
@@ -967,629 +886,6 @@
     }
 
     .room-card {
-      background: #fff;
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
-      border: 1px solid #eef2ff;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .room-cover {
-      height: 124px;
-      position: relative;
-      background: linear-gradient(145deg, #1e1b4b, #0f172a);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #fff;
-      font-size: 34px;
-    }
-
-    .room-heat {
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      background: rgba(0, 0, 0, 0.52);
-      color: #fff;
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
-    }
-
-    .room-crown {
-      position: absolute;
-      top: 8px;
-      left: 8px;
-      background: linear-gradient(90deg, #f59e0b, #fbbf24);
-      color: #111827;
-      font-size: 10px;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 999px;
-    }
-
-    .room-id-tag {
-      position: absolute;
-      bottom: 8px;
-      left: 8px;
-      background: rgba(15, 23, 42, 0.72);
-      color: #fde68a;
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 8px;
-    }
-
-    .room-card-body {
-      padding: 9px 10px;
-    }
-
-    .room-card-title {
-      font-size: 13px;
-      font-weight: 800;
-      color: #111827;
-      margin-bottom: 3px;
-    }
-
-    .room-card-desc {
-      font-size: 11px;
-      color: var(--muted-dark);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* ================= 3. شاشة الرسائل ================= */
-    .messages-view {
-      background: linear-gradient(180deg, #eef2ff 0%, #f8fafc 40%, #f1f5f9 100%);
-      color: var(--text-dark);
-      padding: 14px 12px 86px;
-    }
-
-    .messages-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-    }
-
-    .messages-title {
-      font-size: 19px;
-      font-weight: 900;
-      color: #111827;
-    }
-
-    .quick-msg-pill {
-      background: linear-gradient(135deg, #1e1b4b, #4338ca);
-      color: #fde68a;
-      border: none;
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .chat-list-box {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .chat-thread-card {
-      background: #fff;
-      border-radius: 16px;
-      padding: 11px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
-      border: 1px solid #e2e8f0;
-      cursor: pointer;
-    }
-
-    .chat-thread-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .thread-avatar {
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #1e293b, #334155);
-      border: 2px solid var(--gold);
-      display: grid;
-      place-items: center;
-      font-size: 18px;
-      flex-shrink: 0;
-    }
-
-    .thread-info {
-      min-width: 0;
-    }
-
-    .thread-name {
-      font-size: 13px;
-      font-weight: 800;
-      color: #111827;
-    }
-
-    .thread-preview {
-      font-size: 11px;
-      color: var(--muted-dark);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      margin-top: 2px;
-    }
-
-    .thread-meta {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 5px;
-      flex-shrink: 0;
-    }
-
-    .thread-time {
-      font-size: 10px;
-      color: #94a3b8;
-    }
-
-    .unread-badge {
-      background: #ef4444;
-      color: #fff;
-      font-size: 10px;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 999px;
-    }
-
-    .dm-panel {
-      background: #fff;
-      border-radius: 18px;
-      padding: 12px;
-      margin-top: 12px;
-      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
-      border: 1px solid #e2e8f0;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .dm-topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-bottom: 8px;
-      border-bottom: 1px solid #f1f5f9;
-    }
-
-    .dm-peer-name {
-      font-size: 14px;
-      font-weight: 800;
-      color: #111827;
-    }
-
-    .dm-back-btn {
-      background: #f1f5f9;
-      color: #111827;
-      border: none;
-      border-radius: 999px;
-      padding: 5px 10px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .dm-messages {
-      max-height: 220px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding: 4px 0;
-    }
-
-    .bubble {
-      max-width: 82%;
-      padding: 8px 11px;
-      border-radius: 14px;
-      font-size: 12px;
-      line-height: 1.45;
-    }
-
-    .bubble.them {
-      align-self: flex-start;
-      background: #f1f5f9;
-      color: #111827;
-    }
-
-    .bubble.me {
-      align-self: flex-end;
-      background: linear-gradient(135deg, #1e1b4b, #4338ca);
-      color: #fff;
-    }
-
-    .dm-input-row {
-      display: flex;
-      gap: 8px;
-    }
-
-    .dm-input {
-      flex: 1;
-      border: 1px solid #cbd5e1;
-      border-radius: 999px;
-      padding: 8px 12px;
-      font-size: 12px;
-      font-family: inherit;
-      outline: none;
-    }
-
-    .dm-send-btn {
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      color: #111827;
-      border: none;
-      border-radius: 999px;
-      padding: 0 14px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    /* ================= 4. شاشة الملف الشخصي ================= */
-    .profile-view {
-      background: linear-gradient(180deg, #dbeafe 0%, #f3f5fc 36%, #f8fafc 100%);
-      color: var(--text-dark);
-      padding: 14px 12px 86px;
-    }
-
-    .profile-hero {
-      background: linear-gradient(135deg, #1e1b4b, #312e81 55%, #78350f);
-      border-radius: 20px;
-      padding: 14px;
-      color: #fff;
-      position: relative;
-      overflow: hidden;
-      box-shadow: 0 12px 24px rgba(30, 27, 75, 0.22);
-    }
-
-    .profile-top-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-    }
-
-    .brand-word {
-      font-weight: 900;
-      font-size: 18px;
-      color: var(--gold);
-      letter-spacing: 0.5px;
-    }
-
-    .vip-pill {
-      background: linear-gradient(90deg, #f59e0b, #fde047);
-      color: #111827;
-      font-size: 11px;
-      font-weight: 900;
-      padding: 4px 10px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-
-    .profile-user-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .profile-avatar {
-      width: 56px;
-      height: 56px;
-      border-radius: 50%;
-      border: 2.5px solid var(--gold);
-      background: #0f172a;
-      display: grid;
-      place-items: center;
-      font-size: 24px;
-      flex-shrink: 0;
-    }
-
-    .profile-name {
-      font-size: 16px;
-      font-weight: 800;
-    }
-
-    .profile-id-line {
-      font-size: 11px;
-      color: #e2e8f0;
-      margin-top: 3px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .lv-badges {
-      display: flex;
-      gap: 6px;
-      margin-top: 6px;
-    }
-
-    .lv-tag {
-      font-size: 10px;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.16);
-      color: #fde68a;
-    }
-
-    .profile-stats-card {
-      background: #fff;
-      border-radius: 16px;
-      padding: 12px;
-      margin-top: 10px;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      text-align: center;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
-    }
-
-    .stat-val {
-      font-size: 16px;
-      font-weight: 800;
-      color: #111827;
-    }
-
-    .stat-lbl {
-      font-size: 11px;
-      color: var(--muted-dark);
-      margin-top: 2px;
-    }
-
-    .wallet-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 10px;
-    }
-
-    .wallet-box {
-      background: linear-gradient(135deg, #0f172a, #1e293b);
-      color: #fff;
-      border-radius: 16px;
-      padding: 12px;
-      border: 1px solid rgba(251, 191, 36, 0.35);
-      cursor: pointer;
-    }
-
-    .wallet-title {
-      font-size: 11px;
-      color: #cbd5e1;
-    }
-
-    .wallet-num {
-      font-size: 16px;
-      font-weight: 900;
-      color: var(--gold);
-      margin-top: 4px;
-    }
-
-    .section-card {
-      background: #fff;
-      border-radius: 16px;
-      padding: 12px;
-      margin-top: 10px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
-    }
-
-    .section-card-title {
-      font-size: 13px;
-      font-weight: 800;
-      margin-bottom: 10px;
-      color: #111827;
-    }
-
-    .menu-4-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      text-align: center;
-    }
-
-    .menu-tile {
-      background: #f8fafc;
-      border-radius: 12px;
-      padding: 10px 4px;
-      cursor: pointer;
-    }
-
-    .menu-tile-icon {
-      font-size: 20px;
-    }
-
-    .menu-tile-text {
-      font-size: 11px;
-      font-weight: 700;
-      color: #1f2937;
-      margin-top: 4px;
-    }
-
-    .checkin-days {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
-    }
-
-    .day-pill {
-      background: #f1f5f9;
-      color: #475569;
-      border-radius: 10px;
-      padding: 8px 2px;
-      text-align: center;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .day-pill.done {
-      background: linear-gradient(135deg, #6366f1, #8b5cf6);
-      color: #fff;
-    }
-
-    /* ================= شريط التنقل السفلي الرئيسي ================= */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100%;
-      max-width: 460px;
-      height: 64px;
-      background: #ffffff;
-      border-top: 1px solid #e5e7eb;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      align-items: center;
-      z-index: 30;
-    }
-
-    .nav-item {
-      background: none;
-      border: none;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      font-size: 11px;
-      font-weight: 700;
-      color: #6b7280;
-      cursor: pointer;
-    }
-
-    .nav-item.active {
-      color: #111827;
-    }
-
-    .nav-item span.nav-ico {
-      font-size: 18px;
-    }
-
-    .toast {
-      position: fixed;
-      top: 18px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-80px);
-      background: rgba(15, 23, 42, 0.95);
-      color: #fde68a;
-      border: 1px solid var(--gold);
-      padding: 9px 16px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      z-index: 60;
-      transition: transform 0.25s ease;
-    }
-
-    .toast.show {
-      transform: translateX(-50%) translateY(0);
-    }
-  </style>
-</head>
-<body>
-  <div class="toast" id="toast"></div>
-
-  <!-- ملف صوتي لاختيار موسيقى من الهاتف -->
-  <input type="file" id="phoneMusicInput" accept="audio/*" style="display:none;" onchange="handlePhoneMusicSelected(event)" />
-  <audio id="roomAudioPlayer"></audio>
-
-  <div class="app-shell">
-    <!-- ================= شاشة 1: الغرفة الصوتية ================= -->
-    <section class="view room-view active" id="view-room">
-      <div class="room-ribbon-bg"></div>
-
-      <div class="room-topbar">
-        <div class="room-host-pill">
-          <div class="seat-ring" style="width:26px;height:26px;padding:1.5px;">
-            <div class="seat-inner" style="font-size:11px;">🎙️</div>
-          </div>
-          <div class="room-host-meta">
-            <span class="room-host-name" id="roomTitleText">غرفة زينة لايف</span>
-            <span class="room-host-id">ID: 75417423</span>
-          </div>
-        </div>
-
-        <div class="room-top-actions">
-          <button class="icon-circle-btn" onclick="cycleRoomTheme()" title="تغيير خلفية الغرفة">🎨</button>
-          <button class="icon-circle-btn" onclick="showToast('تم نسخ رابط الغرفة للمشاركة')" title="مشاركة">🔗</button>
-          <button class="icon-circle-btn danger" onclick="switchView('rooms')" title="خروج">⏻</button>
-        </div>
-      </div>
-
-      <div class="room-subbar">
-        <div class="live-eq-badge" id="roomCountBadge" onclick="openMembersModal()">👥 14 متواجد</div>
-        <button class="music-pill-btn" onclick="pickMusicFromPhone()">🎵 موسيقى</button>
-        <button class="pk-pill-btn" onclick="togglePkMode()">⚔️ تحدي PK</button>
-        <button class="pop-btn" onclick="showToast('قائمة الشعبية للغرفة')">🏆 الشعبية</button>
-      </div>
-
-      <!-- صندوق تحدي PK داخل الغرفة -->
-      <div class="pk-battle-box" id="pkBattleBox">
-        <div class="pk-header-row">
-          <span>⚔️ معركة PK مباشرة (اضغط للدعم)</span>
-          <button class="music-mini-btn" onclick="finishPkBattle()">إنهاء الجولة</button>
-        </div>
-        <div class="pk-scores-row">
-          <div class="pk-team-a" onclick="supportPkTeam('A')">
-            🔵 فريق الأزرق: <span id="pkScoreA">120</span> (+50)
-          </div>
-          <div class="pk-vs">VS</div>
-          <div class="pk-team-b" onclick="supportPkTeam('B')">
-            🟡 فريق الذهبي: <span id="pkScoreB">120</span> (+50)
-          </div>
-        </div>
-      </div>
-
-      <!-- مشغل موسيقى الهاتف داخل الغرفة -->
-      <div class="music-player-box" id="musicPlayerBox">
-        <div class="music-row-top">
-          <span class="music-track-name" id="musicTrackName">🎶 لم يتم اختيار ملف صوتي</span>
-          <div class="music-actions">
-            <button class="music-mini-btn" id="musicPlayBtn" onclick="togglePhoneMusic()">تشغيل</button>
-            <button class="music-mini-btn" onclick="pickMusicFromPhone()">تغيير</button>
-          </div>
-        </div>
-        <div class="music-vol-row">
-          <span>الصوت</span>
-          <input type="range" id="musicVolumeRange" min="0" max="1" step="0.05" value="0.8" onchange="changeMusicVolume(this.value)" />
-        </div>
-      </div>
-
-      <div class="lucky-banner" onclick="triggerLuckyWin()">
-        <div class="lucky-banner-top">100 مرات • حظ مضاعف</div>
-        <div class="lucky-banner-sub">✨ لاعب محظوظ حصل على 100 مرة في Lucky ✨</div>
-      </div>
-
-      <!-- مقاعد المايكات 1 إلى 9 + الصوت المباشر + إيموشن على المايك -->
-      <div class="seats-grid" id="seatsGrid"></div>
-
-      <!-- شريط اختيار الإيموشن للمايك المحدد -->
-      <div class="emote-picker-bar" id="emotePickerBar">
-        <span style="font-size:11px;color:#fde68a;font-weight:700;" id="emoteTargetLabel">مايك 1:</span>
-        <button class="emote-choice" onclick="sendSeatEmote('😂')">😂</button>
-        <button class="emote-choice" onclick="sendSeatEmote('❤️')">❤️</button>
-        <button class="emote-choice" onclick="sendSeatEmote('🔥')">🔥</button>
-        <button class="emote-choice" onclick="sendSeatEmote('👏
+      background:
 
 
