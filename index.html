@@ -2547,40 +2547,6 @@
   window.addEventListener('beforeunload', saveState);
 })();
 </script>
-<!-- Sky Live - الخطوة 8 (خفيف): طي الخطوات وتصغير اللوحة للموبايل -->
-<script>
-(function(){
-  const body = document.getElementById('skyStep1Body');
-  if(!body || document.getElementById('skyStep8Box')) return;
 
-  const box = document.createElement('div');
-  box.id = 'skyStep8Box';
-  box.style.cssText = 'margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.12);display:flex;justify-content:space-between;align-items:center;gap:6px;';
-  box.innerHTML = `
-    <span style="color:#f472b6;font-weight:bold;font-size:11px;">موبايل (خطوة 8)</span>
-    <div style="display:flex;gap:5px;">
-      <button type="button" id="skyFoldBtn" style="background:#334155;color:#fff;border:1px solid #475569;border-radius:6px;padding:2px 7px;cursor:pointer;font-size:10.5px;">طي (2-8)</button>
-      <button type="button" id="skyMiniBtn" style="background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:6px;padding:2px 7px;cursor:pointer;font-size:10.5px;">مضغوط</button>
-    </div>
-  `;
-  body.appendChild(box);
-
-  let folded = false, mini = false;
-  document.getElementById('skyFoldBtn').onclick = function(){
-    folded = !folded;
-    Array.from(body.children).slice(3).forEach(el => {
-      if(el !== box) el.style.display = folded ? 'none' : '';
-    });
-    this.textContent = folded ? 'فتح (2-8)' : 'طي (2-8)';
-  };
-
-  document.getElementById('skyMiniBtn').onclick = function(){
-    mini = !mini;
-    body.style.maxHeight = mini ? '36vh' : '';
-    body.style.overflowY = mini ? 'auto' : '';
-    this.textContent = mini ? 'عادي' : 'مضغوط';
-  };
-})();
-</script>
 
 
