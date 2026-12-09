@@ -73,6 +73,41 @@
       100% { transform: translateX(100%); }
     }
 
+    .room-cp-showcase {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(236, 72, 153, 0.24), rgba(246, 196, 83, 0.28), rgba(124, 58, 237, 0.26));
+      border: 1.5px solid rgba(246, 196, 83, 0.65);
+      box-shadow: 0 0 18px rgba(236, 72, 153, 0.28);
+      font-size: 12px;
+      font-weight: 800;
+      color: #fff;
+      animation: cpFloat 2.4s ease-in-out infinite alternate;
+    }
+
+    @keyframes cpFloat {
+      from { transform: translateY(0px); }
+      to { transform: translateY(-2px); }
+    }
+
+    .ring-emblem {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff3b0, #f6c453 55%, #b45309);
+      color: #1a1003;
+      font-size: 15px;
+      box-shadow: 0 0 10px rgba(246, 196, 83, 0.85);
+    }
+
     .room-stage-wrap {
       border-radius: 16px;
       padding: 10px;
@@ -300,7 +335,7 @@
       font-weight: 700;
       text-align: center;
       color: #fff;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .room-tools-bar {
@@ -590,7 +625,7 @@
   <div class="app-shell">
     <header class="topbar">
       <div class="brand">✨ Sky Live</div>
-      <div class="coins-pill" id="coinsDisplay">🪙 15,000</div>
+      <div class="coins-pill" id="coinsDisplay">🪙 300,000</div>
       <div class="top-actions">
         <button class="btn btn-green" onclick="togglePanel('globalTopupPanel')">⚡ شحن</button>
         <button class="btn btn-gold" onclick="showScreen('login')">دخول</button>
@@ -615,21 +650,21 @@
           <button class="btn" onclick="togglePanel('globalTopupPanel')">إغلاق</button>
         </div>
         <div class="topup-grid">
-          <div class="topup-card" onclick="buyCoins(2000, '$0.10')">
-            <div class="topup-coins">🪙 +2,000 كوينز</div>
+          <div class="topup-card" onclick="buyCoins(5000, '$0.10')">
+            <div class="topup-coins">🪙 +5,000 كوينز</div>
             <div class="topup-price">$0.10</div>
           </div>
-          <div class="topup-card" onclick="buyCoins(6000, '$0.25')">
-            <div class="topup-coins">🪙 +6,000 كوينز</div>
-            <div class="topup-price">$0.25</div>
-          </div>
-          <div class="topup-card" onclick="buyCoins(15000, '$0.50')">
-            <div class="topup-coins">🪙 +15,000 كوينز</div>
+          <div class="topup-card" onclick="buyCoins(50000, '$0.50')">
+            <div class="topup-coins">🪙 +50,000 كوينز</div>
             <div class="topup-price">$0.50</div>
           </div>
-          <div class="topup-card" onclick="buyCoins(35000, '$1.00')">
-            <div class="topup-coins">🪙 +35,000 كوينز</div>
+          <div class="topup-card" onclick="buyCoins(150000, '$1.00')">
+            <div class="topup-coins">🪙 +150,000 كوينز</div>
             <div class="topup-price">$1.00</div>
+          </div>
+          <div class="topup-card" onclick="buyCoins(500000, '$2.50')">
+            <div class="topup-coins">🪙 +500,000 كوينز</div>
+            <div class="topup-price">$2.50</div>
           </div>
         </div>
       </div>
@@ -729,6 +764,13 @@
         🍀 العمده حصل على 500 مرة في Lucky • أرسل admin الرايقة هدية x1
       </div>
 
+      <!-- Ring / CP Emblem Visible Across All Rooms -->
+      <div class="room-cp-showcase" id="roomCpShowcase">
+        <span class="ring-emblem">💍</span>
+        <span id="roomCpShowcaseText">خاتم الارتباط CP: جاهز للإهداء والربط في جميع الغرف</span>
+        <span class="ring-emblem">💎</span>
+      </div>
+
       <div class="room-stage-wrap theme-royal" id="roomStageWrap">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
           <div>
@@ -813,11 +855,16 @@
           <button class="btn" onclick="togglePanel('giftsPanel')">إغلاق</button>
         </div>
         <div class="filter-row" style="margin-bottom:6px;">
-          <div class="chip active" onclick="setGiftCategory('normal', this)">هدايا عادية</div>
-          <div class="chip" onclick="setGiftCategory('lucky', this)">هدايا المحظوظ (5–1,000)</div>
-          <div class="chip" onclick="setGiftCategory('countries', this)">هدايا الدول والمعالم</div>
-          <div class="chip" onclick="setGiftCategory('cp', this)">الـ CP (خاتم الارتباط)</div>
+          <div class="chip active" onclick="setGiftCategory('fixed100', this)">ثابتة 100% للميكات</div>
+          <div class="chip" onclick="setGiftCategory('split10_90', this)">10% ميكات / 90% مؤسس</div>
+          <div class="chip" onclick="setGiftCategory('lucky', this)">المحظوظ (مردود حتى 500x بسقف المرمي)</div>
+          <div class="chip" onclick="setGiftCategory('countries', this)">أعلام الدول والمعالم</div>
+          <div class="chip" onclick="setGiftCategory('cp', this)">الـ CP (خاتم 250K)</div>
           <div class="chip" onclick="setGiftCategory('celebs', this)">هدايا المشاهير</div>
+        </div>
+
+        <div id="splitRuleNotice" style="font-size:11px; color:var(--cyan); background:rgba(34,211,238,0.08); border:1px solid rgba(34,211,238,0.25); border-radius:10px; padding:6px 8px; margin-bottom:8px;">
+          💡 المحظوظ: مضاعفات (x2، x5، ... حتى x500) بشرط ألا يتخطى المردود ما رميته على الميكات • التوزيع: 100% ميكات أو 10% ميكات / 90% مؤسس.
         </div>
 
         <!-- Custom Celebrity Gift Creator (Shown on Celebs Tab) -->
@@ -912,7 +959,7 @@
       <div class="card">
         <div class="section-title">
           <span>👤 ملفي الشخصي</span>
-          <span style="color:var(--gold); font-size:12px;" id="meCoinsText">🪙 15,000 كوينز</span>
+          <span style="color:var(--gold); font-size:12px;" id="meCoinsText">🪙 300,000 كوينز</span>
         </div>
 
         <div class="profile-header">
@@ -938,8 +985,8 @@
             <div style="color:var(--muted); font-size:11px;">مستوى الجاذبية</div>
           </div>
           <div class="stat-box">
-            <div style="color:#f472b6; font-weight:800;">Lv19</div>
-            <div style="color:var(--muted); font-size:11px;">وكالة القناوي</div>
+            <div style="color:#f472b6; font-weight:800;" id="founderVaultStat">🪙 0</div>
+            <div style="color:var(--muted); font-size:11px;">محفظة مؤسس السيستم</div>
           </div>
         </div>
       </div>
@@ -1003,10 +1050,11 @@
   <script>
     const state = {
       user: { name: "أبو مسلم", avatarEmoji: "😎", avatarImg: "", contact: "ID: 75417423 | SA", cpPartner: "" },
-      coins: 15000,
+      coins: 300000,
+      founderCoins: 0,
       category: "الكل",
       micCount: 16,
-      selectedGiftCat: "normal",
+      selectedGiftCat: "fixed100",
       selectedGift: null,
       wallTab: "gifts",
       roomAudioMuted: false,
@@ -1027,66 +1075,69 @@
       ],
       mics: [],
       gifts: {
-        normal: [
-          { name: "وردة حمراء", price: 5, icon: "🌹" },
-          { name: "باقة فل", price: 10, icon: "💐" },
-          { name: "قلب مضيء", price: 15, icon: "💖" },
-          { name: "بالون احتفال", price: 20, icon: "🎈" },
-          { name: "سيارة فاخرة", price: 35, icon: "🏎️" },
-          { name: "تاج ملكي", price: 50, icon: "👑" },
-          { name: "كأس الفوز", price: 25, icon: "🏆" },
-          { name: "شعلة السهرة", price: 15, icon: "🔥" },
-          { name: "صندوق موسيقى", price: 30, icon: "🎶" },
-          { name: "قصر الأحلام", price: 65, icon: "🏰" }
+        fixed100: [
+          { name: "وردة الميك 100%", price: 10, icon: "🌹", micShare: 1.0 },
+          { name: "قلب الميك 100%", price: 25, icon: "💖", micShare: 1.0 },
+          { name: "سيارة الميك 100%", price: 50, icon: "🏎️", micShare: 1.0 },
+          { name: "تاج الميك 100%", price: 100, icon: "👑", micShare: 1.0 },
+          { name: "يخت الميك 100%", price: 200, icon: "🛥️", micShare: 1.0 },
+          { name: "قصر الميك 100%", price: 500, icon: "🏰", micShare: 1.0 }
+        ],
+        split10_90: [
+          { name: "هدية دعم 10%", price: 50, icon: "🎟️", micShare: 0.1 },
+          { name: "شهاب 10%", price: 100, icon: "☄️", micShare: 0.1 },
+          { name: "جوهرة 10%", price: 250, icon: "💠", micShare: 0.1 },
+          { name: "تنين 10%", price: 500, icon: "🐉", micShare: 0.1 },
+          { name: "أسطورة 10%", price: 1000, icon: "🦁", micShare: 0.1 },
+          { name: "إمبراطور 10%", price: 2500, icon: "👑", micShare: 0.1 }
         ],
         lucky: [
-          { name: "شرارة حظ", price: 5, icon: "✨" },
-          { name: "برعم الحظ", price: 15, icon: "🌱" },
-          { name: "صندوق المحظوظ", price: 35, icon: "🍀" },
-          { name: "نجمة الحظ", price: 75, icon: "🌟" },
-          { name: "جوهرة السعد", price: 150, icon: "💠" },
-          { name: "شهاب ذهبي", price: 250, icon: "☄️" },
-          { name: "تنين الحظ", price: 400, icon: "🐉" },
-          { name: "كنز 777", price: 600, icon: "💎" },
-          { name: "جاكبوت السماء", price: 800, icon: "🎰" },
-          { name: "تاج المحظوظ الأسطوري", price: 1000, icon: "👑" }
+          { name: "محظوظ الميكات 5", price: 5, icon: "✨", micShare: 0.1 },
+          { name: "محظوظ الميكات 20", price: 20, icon: "🍀", micShare: 0.1 },
+          { name: "محظوظ الميكات 50", price: 50, icon: "🌟", micShare: 0.1 },
+          { name: "محظوظ الميكات 150", price: 150, icon: "💠", micShare: 0.1 },
+          { name: "محظوظ الميكات 500", price: 500, icon: "💎", micShare: 0.1 },
+          { name: "محظوظ الميكات 1000", price: 1000, icon: "👑", micShare: 0.1 }
         ],
         countries: [
-          { name: "برج المملكة - الرياض", price: 250, icon: "🇸🇦" },
-          { name: "أبراج البيت - مكة", price: 340, icon: "🕋" },
-          { name: "العلا - صخرة الفيل", price: 290, icon: "🏜️" },
-          { name: "المسجد النبوي - المدينة", price: 320, icon: "🕌" },
-          { name: "الدرعية التاريخية - السعودية", price: 270, icon: "🌴" },
-          { name: "برج إيفل - فرنسا", price: 180, icon: "🗼" },
-          { name: "أهرامات الجيزة - مصر", price: 160, icon: "🐪" },
-          { name: "برج خليفة - الإمارات", price: 220, icon: "🏙️" },
-          { name: "الكولوسيوم - إيطاليا", price: 190, icon: "🏛️" },
-          { name: "ساعة بيغ بن - لندن", price: 200, icon: "🕰️" },
-          { name: "تمثال الحرية - أمريكا", price: 240, icon: "🗽" },
-          { name: "برج طوكيو - اليابان", price: 260, icon: "🏯" },
-          { name: "تاج محل - الهند", price: 210, icon: "🕌" },
-          { name: "قصر الحمراء - إسبانيا", price: 175, icon: "🏰" },
-          { name: "أوبرا سيدني - أستراليا", price: 380, icon: "🎭" }
+          { name: "السعودية 🇸🇦 — برج المملكة والعلا", price: 650, icon: "🇸🇦", micShare: 1.0 },
+          { name: "مصر 🇪🇬 — الأهرامات والنيل", price: 550, icon: "🇪🇬", micShare: 1.0 },
+          { name: "الإمارات 🇦🇪 — برج خليفة", price: 700, icon: "🇦🇪", micShare: 1.0 },
+          { name: "قطر 🇶🇦 — لؤلؤة الخليج", price: 600, icon: "🇶🇦", micShare: 1.0 },
+          { name: "الكويت 🇰🇼 — أبراج الكويت", price: 580, icon: "🇰🇼", micShare: 1.0 },
+          { name: "البحرين 🇧🇭 — خليج البحرين", price: 500, icon: "🇧🇭", micShare: 1.0 },
+          { name: "عُمان 🇴🇲 — مسقط والجبل الأخضر", price: 520, icon: "🇴🇲", micShare: 1.0 },
+          { name: "المغرب 🇲🇦 — صومعة حسان ومراكش", price: 480, icon: "🇲🇦", micShare: 1.0 },
+          { name: "الأردن 🇯🇴 — البتراء", price: 460, icon: "🇯🇴", micShare: 1.0 },
+          { name: "لبنان 🇱🇧 — صخرة الروشة", price: 450, icon: "🇱🇧", micShare: 1.0 },
+          { name: "تونس 🇹🇳 — سيدي بوسعيد", price: 420, icon: "🇹🇳", micShare: 1.0 },
+          { name: "العراق 🇮🇶 — بابل وبغداد", price: 490, icon: "🇮🇶", micShare: 1.0 },
+          { name: "فرنسا 🇫🇷 — برج إيفل", price: 750, icon: "🇫🇷", micShare: 1.0 },
+          { name: "أمريكا 🇺🇸 — تمثال الحرية", price: 800, icon: "🇺🇸", micShare: 1.0 },
+          { name: "تركيا 🇹🇷 — مضيق البوسفور", price: 620, icon: "🇹🇷", micShare: 1.0 },
+          { name: "اليابان 🇯🇵 — برج طوكيو", price: 850, icon: "🇯🇵", micShare: 1.0 },
+          { name: "إيطاليا 🇮🇹 — الكولوسيوم", price: 640, icon: "🇮🇹", micShare: 1.0 },
+          { name: "بريطانيا 🇬🇧 — بيغ بن", price: 720, icon: "🇬🇧", micShare: 1.0 }
         ],
         cp: [
-          { name: "خاتم الارتباط الفاخر", price: 750, icon: "💍", isRing: true },
-          { name: "خاتم الماس للارتباط", price: 500, icon: "💎", isRing: true },
-          { name: "عهد الارتباط الملكي", price: 320, icon: "🥂" },
-          { name: "تاج الشريكين", price: 240, icon: "👑" },
-          { name: "قلب الـ CP", price: 140, icon: "💞" },
-          { name: "رحلة الأحلام", price: 160, icon: "✈️" },
-          { name: "خاتم فضي", price: 95, icon: "💍", isRing: true },
-          { name: "سوار الثنائي", price: 65, icon: "📿" },
-          { name: "باقة الوفاء", price: 45, icon: "💐" },
-          { name: "وردة الارتباط", price: 25, icon: "🌷" }
+          { name: "خاتم الارتباط الفاخر (250K)", price: 250000, icon: "💍", isRing: true, micShare: 1.0 },
+          { name: "خاتم الماس للارتباط", price: 15000, icon: "💎", isRing: true, micShare: 1.0 },
+          { name: "عهد الارتباط الملكي", price: 4500, icon: "🥂", micShare: 1.0 },
+          { name: "تاج الشريكين", price: 2500, icon: "👑", micShare: 1.0 },
+          { name: "قلب الـ CP", price: 900, icon: "💞", micShare: 1.0 },
+          { name: "رحلة الأحلام", price: 1200, icon: "✈️", micShare: 1.0 },
+          { name: "خاتم فضي", price: 600, icon: "💍", isRing: true, micShare: 1.0 },
+          { name: "سوار الثنائي", price: 300, icon: "📿", micShare: 1.0 },
+          { name: "باقة الوفاء", price: 150, icon: "💐", micShare: 1.0 },
+          { name: "وردة الارتباط", price: 75, icon: "🌷", micShare: 1.0 }
         ],
         celebs: [
-          { name: "هدية النجم الذهبي", price: 220, icon: "🌟" },
-          { name: "صولجان المشاهير", price: 260, icon: "🪄" },
-          { name: "يخت كبار الشخصيات", price: 300, icon: "🛥️" },
-          { name: "تاج الأسطورة", price: 280, icon: "🦁" },
-          { name: "عقد الملوك", price: 240, icon: "📿" },
-          { name: "ألعاب نارية VIP", price: 210, icon: "🎆" }
+          { name: "هدية النجم الذهبي", price: 220, icon: "🌟", micShare: 0.1 },
+          { name: "صولجان المشاهير", price: 260, icon: "🪄", micShare: 0.1 },
+          { name: "يخت كبار الشخصيات", price: 300, icon: "🛥️", micShare: 0.1 },
+          { name: "تاج الأسطورة", price: 280, icon: "🦁", micShare: 0.1 },
+          { name: "عقد الملوك", price: 240, icon: "📿", micShare: 0.1 },
+          { name: "ألعاب نارية VIP", price: 210, icon: "🎆", micShare: 0.1 }
         ]
       },
       wall: {
@@ -1271,6 +1322,8 @@
       document.getElementById("coinsDisplay").textContent = "🪙 " + formatted;
       const meCoins = document.getElementById("meCoinsText");
       if (meCoins) meCoins.textContent = "🪙 " + formatted + " كوينز";
+      const vaultEl = document.getElementById("founderVaultStat");
+      if (vaultEl) vaultEl.textContent = "🪙 " + state.founderCoins.toLocaleString("en-US");
     }
 
     function buyCoins(amount, priceLabel) {
@@ -1327,10 +1380,13 @@
         box.textContent = state.user.avatarEmoji || "😎";
       }
       const cpEl = document.getElementById("cpBondStatus");
+      const roomCpEl = document.getElementById("roomCpShowcaseText");
       if (state.user.cpPartner) {
         cpEl.textContent = `💍 ارتباط CP نشط: ${state.user.name} ❤️ ${state.user.cpPartner}`;
+        if (roomCpEl) roomCpEl.textContent = `💍 خاتم الارتباط CP: ${state.user.name} ❤️ ${state.user.cpPartner}`;
       } else {
         cpEl.textContent = "💍 حالة الـ CP (خاتم الارتباط): غير مرتبط حاليًا — أرسل خاتم ارتباط من صندوق الهدايا";
+        if (roomCpEl) roomCpEl.textContent = "💍 خاتم الارتباط CP: جاهز للإهداء والربط في جميع الغرف";
       }
     }
 
@@ -1622,7 +1678,7 @@
       const nameVal = document.getElementById("celebGiftNameInput").value.trim();
       const priceVal = Number(document.getElementById("celebGiftPriceInput").value || 250);
       const finalName = nameVal ? `${nameVal} (${state.user.name})` : `هدية ${state.user.name} الخاصة`;
-      const item = { name: finalName, price: Math.max(150, priceVal), icon: "⭐" };
+      const item = { name: finalName, price: Math.max(150, priceVal), icon: "⭐", micShare: 0.1 };
       state.gifts.celebs.unshift(item);
       state.selectedGift = item;
       document.getElementById("celebGiftNameInput").value = "";
@@ -1636,11 +1692,13 @@
       const grid = document.getElementById("giftsGrid");
       grid.innerHTML = items.map((g, i) => {
         const active = state.selectedGift && state.selectedGift.name === g.name ? "selected" : "";
+        const sharePct = Math.round((g.micShare ?? 1) * 100);
         return `
           <div class="gift-item ${active}" onclick="selectGift(${i})">
             <div style="font-size:20px;">${g.icon}</div>
             <div style="font-weight:700; margin-top:3px;">${g.name}</div>
             <div style="color:var(--gold); font-size:10px;">🪙 ${g.price.toLocaleString("en-US")}</div>
+            <div style="color:var(--cyan); font-size:9px;">ميكات ${sharePct}%</div>
           </div>
         `;
       }).join("");
@@ -1656,43 +1714,48 @@
       if (!state.selectedGift) return toast("اختر هدية أولاً");
       const qty = Number(document.getElementById("giftQty").value || 1);
       const totalCost = state.selectedGift.price * qty;
-      if (state.coins < totalCost) return toast("رصيد الكوينز غير كافٍ");
+      if (state.coins < totalCost) return toast("رصيد الكوينز غير كافٍ — اشحن من زر شحن");
 
       state.coins -= totalCost;
-      updateCoins();
 
-      let wonCoins = totalCost;
+      let micShareRatio = state.selectedGift.micShare ?? 1.0;
+      let luckyReturnCoins = 0;
       let bonusText = "";
-      let bigHype = totalCost >= 150 || state.selectedGiftCat === "celebs" || state.selectedGiftCat === "countries";
+      let bigHype = totalCost >= 500 || state.selectedGiftCat === "celebs" || state.selectedGiftCat === "countries";
 
       if (state.selectedGiftCat === "lucky") {
-        const mults = [1, 10, 50, 500];
-        const m = mults[Math.floor(Math.random() * mults.length)];
-        if (m > 1) {
-          const win = state.selectedGift.price * m;
-          state.coins += win;
-          wonCoins = win;
-          updateCoins();
-          bonusText = ` (🍀 مضاعفة الحظ x${m} = +${win.toLocaleString("en-US")} كوينز!)`;
-          if (m >= 50) bigHype = true;
-        }
+        // كلما زادت الإكسات أو الرمي ترتفع فرصة المضاعفات حتى 500x، بشرط ألا يتخطى المردود المبلغ المرمي totalCost
+        const qtyBonus = qty >= 99 ? 4 : (qty >= 10 ? 3 : (qty >= 5 ? 2 : 1));
+        const multPool = [2, 5, 10, 25, 100, 500];
+        const chosenMult = multPool[Math.min(multPool.length - 1, Math.floor(Math.random() * (multPool.length - 1 + qtyBonus / 2)))];
+        const rawReturn = Math.round(totalCost * 0.15 * chosenMult);
+        luckyReturnCoins = Math.min(totalCost, Math.max(1, rawReturn));
+        state.coins += luckyReturnCoins;
+        bonusText = ` (🍀 مردود محظوظ مضاعف x${chosenMult}: +${luckyReturnCoins.toLocaleString("en-US")} كوينز بحد أقصى لا يتخطى المرمي ${totalCost.toLocaleString("en-US")})`;
+        if (chosenMult >= 100 || totalCost >= 500) bigHype = true;
       }
+
+      const micCoins = Math.round(totalCost * micShareRatio);
+      const founderCoins = totalCost - micCoins;
+      state.founderCoins += founderCoins;
+      updateCoins();
 
       const recipient = document.getElementById("giftRecipient").value;
       if (state.selectedGiftCat === "cp" && state.selectedGift.isRing && recipient !== "الجميع في الغرفة") {
         state.user.cpPartner = recipient;
         refreshUserUI();
-        bonusText += ` 💍 تم تفعيل ارتباط الـ CP مع ${recipient}!`;
+        bonusText += ` 💍 تم تفعيل ارتباط الـ CP وخاتم الارتباط في جميع الغرف مع ${recipient}!`;
         bigHype = true;
       }
 
-      if (totalCost >= 60 || bigHype) {
+      if (totalCost >= 100 || bigHype) {
         playHypeGiftSound(bigHype);
       }
 
-      const msg = `${state.user.name} أرسل ${state.selectedGift.icon} ${state.selectedGift.name} x${qty} إلى ${recipient} — كسب/قيمة ${wonCoins.toLocaleString("en-US")} كوينز${bonusText}`;
+      const shareSummary = `ميكات: ${micCoins.toLocaleString("en-US")} (${Math.round(micShareRatio * 100)}%) • مؤسس السيستم: ${founderCoins.toLocaleString("en-US")}`;
+      const msg = `${state.user.name} أرسل ${state.selectedGift.icon} ${state.selectedGift.name} x${qty} إلى ${recipient} — ${shareSummary}${bonusText}`;
       appendChat("النظام", msg, true);
-      updateTicker(`🎁 المرسل: ${state.user.name} • أرسل ${state.selectedGift.icon} ${state.selectedGift.name} x${qty} إلى ${recipient} • كسب: ${wonCoins.toLocaleString("en-US")} كوينز 🎁`);
+      updateTicker(`🎁 المرسل: ${state.user.name} • أرسل ${state.selectedGift.icon} ${state.selectedGift.name} x${qty} إلى ${recipient} • ${shareSummary}${luckyReturnCoins ? " • مردود: +" + luckyReturnCoins.toLocaleString("en-US") : ""} 🎁`);
       toast("تم إرسال الهدية بنجاح");
     }
 
