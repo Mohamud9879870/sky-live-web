@@ -49,10 +49,9 @@
       border-right: 1px solid rgba(255, 255, 255, 0.06);
     }
 
-    /* Global Ticker Across All Screens & Rooms */
     .global-ticker {
-      background: linear-gradient(90deg, rgba(124, 58, 237, 0.35), rgba(246, 196, 83, 0.25), rgba(236, 72, 153, 0.32));
-      border-bottom: 1px solid rgba(246, 196, 83, 0.35);
+      background: linear-gradient(90deg, rgba(124, 58, 237, 0.38), rgba(246, 196, 83, 0.28), rgba(236, 72, 153, 0.35));
+      border-bottom: 1px solid rgba(246, 196, 83, 0.38);
       overflow: hidden;
       white-space: nowrap;
       padding: 6px 0;
@@ -63,7 +62,7 @@
     .ticker-track {
       display: inline-block;
       padding-right: 100%;
-      animation: scrollTicker 18s linear infinite;
+      animation: scrollTicker 16s linear infinite;
       font-size: 12px;
       font-weight: 800;
       color: #fff;
@@ -74,7 +73,6 @@
       100% { transform: translateX(100%); }
     }
 
-    /* Room Themes / Wallpapers */
     .room-stage-wrap {
       border-radius: 16px;
       padding: 10px;
@@ -163,6 +161,7 @@
     .btn-green { background: linear-gradient(135deg, #16a34a, var(--green)); color: #fff; }
     .btn-cyan { background: linear-gradient(135deg, #0891b2, var(--cyan)); color: #05131a; }
     .btn-pink { background: linear-gradient(135deg, #db2777, var(--pink)); color: #fff; }
+    .btn-red { background: linear-gradient(135deg, #dc2626, var(--red)); color: #fff; }
 
     .screen { display: none; padding: 12px; animation: fadeIn 0.2s ease; }
     .screen.active { display: block; }
@@ -360,39 +359,38 @@
 
     .mic-emote-bubble {
       position: absolute;
-      top: -12px;
+      top: -16px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.96);
-      border: 1px solid var(--gold);
+      background: rgba(15, 23, 42, 0.98);
+      border: 1.5px solid var(--gold);
       border-radius: 999px;
-      padding: 1px 7px;
-      font-size: 14px;
-      z-index: 5;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+      padding: 2px 9px;
+      font-size: 22px;
+      line-height: 1.1;
+      z-index: 6;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+      animation: emotePop 0.25s ease;
     }
 
-    .emote-bar {
-      background: rgba(5, 8, 19, 0.75);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      border-radius: 12px;
-      padding: 7px 8px;
-      margin-top: 6px;
+    @keyframes emotePop {
+      from { transform: translateX(-50%) scale(0.6); }
+      to { transform: translateX(-50%) scale(1.05); }
     }
 
     .emote-grid {
       display: grid;
       grid-template-columns: repeat(6, 1fr);
-      gap: 5px;
+      gap: 6px;
       margin-top: 6px;
     }
 
     .emote-btn {
       background: var(--bg-soft);
       border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 9px;
-      padding: 5px 4px;
-      font-size: 15px;
+      border-radius: 10px;
+      padding: 7px 4px;
+      font-size: 18px;
       cursor: pointer;
     }
     .emote-btn:hover { border-color: var(--gold); transform: scale(1.06); }
@@ -466,7 +464,22 @@
       justify-content: center;
       font-size: 30px;
       border: 2px solid var(--gold);
+      overflow: hidden;
+      flex-shrink: 0;
     }
+    .avatar-lg img { width: 100%; height: 100%; object-fit: cover; }
+
+    .cp-banner {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, rgba(236, 72, 153, 0.2), rgba(246, 196, 83, 0.2));
+      border: 1px solid rgba(236, 72, 153, 0.45);
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+    }
+
     .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; text-align: center; }
     .stat-box { background: var(--bg-soft); border-radius: 11px; padding: 8px; font-size: 12px; }
 
@@ -571,19 +584,6 @@
       z-index: 60;
       display: none;
     }
-
-    pre.spec-box {
-      background: #04060e;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 12px;
-      padding: 10px;
-      font-size: 11px;
-      line-height: 1.6;
-      white-space: pre-wrap;
-      color: #e2e8f0;
-      max-height: 240px;
-      overflow-y: auto;
-    }
   </style>
 </head>
 <body>
@@ -594,42 +594,42 @@
       <div class="top-actions">
         <button class="btn btn-green" onclick="togglePanel('globalTopupPanel')">⚡ شحن</button>
         <button class="btn btn-gold" onclick="showScreen('login')">دخول</button>
-        <button class="btn" onclick="showScreen('profile')">حسابي</button>
+        <button class="btn" onclick="showScreen('me')">أنا</button>
       </div>
     </header>
 
     <!-- Moving Ticker Across All Screens & Rooms -->
     <div class="global-ticker">
       <div class="ticker-track" id="globalTickerText">
-        ✨ مرحبًا بكم في Sky Live • 🍀 مضاعفات الحظ مستمرة في الغرف • 🎁 هدايا بأسعار اقتصادية وصوت حماسي عند الهدايا العالية • 🎙️ ميكات مباشرة وإيموشنات تفاعلية ✨
+        ✨ مرحبًا بكم في Sky Live • عند إرسال هدية لك سيظهر اسم المرسل والمكافأة هنا عبر جميع الغرف ✨
       </div>
     </div>
 
     <div class="toast" id="toastBox"></div>
 
-    <!-- Cheap Coins Topup Box -->
+    <!-- Single Topup File Box -->
     <div style="padding: 8px 12px 0;">
       <div class="panel-box" id="globalTopupPanel" style="display:none; margin-bottom:4px;">
         <div class="section-title">
-          <span>⚡ شحن الكوينزات الرخيص</span>
+          <span>⚡ ملف شحن الكوينزات</span>
           <button class="btn" onclick="togglePanel('globalTopupPanel')">إغلاق</button>
         </div>
         <div class="topup-grid">
-          <div class="topup-card" onclick="buyCoins(1000, '$0.25')">
-            <div class="topup-coins">🪙 +1,000 كوينز</div>
-            <div class="topup-price">فقط $0.25 (رخيص جدًا)</div>
+          <div class="topup-card" onclick="buyCoins(2000, '$0.10')">
+            <div class="topup-coins">🪙 +2,000 كوينز</div>
+            <div class="topup-price">$0.10</div>
           </div>
-          <div class="topup-card" onclick="buyCoins(3500, '$0.50')">
-            <div class="topup-coins">🪙 +3,500 كوينز</div>
-            <div class="topup-price">فقط $0.50</div>
+          <div class="topup-card" onclick="buyCoins(6000, '$0.25')">
+            <div class="topup-coins">🪙 +6,000 كوينز</div>
+            <div class="topup-price">$0.25</div>
           </div>
-          <div class="topup-card" onclick="buyCoins(8000, '$1.00')">
-            <div class="topup-coins">🪙 +8,000 كوينز</div>
-            <div class="topup-price">فقط $1.00</div>
+          <div class="topup-card" onclick="buyCoins(15000, '$0.50')">
+            <div class="topup-coins">🪙 +15,000 كوينز</div>
+            <div class="topup-price">$0.50</div>
           </div>
-          <div class="topup-card" onclick="buyCoins(20000, '$2.00')">
-            <div class="topup-coins">🪙 +20,000 كوينز</div>
-            <div class="topup-price">فقط $2.00 (باقة الملوك)</div>
+          <div class="topup-card" onclick="buyCoins(35000, '$1.00')">
+            <div class="topup-coins">🪙 +35,000 كوينز</div>
+            <div class="topup-price">$1.00</div>
           </div>
         </div>
       </div>
@@ -739,21 +739,40 @@
         </div>
 
         <div class="room-tools-bar">
-          <button class="btn btn-pink" id="liveVoiceBtn" onclick="toggleLiveVoice()">🎙️ تحدث صوت مباشر</button>
-          <button class="btn btn-cyan" onclick="togglePanel('musicDrawer')">🎵 موسيقى الهاتف</button>
-          <button class="btn btn-purple" onclick="togglePanel('wallpaperDrawer')">🖼️ خلفية الغرفة</button>
-          <button class="btn btn-green" onclick="togglePanel('roomTopupDrawer')">⚡ شحن رخيص</button>
+          <button class="btn btn-cyan" id="headsetBtn" onclick="toggleRoomAudio()">🎧 صوت الغرفة: شغال</button>
+          <button class="btn btn-red" id="myMicBtn" onclick="toggleMyMic()">🎙️ الميك: مكتوم</button>
+          <button class="btn btn-gold" onclick="togglePanel('emotesDrawer')">😄 إيموشنات</button>
+          <button class="btn btn-purple" onclick="togglePanel('musicDrawer')">🎵 موسيقى</button>
+          <button class="btn" onclick="togglePanel('wallpaperDrawer')">🖼️ خلفية</button>
         </div>
 
-        <div id="voiceMeterText" style="font-size:11px; color:#4ade80; margin-bottom:8px; display:none;">
-          🟢 الميكروفون المباشر نشط — صوتك يظهر على الميك الآن
+        <!-- Emotes Drawer Inside Room -->
+        <div class="panel-box" id="emotesDrawer" style="display:none; margin-bottom:10px;">
+          <div class="section-title">
+            <span>😄 ملف إيموشنات الغرفة</span>
+            <button class="btn" onclick="togglePanel('emotesDrawer')">إغلاق</button>
+          </div>
+          <div class="emote-grid">
+            <button class="emote-btn" onclick="sendMicEmote('😂')">😂</button>
+            <button class="emote-btn" onclick="sendMicEmote('🔥')">🔥</button>
+            <button class="emote-btn" onclick="sendMicEmote('❤️')">❤️</button>
+            <button class="emote-btn" onclick="sendMicEmote('😎')">😎</button>
+            <button class="emote-btn" onclick="sendMicEmote('👏')">👏</button>
+            <button class="emote-btn" onclick="sendMicEmote('🎶')">🎶</button>
+            <button class="emote-btn" onclick="sendMicEmote('🤩')">🤩</button>
+            <button class="emote-btn" onclick="sendMicEmote('🥳')">🥳</button>
+            <button class="emote-btn" onclick="sendMicEmote('👑')">👑</button>
+            <button class="emote-btn" onclick="sendMicEmote('💔')">💔</button>
+            <button class="emote-btn" onclick="sendMicEmote('😡')">😡</button>
+            <button class="emote-btn" onclick="sendMicEmote('🙌')">🙌</button>
+          </div>
         </div>
 
         <!-- Multi-Track Phone Music Playlist Drawer -->
         <div class="panel-box" id="musicDrawer" style="display:none; margin-bottom:10px;">
           <div class="section-title">
             <span>🎵 قائمة موسيقى الهاتف المتصلة</span>
-            <span style="font-size:11px; color:var(--cyan);" id="musicStatus">جاهز</span>
+            <span style="font-size:11px; color:var(--cyan);" id="musicStatus">مسموع للجميع</span>
           </div>
           <input type="file" accept="audio/*" multiple class="input" id="audioFileInput" onchange="loadAudioFiles(event)" style="margin-bottom:8px;" />
           <div style="font-size:12px; color:var(--gold); margin-bottom:6px;" id="trackTitle">اختر أغنية أو أكثر لتشغيلها ورا بعض</div>
@@ -778,28 +797,6 @@
           </div>
         </div>
 
-        <div class="panel-box" id="roomTopupDrawer" style="display:none; margin-bottom:10px;">
-          <div class="section-title">⚡ شحن كوينزات رخيص داخل الغرفة</div>
-          <div class="topup-grid">
-            <div class="topup-card" onclick="buyCoins(1000, '$0.25')">
-              <div class="topup-coins">🪙 +1,000 كوينز</div>
-              <div class="topup-price">فقط $0.25</div>
-            </div>
-            <div class="topup-card" onclick="buyCoins(3500, '$0.50')">
-              <div class="topup-coins">🪙 +3,500 كوينز</div>
-              <div class="topup-price">فقط $0.50</div>
-            </div>
-            <div class="topup-card" onclick="buyCoins(8000, '$1.00')">
-              <div class="topup-coins">🪙 +8,000 كوينز</div>
-              <div class="topup-price">فقط $1.00</div>
-            </div>
-            <div class="topup-card" onclick="buyCoins(20000, '$2.00')">
-              <div class="topup-coins">🪙 +20,000 كوينز</div>
-              <div class="topup-price">فقط $2.00</div>
-            </div>
-          </div>
-        </div>
-
         <div class="mic-stages">
           <button class="stage-btn" id="stage9" onclick="setMicCount(9)">9 ميكات</button>
           <button class="stage-btn" id="stage12" onclick="setMicCount(12)">12 ميك</button>
@@ -807,45 +804,40 @@
         </div>
 
         <div class="mics-grid mics-16" id="micsGrid"></div>
-
-        <!-- Expanded Mic Emotes Bar -->
-        <div class="emote-bar">
-          <div style="font-size:11px; color:var(--gold); font-weight:700;">😄 إيموشنات الميك:</div>
-          <div class="emote-grid">
-            <button class="emote-btn" onclick="sendMicEmote('😂')">😂</button>
-            <button class="emote-btn" onclick="sendMicEmote('🔥')">🔥</button>
-            <button class="emote-btn" onclick="sendMicEmote('❤️')">❤️</button>
-            <button class="emote-btn" onclick="sendMicEmote('😎')">😎</button>
-            <button class="emote-btn" onclick="sendMicEmote('👏')">👏</button>
-            <button class="emote-btn" onclick="sendMicEmote('🎶')">🎶</button>
-            <button class="emote-btn" onclick="sendMicEmote('🤩')">🤩</button>
-            <button class="emote-btn" onclick="sendMicEmote('🥳')">🥳</button>
-            <button class="emote-btn" onclick="sendMicEmote('👑')">👑</button>
-            <button class="emote-btn" onclick="sendMicEmote('💔')">💔</button>
-            <button class="emote-btn" onclick="sendMicEmote('😡')">😡</button>
-            <button class="emote-btn" onclick="sendMicEmote('🙌')">🙌</button>
-          </div>
-        </div>
       </div>
 
       <!-- Gifts Box Panel -->
       <div class="panel-box" id="giftsPanel" style="display:none;">
         <div class="section-title">
-          <span>🎁 صندوق الهدايا (أسعار اقتصادية)</span>
+          <span>🎁 صندوق الهدايا</span>
           <button class="btn" onclick="togglePanel('giftsPanel')">إغلاق</button>
         </div>
         <div class="filter-row" style="margin-bottom:6px;">
           <div class="chip active" onclick="setGiftCategory('normal', this)">هدايا عادية</div>
-          <div class="chip" onclick="setGiftCategory('lucky', this)">هدايا المحظوظ</div>
-          <div class="chip" onclick="setGiftCategory('countries', this)">هدايا الدول</div>
-          <div class="chip" onclick="setGiftCategory('cp', this)">الـ CP (خواتم وارتباط)</div>
+          <div class="chip" onclick="setGiftCategory('lucky', this)">هدايا المحظوظ (5–1,000)</div>
+          <div class="chip" onclick="setGiftCategory('countries', this)">هدايا الدول والمعالم</div>
+          <div class="chip" onclick="setGiftCategory('cp', this)">الـ CP (خاتم الارتباط)</div>
+          <div class="chip" onclick="setGiftCategory('celebs', this)">هدايا المشاهير</div>
         </div>
+
+        <!-- Custom Celebrity Gift Creator (Shown on Celebs Tab) -->
+        <div id="celebGiftCreator" style="display:none; background:rgba(246,196,83,0.08); border:1px solid var(--border); border-radius:12px; padding:8px; margin-bottom:8px;">
+          <div style="font-size:11px; color:var(--gold); font-weight:800; margin-bottom:6px;">⭐ اصنع هديتك الخاصة باسمك للمشاهير/العملاء</div>
+          <div style="display:grid; grid-template-columns:1fr 95px; gap:6px; margin-bottom:6px;">
+            <input type="text" class="input" id="celebGiftNameInput" placeholder="اسم الهدية باسمك..." />
+            <input type="number" class="input" id="celebGiftPriceInput" value="250" min="150" />
+          </div>
+          <button class="btn btn-gold" style="width:100%;" onclick="addCelebrityGift()">+ إضافة الهدية باسمي</button>
+        </div>
+
         <div class="gifts-grid" id="giftsGrid"></div>
         <div style="display:flex; gap:6px; margin-bottom:8px;">
           <select id="giftRecipient">
+            <option value="أبو مسلم">إلى: أبو مسلم</option>
+            <option value="العمده">إلى: العمده</option>
+            <option value="القناوي">إلى: القناوي</option>
+            <option value="نجمة الغرفة">إلى: نجمة الغرفة</option>
             <option value="الجميع في الغرفة">إلى: الجميع في الغرفة</option>
-            <option value="أبو مسلم (ميك 8)">إلى: أبو مسلم (ميك 8)</option>
-            <option value="مضيف الغرفة">إلى: مضيف الغرفة</option>
           </select>
           <select id="giftQty" style="max-width:95px;">
             <option value="1">x1</option>
@@ -915,16 +907,25 @@
       </div>
     </section>
 
-    <!-- 4. Profile & Fame Wall Screen -->
-    <section class="screen" id="screen-profile">
+    <!-- 4. "Me" Screen: Coins, Profile Edit, CP Bond & Fame Wall -->
+    <section class="screen" id="screen-me">
       <div class="card">
+        <div class="section-title">
+          <span>👤 ملفي الشخصي</span>
+          <span style="color:var(--gold); font-size:12px;" id="meCoinsText">🪙 15,000 كوينز</span>
+        </div>
+
         <div class="profile-header">
-          <div class="avatar-lg">😎</div>
+          <div class="avatar-lg" id="profileAvatarBox">😎</div>
           <div>
             <h3 id="profileName">أبو مسلم</h3>
             <div style="font-size:12px; color:var(--muted);" id="profileId">ID: 75417423 | SA</div>
             <div style="font-size:11px; color:var(--gold); margin-top:3px;" id="profileContact">حساب نشط</div>
           </div>
+        </div>
+
+        <div class="cp-banner" id="cpBondStatus">
+          💍 حالة الـ CP (خاتم الارتباط): غير مرتبط حاليًا — أرسل خاتم ارتباط من صندوق الهدايا
         </div>
 
         <div class="stats-row">
@@ -943,6 +944,31 @@
         </div>
       </div>
 
+      <!-- Edit Name & Avatar -->
+      <div class="card">
+        <div class="section-title">✏️ تعديل الاسم والصورة والارتباط CP</div>
+        <div class="form-group">
+          <label class="form-label">الاسم الجديد</label>
+          <input type="text" class="input" id="editNameInput" placeholder="اكتب اسمك..." />
+        </div>
+        <div class="form-group">
+          <label class="form-label">إيموجي الصورة أو رفع صورة من الهاتف</label>
+          <div style="display:grid; grid-template-columns:95px 1fr; gap:6px;">
+            <input type="text" class="input" id="editEmojiInput" placeholder="😎" />
+            <input type="file" accept="image/*" class="input" id="editPhotoInput" onchange="uploadProfilePhoto(event)" />
+          </div>
+        </div>
+        <button class="btn btn-gold" style="width:100%; margin-bottom:10px;" onclick="saveProfileEdits()">حفظ الاسم والصورة</button>
+
+        <div class="form-group" style="margin-bottom:6px;">
+          <label class="form-label">ربط الـ CP (خاتم الارتباط بينك وبين شخص آخر)</label>
+          <div style="display:grid; grid-template-columns:1fr auto; gap:6px;">
+            <input type="text" class="input" id="cpPartnerInput" placeholder="اسم الشخص المرتبط به..." />
+            <button class="btn btn-pink" onclick="linkCpPartner()">ربط CP 💍</button>
+          </div>
+        </div>
+      </div>
+
       <div class="card">
         <div class="section-title">🏆 جدار الشهرة</div>
         <div class="filter-row" style="margin-bottom:8px;">
@@ -952,46 +978,6 @@
           <div class="chip" onclick="setWallTab('badges', this)">شارة</div>
         </div>
         <div class="wall-grid" id="wallGrid"></div>
-      </div>
-    </section>
-
-    <!-- 5. Specs & Copy Screen -->
-    <section class="screen" id="screen-specs">
-      <div class="card">
-        <div class="section-title">
-          <span>📋 تفاصيل البرنامج الكاملة للنسخ</span>
-          <button class="btn btn-gold" onclick="copySpecs()">نسخ التفاصيل</button>
-        </div>
-        <pre class="spec-box" id="specsText">اسم البرنامج: Sky Live (سكاي لايف)
-الملف: index.html (جاهز للرفع المباشر على GitHub في فرع main)
-
-1. تسجيل الدخول:
-- برقم الهاتف أو حساب Gmail مع اسم المستخدم وكلمة المرور وخيار الدخول السريع.
-
-2. الغرف من الخارج (اللوبي):
-- بحث فوري، تصنيفات (الكل، دردشة، ألعاب، سهرات، VIP)، وإنشاء غرفة جديدة.
-
-3. الغرفة الصوتية الداخلية:
-- 16 ميك افتراضيًا مع تبديل (9 ميكات، 12 ميك، 16 ميك).
-- صوت مباشر للمتحدثين على الميك + 12 إيموشن تظهر فوق مقعد الميك.
-- أصوات حماسية عند إرسال هدايا مرتفعة الكوينزات أو مضاعفات الحظ.
-- شريط متحرك يلف جميع الغرف.
-- قائمة أغاني متعددة من الهاتف تعمل ورا بعض تلقائيًا مع خيار تعزيز الصوت القوي + خلفيات الغرفة + دردشة نصية موسعة.
-
-4. صندوق الهدايا (4 أقسام بأسعار اقتصادية و6 هدايا لكل خانة):
-- هدايا عادية (5 إلى 60 كوينز).
-- هدايا المحظوظ (10 إلى 80 كوينز مع مضاعفات x10 / x50 / x500).
-- هدايا الدول (10 إلى 70 كوينز).
-- هدايا الـ CP خواتم وارتباط (20 إلى 180 كوينز).
-
-5. مركز الألعاب (6 ألعاب) والمهام اليومية:
-- CleopatraSlots، نرد الحظ، عجلة الحظ، لعبة 77، روليت الحظ، كوتشينة الملك، والمهام اليومية.
-
-6. شحن كوينزات رخيص:
-- باقات فورية منخفضة السعر (+1,000، +3,500، +8,000، +20,000 كوينز).
-
-7. الملف الشخصي وجدار الشهرة:
-- بيانات الحساب، المستويات، الوكالة، وجدار الشهرة (هدية، دخولية، إطار، شارة).</pre>
       </div>
     </section>
 
@@ -1008,22 +994,23 @@
       <button class="nav-btn" id="nav-room-games" onclick="openRoomFeature('gamesPanel')">
         <span>🎮</span><span>الألعاب</span>
       </button>
-      <button class="nav-btn" id="nav-specs" onclick="showScreen('specs')">
-        <span>📋</span><span>التفاصيل</span>
+      <button class="nav-btn" id="nav-me" onclick="showScreen('me')">
+        <span>👤</span><span>أنا</span>
       </button>
     </nav>
   </div>
 
   <script>
     const state = {
-      user: { name: "أبو مسلم", contact: "ID: 75417423 | SA" },
+      user: { name: "أبو مسلم", avatarEmoji: "😎", avatarImg: "", contact: "ID: 75417423 | SA", cpPartner: "" },
       coins: 15000,
       category: "الكل",
       micCount: 16,
       selectedGiftCat: "normal",
       selectedGift: null,
       wallTab: "gifts",
-      voiceActive: false,
+      roomAudioMuted: false,
+      myMicOpen: false,
       micStream: null,
       audioCtx: null,
       voiceMeterInterval: null,
@@ -1044,33 +1031,62 @@
           { name: "وردة حمراء", price: 5, icon: "🌹" },
           { name: "باقة فل", price: 10, icon: "💐" },
           { name: "قلب مضيء", price: 15, icon: "💖" },
-          { name: "بالون احتفال", price: 25, icon: "🎈" },
-          { name: "سيارة فاخرة", price: 40, icon: "🏎️" },
-          { name: "تاج ملكي", price: 60, icon: "👑" }
+          { name: "بالون احتفال", price: 20, icon: "🎈" },
+          { name: "سيارة فاخرة", price: 35, icon: "🏎️" },
+          { name: "تاج ملكي", price: 50, icon: "👑" },
+          { name: "كأس الفوز", price: 25, icon: "🏆" },
+          { name: "شعلة السهرة", price: 15, icon: "🔥" },
+          { name: "صندوق موسيقى", price: 30, icon: "🎶" },
+          { name: "قصر الأحلام", price: 65, icon: "🏰" }
         ],
         lucky: [
-          { name: "برعم الحظ", price: 10, icon: "🌱" },
-          { name: "صندوق المحظوظ", price: 15, icon: "🍀" },
-          { name: "نجمة الحظ", price: 25, icon: "🌟" },
-          { name: "جوهرة السعد", price: 35, icon: "💠" },
-          { name: "شهاب ذهبي", price: 50, icon: "☄️" },
-          { name: "كنز 777", price: 80, icon: "💎" }
+          { name: "شرارة حظ", price: 5, icon: "✨" },
+          { name: "برعم الحظ", price: 15, icon: "🌱" },
+          { name: "صندوق المحظوظ", price: 35, icon: "🍀" },
+          { name: "نجمة الحظ", price: 75, icon: "🌟" },
+          { name: "جوهرة السعد", price: 150, icon: "💠" },
+          { name: "شهاب ذهبي", price: 250, icon: "☄️" },
+          { name: "تنين الحظ", price: 400, icon: "🐉" },
+          { name: "كنز 777", price: 600, icon: "💎" },
+          { name: "جاكبوت السماء", price: 800, icon: "🎰" },
+          { name: "تاج المحظوظ الأسطوري", price: 1000, icon: "👑" }
         ],
         countries: [
-          { name: "علم مصر", price: 10, icon: "🇪🇬" },
-          { name: "علم السعودية", price: 10, icon: "🇸🇦" },
-          { name: "علم الإمارات", price: 15, icon: "🇦🇪" },
-          { name: "علم العراق", price: 20, icon: "🇮🇶" },
-          { name: "علم المغرب", price: 30, icon: "🇲🇦" },
-          { name: "مجد العرب", price: 70, icon: "🌍" }
+          { name: "برج المملكة - الرياض", price: 250, icon: "🇸🇦" },
+          { name: "أبراج البيت - مكة", price: 340, icon: "🕋" },
+          { name: "العلا - صخرة الفيل", price: 290, icon: "🏜️" },
+          { name: "المسجد النبوي - المدينة", price: 320, icon: "🕌" },
+          { name: "الدرعية التاريخية - السعودية", price: 270, icon: "🌴" },
+          { name: "برج إيفل - فرنسا", price: 180, icon: "🗼" },
+          { name: "أهرامات الجيزة - مصر", price: 160, icon: "🐪" },
+          { name: "برج خليفة - الإمارات", price: 220, icon: "🏙️" },
+          { name: "الكولوسيوم - إيطاليا", price: 190, icon: "🏛️" },
+          { name: "ساعة بيغ بن - لندن", price: 200, icon: "🕰️" },
+          { name: "تمثال الحرية - أمريكا", price: 240, icon: "🗽" },
+          { name: "برج طوكيو - اليابان", price: 260, icon: "🏯" },
+          { name: "تاج محل - الهند", price: 210, icon: "🕌" },
+          { name: "قصر الحمراء - إسبانيا", price: 175, icon: "🏰" },
+          { name: "أوبرا سيدني - أستراليا", price: 380, icon: "🎭" }
         ],
         cp: [
-          { name: "وردة الارتباط", price: 20, icon: "🌷" },
-          { name: "سوار الثنائي", price: 35, icon: "📿" },
-          { name: "خاتم فضي", price: 50, icon: "💍" },
-          { name: "قلب الـ CP", price: 80, icon: "💞" },
-          { name: "خاتم الماس", price: 120, icon: "💎" },
-          { name: "عهد الارتباط", price: 180, icon: "🥂" }
+          { name: "خاتم الارتباط الفاخر", price: 750, icon: "💍", isRing: true },
+          { name: "خاتم الماس للارتباط", price: 500, icon: "💎", isRing: true },
+          { name: "عهد الارتباط الملكي", price: 320, icon: "🥂" },
+          { name: "تاج الشريكين", price: 240, icon: "👑" },
+          { name: "قلب الـ CP", price: 140, icon: "💞" },
+          { name: "رحلة الأحلام", price: 160, icon: "✈️" },
+          { name: "خاتم فضي", price: 95, icon: "💍", isRing: true },
+          { name: "سوار الثنائي", price: 65, icon: "📿" },
+          { name: "باقة الوفاء", price: 45, icon: "💐" },
+          { name: "وردة الارتباط", price: 25, icon: "🌷" }
+        ],
+        celebs: [
+          { name: "هدية النجم الذهبي", price: 220, icon: "🌟" },
+          { name: "صولجان المشاهير", price: 260, icon: "🪄" },
+          { name: "يخت كبار الشخصيات", price: 300, icon: "🛥️" },
+          { name: "تاج الأسطورة", price: 280, icon: "🦁" },
+          { name: "عقد الملوك", price: 240, icon: "📿" },
+          { name: "ألعاب نارية VIP", price: 210, icon: "🎆" }
         ]
       },
       wall: {
@@ -1131,15 +1147,93 @@
       const player = document.getElementById("audioPlayer");
       const btn = document.getElementById("boostBtn");
       state.volumeBoosted = !state.volumeBoosted;
-      if (player) player.volume = 1.0;
+      if (player) player.volume = state.roomAudioMuted ? 0 : 1.0;
       if (state.boostNode) {
-        state.boostNode.gain.value = state.volumeBoosted ? 2.2 : 1.0;
+        state.boostNode.gain.value = state.roomAudioMuted ? 0 : (state.volumeBoosted ? 2.4 : 1.0);
       }
       btn.textContent = state.volumeBoosted ? "🔊 صوت قوي: مفعّل" : "🔊 صوت قوي: تشغيل";
       toast(state.volumeBoosted ? "تم تفعيل الصوت القوي للموسيقى" : "تم إرجاع الصوت للوضع العادي");
     }
 
+    function toggleRoomAudio() {
+      state.roomAudioMuted = !state.roomAudioMuted;
+      const btn = document.getElementById("headsetBtn");
+      const player = document.getElementById("audioPlayer");
+      if (player) player.muted = state.roomAudioMuted;
+      if (state.boostNode) {
+        state.boostNode.gain.value = state.roomAudioMuted ? 0 : (state.volumeBoosted ? 2.4 : 1.0);
+      }
+      btn.textContent = state.roomAudioMuted ? "🎧 صوت الغرفة: مكتوم" : "🎧 صوت الغرفة: شغال";
+      btn.className = state.roomAudioMuted ? "btn btn-red" : "btn btn-cyan";
+      toast(state.roomAudioMuted ? "تم كتم صوت الغرفة لديك" : "تم تشغيل صوت الغرفة وسماع الموسيقى");
+    }
+
+    async function toggleMyMic() {
+      const btn = document.getElementById("myMicBtn");
+      if (state.myMicOpen) {
+        state.myMicOpen = false;
+        clearInterval(state.voiceMeterInterval);
+        if (state.micStream) {
+          state.micStream.getTracks().forEach(t => t.stop());
+          state.micStream = null;
+        }
+        state.mics.forEach(m => { if (m.name === state.user.name) { m.speaking = false; m.muted = true; } });
+        renderMics();
+        btn.textContent = "🎙️ الميك: مكتوم";
+        btn.className = "btn btn-red";
+        toast("تم كتم صوت الميك — لا أحد يسمع صوتك الآن (الموسيقى مستمرة للجميع)");
+        return;
+      }
+
+      let mySeat = state.mics.find(s => s.name === state.user.name && s.occupied);
+      if (!mySeat) {
+        mySeat = state.mics.find(s => !s.occupied && !s.locked) || state.mics[0];
+        if (mySeat) {
+          mySeat.occupied = true;
+          mySeat.name = state.user.name;
+        }
+      }
+      if (mySeat) mySeat.muted = false;
+
+      state.myMicOpen = true;
+      btn.textContent = "🎙️ الميك: مفتوح";
+      btn.className = "btn btn-green";
+      toast("الميك مفتوح الآن — صوتك مسموع وصوت الموسيقى للجميع");
+
+      try {
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          state.micStream = stream;
+          const ctx = getAudioContext();
+          if (ctx) {
+            const src = ctx.createMediaStreamSource(stream);
+            const analyser = ctx.createAnalyser();
+            analyser.fftSize = 256;
+            src.connect(analyser);
+            const data = new Uint8Array(analyser.frequencyBinCount);
+            state.voiceMeterInterval = setInterval(() => {
+              if (!state.myMicOpen || !mySeat) return;
+              analyser.getByteFrequencyData(data);
+              const avg = data.reduce((a, b) => a + b, 0) / data.length;
+              mySeat.speaking = avg > 14;
+              renderMics();
+            }, 140);
+            return;
+          }
+        }
+      } catch (_) {}
+
+      if (mySeat) {
+        state.voiceMeterInterval = setInterval(() => {
+          if (!state.myMicOpen) return;
+          mySeat.speaking = !mySeat.speaking;
+          renderMics();
+        }, 550);
+      }
+    }
+
     function playHypeGiftSound(isBigWin = false) {
+      if (state.roomAudioMuted) return;
       const ctx = getAudioContext();
       if (!ctx) return;
       const notes = isBigWin ? [523.25, 659.25, 783.99, 1046.5] : [440, 554.37, 659.25];
@@ -1173,14 +1267,17 @@
     }
 
     function updateCoins() {
-      document.getElementById("coinsDisplay").textContent = "🪙 " + state.coins.toLocaleString("en-US");
+      const formatted = state.coins.toLocaleString("en-US");
+      document.getElementById("coinsDisplay").textContent = "🪙 " + formatted;
+      const meCoins = document.getElementById("meCoinsText");
+      if (meCoins) meCoins.textContent = "🪙 " + formatted + " كوينز";
     }
 
     function buyCoins(amount, priceLabel) {
       state.coins += amount;
       updateCoins();
       toast(`تم شحن +${amount.toLocaleString("en-US")} كوينز (${priceLabel})`);
-      appendChat("النظام", `⚡ ${state.user.name} قام بشحن +${amount.toLocaleString("en-US")} كوينز بباقة رخيصة (${priceLabel})`, true);
+      appendChat("النظام", `⚡ ${state.user.name} قام بشحن +${amount.toLocaleString("en-US")} كوينز (${priceLabel})`, true);
     }
 
     function showScreen(name) {
@@ -1220,6 +1317,54 @@
       document.getElementById("emailField").style.display = mode === "email" ? "block" : "none";
     }
 
+    function refreshUserUI() {
+      document.getElementById("profileName").textContent = state.user.name;
+      document.getElementById("profileContact").textContent = state.user.contact;
+      const box = document.getElementById("profileAvatarBox");
+      if (state.user.avatarImg) {
+        box.innerHTML = `<img src="${state.user.avatarImg}" alt="avatar" />`;
+      } else {
+        box.textContent = state.user.avatarEmoji || "😎";
+      }
+      const cpEl = document.getElementById("cpBondStatus");
+      if (state.user.cpPartner) {
+        cpEl.textContent = `💍 ارتباط CP نشط: ${state.user.name} ❤️ ${state.user.cpPartner}`;
+      } else {
+        cpEl.textContent = "💍 حالة الـ CP (خاتم الارتباط): غير مرتبط حاليًا — أرسل خاتم ارتباط من صندوق الهدايا";
+      }
+    }
+
+    function saveProfileEdits() {
+      const newName = document.getElementById("editNameInput").value.trim();
+      const newEmoji = document.getElementById("editEmojiInput").value.trim();
+      if (newName) state.user.name = newName;
+      if (newEmoji) {
+        state.user.avatarEmoji = newEmoji;
+        state.user.avatarImg = "";
+      }
+      refreshUserUI();
+      toast("تم حفظ التعديلات على ملفك الشخصي");
+    }
+
+    function uploadProfilePhoto(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      state.user.avatarImg = URL.createObjectURL(file);
+      refreshUserUI();
+      toast("تم تحديث صورة الملف الشخصي");
+    }
+
+    function linkCpPartner() {
+      const partner = document.getElementById("cpPartnerInput").value.trim();
+      if (!partner) return toast("اكتب اسم الشخص للارتباط به");
+      state.user.cpPartner = partner;
+      refreshUserUI();
+      const msg = `💍 تم إتمام ارتباط الـ CP وخاتم الارتباط بين ${state.user.name} و ${partner}!`;
+      appendChat("النظام", msg, true);
+      updateTicker(msg);
+      toast("تم ربط الـ CP بنجاح");
+    }
+
     function handleLogin(e) {
       e.preventDefault();
       const name = document.getElementById("usernameInput").value.trim() || "أبو مسلم";
@@ -1227,8 +1372,7 @@
       const email = document.getElementById("emailInput").value.trim();
       state.user.name = name;
       state.user.contact = phone || email || "حساب مسجل";
-      document.getElementById("profileName").textContent = state.user.name;
-      document.getElementById("profileContact").textContent = state.user.contact;
+      refreshUserUI();
       toast("مرحبًا بك يا " + state.user.name);
       showScreen("lobby");
     }
@@ -1236,8 +1380,7 @@
     function quickLogin() {
       state.user.name = "أبو مسلم";
       state.user.contact = "ID: 75417423 | SA";
-      document.getElementById("profileName").textContent = state.user.name;
-      document.getElementById("profileContact").textContent = state.user.contact;
+      refreshUserUI();
       toast("تم الدخول السريع بحساب أبو مسلم");
       showScreen("lobby");
     }
@@ -1310,7 +1453,7 @@
       state.mics = Array.from({ length: count }, (_, idx) => {
         const num = idx + 1;
         if (num === 8) {
-          return { num, name: "أبو مسلم", occupied: true, muted: false, locked: false, speaking: false, emote: "" };
+          return { num, name: state.user.name, occupied: true, muted: !state.myMicOpen, locked: false, speaking: false, emote: "" };
         }
         return { num, name: "ميك " + num, occupied: false, muted: false, locked: false, speaking: false, emote: "" };
       });
@@ -1359,6 +1502,7 @@
         state.mics.forEach(s => { if (s.name === state.user.name) { s.occupied = false; s.speaking = false; s.name = "ميك " + s.num; } });
         seat.occupied = true;
         seat.name = state.user.name;
+        seat.muted = !state.myMicOpen;
         toast("صعدت على ميك " + num);
       } else if (seat.name === state.user.name) {
         seat.occupied = false;
@@ -1385,75 +1529,7 @@
       targetSeat._emoteTimer = setTimeout(() => {
         targetSeat.emote = "";
         renderMics();
-      }, 2800);
-    }
-
-    async function toggleLiveVoice() {
-      const btn = document.getElementById("liveVoiceBtn");
-      const meter = document.getElementById("voiceMeterText");
-
-      if (state.voiceActive) {
-        state.voiceActive = false;
-        clearInterval(state.voiceMeterInterval);
-        if (state.micStream) {
-          state.micStream.getTracks().forEach(t => t.stop());
-          state.micStream = null;
-        }
-        state.mics.forEach(m => { if (m.name === state.user.name) m.speaking = false; });
-        renderMics();
-        btn.textContent = "🎙️ تحدث صوت مباشر";
-        meter.style.display = "none";
-        toast("تم إيقاف البث الصوتي المباشر");
-        return;
-      }
-
-      let mySeat = state.mics.find(s => s.name === state.user.name && s.occupied);
-      if (!mySeat) {
-        mySeat = state.mics.find(s => !s.occupied && !s.locked) || state.mics[0];
-        if (mySeat) {
-          mySeat.occupied = true;
-          mySeat.muted = false;
-          mySeat.name = state.user.name;
-        }
-      }
-
-      state.voiceActive = true;
-      btn.textContent = "⏹️ إيقاف الميك المباشر";
-      meter.style.display = "block";
-      appendChat("النظام", `🎙️ ${state.user.name} بدأ التحدث صوتيًا على ميك ${mySeat ? mySeat.num : 1}`, true);
-
-      try {
-        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          state.micStream = stream;
-          const ctx = getAudioContext();
-          if (ctx) {
-            const src = ctx.createMediaStreamSource(stream);
-            const analyser = ctx.createAnalyser();
-            analyser.fftSize = 256;
-            src.connect(analyser);
-            const data = new Uint8Array(analyser.frequencyBinCount);
-            state.voiceMeterInterval = setInterval(() => {
-              if (!state.voiceActive || !mySeat) return;
-              analyser.getByteFrequencyData(data);
-              const avg = data.reduce((a, b) => a + b, 0) / data.length;
-              mySeat.speaking = avg > 14;
-              renderMics();
-            }, 140);
-            toast("تم تفعيل الميكروفون المباشر");
-            return;
-          }
-        }
-      } catch (_) {}
-
-      if (mySeat) {
-        state.voiceMeterInterval = setInterval(() => {
-          if (!state.voiceActive) return;
-          mySeat.speaking = !mySeat.speaking;
-          renderMics();
-        }, 550);
-      }
-      toast("تم تشغيل مؤشر الصوت المباشر على الميك");
+      }, 3200);
     }
 
     function loadAudioFiles(e) {
@@ -1467,6 +1543,7 @@
       const wasEmpty = state.playlist.length === 0;
       state.playlist = state.playlist.concat(added);
       renderPlaylist();
+      appendChat("النظام", `🎵 تم تشغيل قائمة الموسيقى (${state.playlist.length} أغنية) ومسموعة لجميع الغرفة`, true);
       if (wasEmpty) {
         playTrackAt(0);
       } else {
@@ -1481,10 +1558,11 @@
       const player = document.getElementById("audioPlayer");
       setupStrongAudioBoost();
       player.src = track.url;
-      player.volume = 1.0;
+      player.muted = state.roomAudioMuted;
+      player.volume = state.roomAudioMuted ? 0 : 1.0;
       player.play().catch(() => {});
       document.getElementById("trackTitle").textContent = `🎶 (${state.currentTrackIdx + 1}/${state.playlist.length}) ${track.name}`;
-      document.getElementById("musicStatus").textContent = "يتم التشغيل تلقائيًا";
+      document.getElementById("musicStatus").textContent = "مسموع للجميع";
       renderPlaylist();
     }
 
@@ -1535,8 +1613,21 @@
       state.selectedGiftCat = cat;
       el.parentElement.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
       el.classList.add("active");
+      document.getElementById("celebGiftCreator").style.display = cat === "celebs" ? "block" : "none";
       state.selectedGift = null;
       renderGifts();
+    }
+
+    function addCelebrityGift() {
+      const nameVal = document.getElementById("celebGiftNameInput").value.trim();
+      const priceVal = Number(document.getElementById("celebGiftPriceInput").value || 250);
+      const finalName = nameVal ? `${nameVal} (${state.user.name})` : `هدية ${state.user.name} الخاصة`;
+      const item = { name: finalName, price: Math.max(150, priceVal), icon: "⭐" };
+      state.gifts.celebs.unshift(item);
+      state.selectedGift = item;
+      document.getElementById("celebGiftNameInput").value = "";
+      renderGifts();
+      toast("تمت إضافة الهدية باسمك");
     }
 
     function renderGifts() {
@@ -1549,7 +1640,7 @@
           <div class="gift-item ${active}" onclick="selectGift(${i})">
             <div style="font-size:20px;">${g.icon}</div>
             <div style="font-weight:700; margin-top:3px;">${g.name}</div>
-            <div style="color:var(--gold); font-size:10px;">🪙 ${g.price}</div>
+            <div style="color:var(--gold); font-size:10px;">🪙 ${g.price.toLocaleString("en-US")}</div>
           </div>
         `;
       }).join("");
@@ -1570,28 +1661,38 @@
       state.coins -= totalCost;
       updateCoins();
 
+      let wonCoins = totalCost;
       let bonusText = "";
-      let bigHype = totalCost >= 60;
+      let bigHype = totalCost >= 150 || state.selectedGiftCat === "celebs" || state.selectedGiftCat === "countries";
+
       if (state.selectedGiftCat === "lucky") {
         const mults = [1, 10, 50, 500];
         const m = mults[Math.floor(Math.random() * mults.length)];
         if (m > 1) {
           const win = state.selectedGift.price * m;
           state.coins += win;
+          wonCoins = win;
           updateCoins();
-          bonusText = ` (🍀 مضاعفة الحظ x${m} = +${win} كوينز!)`;
+          bonusText = ` (🍀 مضاعفة الحظ x${m} = +${win.toLocaleString("en-US")} كوينز!)`;
           if (m >= 50) bigHype = true;
         }
       }
 
-      if (totalCost >= 35 || bigHype) {
+      const recipient = document.getElementById("giftRecipient").value;
+      if (state.selectedGiftCat === "cp" && state.selectedGift.isRing && recipient !== "الجميع في الغرفة") {
+        state.user.cpPartner = recipient;
+        refreshUserUI();
+        bonusText += ` 💍 تم تفعيل ارتباط الـ CP مع ${recipient}!`;
+        bigHype = true;
+      }
+
+      if (totalCost >= 60 || bigHype) {
         playHypeGiftSound(bigHype);
       }
 
-      const recipient = document.getElementById("giftRecipient").value;
-      const msg = `${state.user.name} أرسل ${state.selectedGift.icon} ${state.selectedGift.name} x${qty} (🪙 ${totalCost}) إلى ${recipient}${bonusText}`;
+      const msg = `${state.user.name} أرسل ${state.selectedGift.icon} ${state.selectedGift.name} x${qty} إلى ${recipient} — كسب/قيمة ${wonCoins.toLocaleString("en-US")} كوينز${bonusText}`;
       appendChat("النظام", msg, true);
-      updateTicker(`🎉 ${msg} • انضموا للاحتفال في Sky Live 🎉`);
+      updateTicker(`🎁 المرسل: ${state.user.name} • أرسل ${state.selectedGift.icon} ${state.selectedGift.name} x${qty} إلى ${recipient} • كسب: ${wonCoins.toLocaleString("en-US")} كوينز 🎁`);
       toast("تم إرسال الهدية بنجاح");
     }
 
@@ -1697,17 +1798,13 @@
       `).join("");
     }
 
-    function copySpecs() {
-      const txt = document.getElementById("specsText").textContent;
-      navigator.clipboard?.writeText(txt).then(() => toast("تم نسخ تفاصيل البرنامج بالكامل"));
-    }
-
     window.addEventListener("DOMContentLoaded", () => {
       updateCoins();
       renderRooms();
       setMicCount(16);
       renderGifts();
       renderWall();
+      refreshUserUI();
 
       const player = document.getElementById("audioPlayer");
       if (player) {
