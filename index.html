@@ -2287,3 +2287,88 @@
   }
 })();
 </script>
+<!-- Sky Live - الخطوة 5: ألعاب الغرفة السريعة بالكوينزات (تضاف في الأسفل) -->
+<script>
+(function () {
+  const dockBody = document.getElementById('skyStep1Body');
+  if (!dockBody) return;
+
+  const step5Box = document.createElement('div');
+  step5Box.style.cssText = 'margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.12);';
+  step5Box.innerHTML = `
+    <div style="margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;">
+      <span style="color:#fbbf24;font-weight:bold;">ألعاب الغرفة (خطوة 5)</span>
+      <span style="font-size:10px;color:#94a3b8;">اختبار تجريبي</span>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:4px;">
+      <button type="button" onclick="skyPlaySlots(1000)" style="background:#9333ea;color:#fff;border:none;border-radius:7px;padding:4px 8px;cursor:pointer;font-size:11px;">سلوتس 777 (1,000)</button>
+      <button type="button" onclick="skyPlayChallenge(2000)" style="background:#0d9488;color:#fff;border:none;border-radius:7px;padding:4px 8px;cursor:pointer;font-size:11px;">تحدي الغرفة (2,000)</button>
+    </div>
+  `;
+  dockBody.appendChild(step5Box);
+
+  function addLogAndChat(msg) {
+    const lEl = document.getElementById('skyStep1Log');
+    const hist = document.getElementById('skyStep3History');
+    const feed = document.getElementById('skyRoomChatFeed');
+    if (lEl) lEl.textContent = msg;
+    if (hist) {
+      if (hist.textContent.includes('سجل العمليات يظهر هنا')) hist.textContent = '';
+      const row = document.createElement('div');
+      row.style.marginBottom = '3px';
+      row.textContent = `• ${msg}`;
+      hist.prepend(row);
+    }
+    if (feed) {
+      if (feed.textContent.includes('لا توجد رسائل في الغرفة بعد')) feed.textContent = '';
+      const line = document.createElement('div');
+      line.style.marginBottom = '3px';
+      line.style.color = '#67e8f9';
+      line.textContent = `ألعاب: ${msg}`;
+      feed.prepend(line);
+    }
+  }
+
+  window.skyPlaySlots = function (bet) {
+    const cEl = document.getElementById('skyClientCoins');
+    if (!cEl) return;
+    const current = Number(cEl.textContent.replace(/,/g, '')) || 0;
+    if (current < bet) {
+      addLogAndChat(`الرصيد غير كافٍ للعب سلوتس (${bet.toLocaleString()} كوينز).`);
+      return;
+    }
+
+    const reels = ['🍒', '🍋', '💎', '7️⃣'];
+    const r1 = reels[Math.floor(Math.random() * reels.length)];
+    const r2 = reels[Math.floor(Math.random() * reels.length)];
+    const r3 = reels[Math.floor(Math.random() * reels.length)];
+
+    let reward = 0;
+    if (r1 === r2 && r2 === r3) {
+      reward = bet * 2;
+    } else if (r1 === r2 || r2 === r3 || r1 === r3) {
+      reward = Math.floor(bet * 0.5);
+    }
+
+    const next = current - bet + reward;
+    cEl.textContent = next.toLocaleString();
+    addLogAndChat(`سلوتس [${r1} ${r2} ${r3}] رهان ${bet.toLocaleString()} — مردود ${reward.toLocaleString()} كوينز.`);
+  };
+
+  window.skyPlayChallenge = function (bet) {
+    const cEl = document.getElementById('skyClientCoins');
+    if (!cEl) return;
+    const current = Number(cEl.textContent.replace(/,/g, '')) || 0;
+    if (current < bet) {
+      addLogAndChat(`الرصيد غير كافٍ لدخول التحدي (${bet.toLocaleString()} كوينز).`);
+      return;
+    }
+
+    const won = Math.random() >= 0.5;
+    const reward = won ? Math.floor(bet * 1.5) : 0;
+    const next = current - bet + reward;
+    cEl.textContent = next.toLocaleString();
+    addLogAndChat(`تحدي الغرفة: ${won ? 'فوز' : 'خسارة'} — مردود ${reward.toLocaleString()} كوينز.`);
+  };
+})();
+</script>
