@@ -2547,3 +2547,60 @@
   window.addEventListener('beforeunload', saveState);
 })();
 </script>
+<!-- Sky Live - الخطوة 8: طي الأقسام الإضافية وتصغير ارتفاع اللوحة للموبايل (تضاف في الأسفل) -->
+<script>
+(function () {
+  const dockBody = document.getElementById('skyStep1Body');
+  const dock = document.getElementById('skyStep1Dock');
+  if (!dockBody || !dock) return;
+
+  const step8Box = document.createElement('div');
+  step8Box.style.cssText = 'margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.12);';
+  step8Box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+      <span style="color:#f472b6;font-weight:bold;">تحكم الموبايل (خطوة 8)</span>
+      <div style="display:flex;gap:5px;">
+        <button type="button" id="skyToggleExtraStepsBtn" onclick="skyToggleExtraSteps()" style="background:#334155;color:#fff;border:1px solid #475569;border-radius:6px;padding:2px 7px;cursor:pointer;font-size:10.5px;">طي الخطوات (2-8)</button>
+        <button type="button" id="skyCompactHeightBtn" onclick="skyToggleDockCompact()" style="background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:6px;padding:2px 7px;cursor:pointer;font-size:10.5px;">ارتفاع مضغوط</button>
+      </div>
+    </div>
+  `;
+  dockBody.appendChild(step8Box);
+
+  let extrasCollapsed = false;
+  let compactHeight = false;
+
+  function getExtraBoxes() {
+    const children = Array.from(dockBody.children);
+    // أول 3 عناصر تابعة للخطوة 1 (الرصيد، الأزرار، سجل الحالة)
+    return children.slice(3).filter((el) => el !== step8Box);
+  }
+
+  window.skyToggleExtraSteps = function () {
+    extrasCollapsed = !extrasCollapsed;
+    const boxes = getExtraBoxes();
+    boxes.forEach((box) => {
+      box.style.display = extrasCollapsed ? 'none' : 'block';
+    });
+    const btn = document.getElementById('skyToggleExtraStepsBtn');
+    if (btn) {
+      btn.textContent = extrasCollapsed ? 'إظهار (2-8)' : 'طي الخطوات (2-8)';
+    }
+  };
+
+  window.skyToggleDockCompact = function () {
+    compactHeight = !compactHeight;
+    if (compactHeight) {
+      dockBody.style.maxHeight = '36vh';
+      dockBody.style.overflowY = 'auto';
+    } else {
+      dockBody.style.maxHeight = '';
+      dockBody.style.overflowY = '';
+    }
+    const btn = document.getElementById('skyCompactHeightBtn');
+    if (btn) {
+      btn.textContent = compactHeight ? 'ارتفاع كامل' : 'ارتفاع مضغوط';
+    }
+  };
+})();
+</script>
