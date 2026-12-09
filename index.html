@@ -49,6 +49,31 @@
       border-right: 1px solid rgba(255, 255, 255, 0.06);
     }
 
+    /* Global Ticker Across All Screens & Rooms */
+    .global-ticker {
+      background: linear-gradient(90deg, rgba(124, 58, 237, 0.35), rgba(246, 196, 83, 0.25), rgba(236, 72, 153, 0.32));
+      border-bottom: 1px solid rgba(246, 196, 83, 0.35);
+      overflow: hidden;
+      white-space: nowrap;
+      padding: 6px 0;
+      position: relative;
+      z-index: 25;
+    }
+
+    .ticker-track {
+      display: inline-block;
+      padding-right: 100%;
+      animation: scrollTicker 18s linear infinite;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    @keyframes scrollTicker {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(100%); }
+    }
+
     /* Room Themes / Wallpapers */
     .room-stage-wrap {
       border-radius: 16px;
@@ -137,6 +162,7 @@
     .btn-purple { background: linear-gradient(135deg, var(--purple), #5b21b6); color: #fff; }
     .btn-green { background: linear-gradient(135deg, #16a34a, var(--green)); color: #fff; }
     .btn-cyan { background: linear-gradient(135deg, #0891b2, var(--cyan)); color: #05131a; }
+    .btn-pink { background: linear-gradient(135deg, #db2777, var(--pink)); color: #fff; }
 
     .screen { display: none; padding: 12px; animation: fadeIn 0.2s ease; }
     .screen.active { display: block; }
@@ -302,13 +328,14 @@
       border-color: var(--gold);
     }
 
-    .mics-grid { display: grid; gap: 8px; margin-bottom: 6px; }
+    .mics-grid { display: grid; gap: 8px; margin-bottom: 8px; }
     .mics-9 { grid-template-columns: repeat(3, 1fr); }
     .mics-12 { grid-template-columns: repeat(4, 1fr); }
     .mics-16 { grid-template-columns: repeat(4, 1fr); }
 
     .mic-seat {
-      background: rgba(7, 10, 22, 0.52);
+      position: relative;
+      background: rgba(7, 10, 22, 0.56);
       border: 1px solid rgba(246, 196, 83, 0.24);
       border-radius: 14px;
       padding: 8px 5px;
@@ -319,6 +346,85 @@
     .mic-seat:hover { border-color: var(--gold); }
     .mic-seat.occupied { background: rgba(124, 58, 237, 0.22); border-color: var(--cyan); }
     .mic-seat.locked { opacity: 0.65; border-color: var(--red); }
+
+    .mic-seat.speaking {
+      border-color: #4ade80;
+      box-shadow: 0 0 14px rgba(74, 222, 128, 0.65);
+      animation: micPulse 0.7s infinite alternate;
+    }
+
+    @keyframes micPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.03); }
+    }
+
+    .mic-emote-bubble {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--gold);
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 14px;
+      z-index: 5;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    }
+
+    .emote-bar {
+      background: rgba(5, 8, 19, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 12px;
+      padding: 7px 8px;
+      margin-top: 6px;
+    }
+
+    .emote-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
+      margin-top: 6px;
+    }
+
+    .emote-btn {
+      background: var(--bg-soft);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 9px;
+      padding: 5px 4px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .emote-btn:hover { border-color: var(--gold); transform: scale(1.06); }
+
+    .playlist-box {
+      max-height: 130px;
+      overflow-y: auto;
+      background: rgba(5, 8, 19, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 6px;
+      margin-top: 8px;
+      font-size: 11px;
+    }
+
+    .playlist-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 7px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-bottom: 4px;
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .playlist-item.active {
+      background: rgba(34, 211, 238, 0.18);
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      font-weight: 700;
+    }
 
     .seat-circle {
       width: 42px;
@@ -492,9 +598,16 @@
       </div>
     </header>
 
+    <!-- Moving Ticker Across All Screens & Rooms -->
+    <div class="global-ticker">
+      <div class="ticker-track" id="globalTickerText">
+        ✨ مرحبًا بكم في Sky Live • 🍀 مضاعفات الحظ مستمرة في الغرف • 🎁 هدايا بأسعار اقتصادية وصوت حماسي عند الهدايا العالية • 🎙️ ميكات مباشرة وإيموشنات تفاعلية ✨
+      </div>
+    </div>
+
     <div class="toast" id="toastBox"></div>
 
-    <!-- Cheap Coins Topup Box (Available from Topbar) -->
+    <!-- Cheap Coins Topup Box -->
     <div style="padding: 8px 12px 0;">
       <div class="panel-box" id="globalTopupPanel" style="display:none; margin-bottom:4px;">
         <div class="section-title">
@@ -626,19 +739,33 @@
         </div>
 
         <div class="room-tools-bar">
+          <button class="btn btn-pink" id="liveVoiceBtn" onclick="toggleLiveVoice()">🎙️ تحدث صوت مباشر</button>
           <button class="btn btn-cyan" onclick="togglePanel('musicDrawer')">🎵 موسيقى الهاتف</button>
           <button class="btn btn-purple" onclick="togglePanel('wallpaperDrawer')">🖼️ خلفية الغرفة</button>
           <button class="btn btn-green" onclick="togglePanel('roomTopupDrawer')">⚡ شحن رخيص</button>
         </div>
 
+        <div id="voiceMeterText" style="font-size:11px; color:#4ade80; margin-bottom:8px; display:none;">
+          🟢 الميكروفون المباشر نشط — صوتك يظهر على الميك الآن
+        </div>
+
+        <!-- Multi-Track Phone Music Playlist Drawer -->
         <div class="panel-box" id="musicDrawer" style="display:none; margin-bottom:10px;">
           <div class="section-title">
-            <span>🎵 ملف موسيقى الهاتف</span>
+            <span>🎵 قائمة موسيقى الهاتف المتصلة</span>
             <span style="font-size:11px; color:var(--cyan);" id="musicStatus">جاهز</span>
           </div>
-          <input type="file" accept="audio/*" class="input" id="audioFileInput" onchange="loadAudioFile(event)" style="margin-bottom:8px;" />
-          <div style="font-size:12px; color:var(--muted); margin-bottom:6px;" id="trackTitle">لم يتم اختيار ملف صوتي بعد</div>
+          <input type="file" accept="audio/*" multiple class="input" id="audioFileInput" onchange="loadAudioFiles(event)" style="margin-bottom:8px;" />
+          <div style="font-size:12px; color:var(--gold); margin-bottom:6px;" id="trackTitle">اختر أغنية أو أكثر لتشغيلها ورا بعض</div>
           <audio id="audioPlayer" controls style="width:100%; height:34px;"></audio>
+          <div style="display:flex; gap:6px; margin-top:8px;">
+            <button class="btn" style="flex:1;" onclick="prevTrack()">⏮️ السابق</button>
+            <button class="btn" style="flex:1;" onclick="nextTrack()">⏭️ التالي</button>
+            <button class="btn btn-gold" style="flex:1;" id="boostBtn" onclick="toggleVolumeBoost()">🔊 صوت قوي: تشغيل</button>
+          </div>
+          <div class="playlist-box" id="playlistBox">
+            <div style="color:var(--muted); text-align:center;">القائمة فارغة — أضف أغاني من هاتفك</div>
+          </div>
         </div>
 
         <div class="panel-box" id="wallpaperDrawer" style="display:none; margin-bottom:10px;">
@@ -680,6 +807,25 @@
         </div>
 
         <div class="mics-grid mics-16" id="micsGrid"></div>
+
+        <!-- Expanded Mic Emotes Bar -->
+        <div class="emote-bar">
+          <div style="font-size:11px; color:var(--gold); font-weight:700;">😄 إيموشنات الميك:</div>
+          <div class="emote-grid">
+            <button class="emote-btn" onclick="sendMicEmote('😂')">😂</button>
+            <button class="emote-btn" onclick="sendMicEmote('🔥')">🔥</button>
+            <button class="emote-btn" onclick="sendMicEmote('❤️')">❤️</button>
+            <button class="emote-btn" onclick="sendMicEmote('😎')">😎</button>
+            <button class="emote-btn" onclick="sendMicEmote('👏')">👏</button>
+            <button class="emote-btn" onclick="sendMicEmote('🎶')">🎶</button>
+            <button class="emote-btn" onclick="sendMicEmote('🤩')">🤩</button>
+            <button class="emote-btn" onclick="sendMicEmote('🥳')">🥳</button>
+            <button class="emote-btn" onclick="sendMicEmote('👑')">👑</button>
+            <button class="emote-btn" onclick="sendMicEmote('💔')">💔</button>
+            <button class="emote-btn" onclick="sendMicEmote('😡')">😡</button>
+            <button class="emote-btn" onclick="sendMicEmote('🙌')">🙌</button>
+          </div>
+        </div>
       </div>
 
       <!-- Gifts Box Panel -->
@@ -827,8 +973,10 @@
 
 3. الغرفة الصوتية الداخلية:
 - 16 ميك افتراضيًا مع تبديل (9 ميكات، 12 ميك، 16 ميك).
-- ملف موسيقى الهاتف منسدل داخل الغرفة + اختيار خلفيات الغرفة.
-- صندوق دردشة نصية موسع أسفل الغرفة.
+- صوت مباشر للمتحدثين على الميك + 12 إيموشن تظهر فوق مقعد الميك.
+- أصوات حماسية عند إرسال هدايا مرتفعة الكوينزات أو مضاعفات الحظ.
+- شريط متحرك يلف جميع الغرف.
+- قائمة أغاني متعددة من الهاتف تعمل ورا بعض تلقائيًا مع خيار تعزيز الصوت القوي + خلفيات الغرفة + دردشة نصية موسعة.
 
 4. صندوق الهدايا (4 أقسام بأسعار اقتصادية و6 هدايا لكل خانة):
 - هدايا عادية (5 إلى 60 كوينز).
@@ -875,6 +1023,15 @@
       selectedGiftCat: "normal",
       selectedGift: null,
       wallTab: "gifts",
+      voiceActive: false,
+      micStream: null,
+      audioCtx: null,
+      voiceMeterInterval: null,
+      playlist: [],
+      currentTrackIdx: 0,
+      volumeBoosted: false,
+      boostNode: null,
+      mediaSourceNode: null,
       rooms: [
         { id: 1, name: "ديوانية سكاي لايف", host: "أبو مسلم", category: "سهرات", users: 84, mics: 16, icon: "🎙️", live: true },
         { id: 2, name: "ساحة 77 وسلوتس الحظ", host: "العمده", category: "ألعاب", users: 129, mics: 16, icon: "🎰", live: true },
@@ -942,6 +1099,69 @@
         ]
       }
     };
+
+    function getAudioContext() {
+      if (!state.audioCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) state.audioCtx = new AudioCtx();
+      }
+      if (state.audioCtx && state.audioCtx.state === "suspended") {
+        state.audioCtx.resume().catch(() => {});
+      }
+      return state.audioCtx;
+    }
+
+    function setupStrongAudioBoost() {
+      const player = document.getElementById("audioPlayer");
+      const ctx = getAudioContext();
+      if (!player || !ctx) return;
+      if (!state.mediaSourceNode) {
+        try {
+          state.mediaSourceNode = ctx.createMediaElementSource(player);
+          state.boostNode = ctx.createGain();
+          state.boostNode.gain.value = 1.0;
+          state.mediaSourceNode.connect(state.boostNode);
+          state.boostNode.connect(ctx.destination);
+        } catch (_) {}
+      }
+    }
+
+    function toggleVolumeBoost() {
+      setupStrongAudioBoost();
+      const player = document.getElementById("audioPlayer");
+      const btn = document.getElementById("boostBtn");
+      state.volumeBoosted = !state.volumeBoosted;
+      if (player) player.volume = 1.0;
+      if (state.boostNode) {
+        state.boostNode.gain.value = state.volumeBoosted ? 2.2 : 1.0;
+      }
+      btn.textContent = state.volumeBoosted ? "🔊 صوت قوي: مفعّل" : "🔊 صوت قوي: تشغيل";
+      toast(state.volumeBoosted ? "تم تفعيل الصوت القوي للموسيقى" : "تم إرجاع الصوت للوضع العادي");
+    }
+
+    function playHypeGiftSound(isBigWin = false) {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const notes = isBigWin ? [523.25, 659.25, 783.99, 1046.5] : [440, 554.37, 659.25];
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = isBigWin ? "triangle" : "sine";
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.09);
+        gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.09);
+        gain.gain.exponentialRampToValueAtTime(0.16, ctx.currentTime + idx * 0.09 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.09 + 0.24);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + idx * 0.09);
+        osc.stop(ctx.currentTime + idx * 0.09 + 0.25);
+      });
+    }
+
+    function updateTicker(text) {
+      const el = document.getElementById("globalTickerText");
+      if (el) el.textContent = text;
+    }
 
     function toast(msg) {
       const el = document.getElementById("toastBox");
@@ -1090,9 +1310,9 @@
       state.mics = Array.from({ length: count }, (_, idx) => {
         const num = idx + 1;
         if (num === 8) {
-          return { num, name: "أبو مسلم", occupied: true, muted: false, locked: false };
+          return { num, name: "أبو مسلم", occupied: true, muted: false, locked: false, speaking: false, emote: "" };
         }
-        return { num, name: "ميك " + num, occupied: false, muted: false, locked: false };
+        return { num, name: "ميك " + num, occupied: false, muted: false, locked: false, speaking: false, emote: "" };
       });
     }
 
@@ -1111,9 +1331,16 @@
       const grid = document.getElementById("micsGrid");
       grid.innerHTML = state.mics.map(m => {
         const icon = m.locked ? "🔒" : (m.occupied ? (m.muted ? "🔇" : "🎙️") : "🛋️");
-        const cls = ["mic-seat", m.occupied ? "occupied" : "", m.locked ? "locked" : ""].join(" ");
+        const cls = [
+          "mic-seat",
+          m.occupied ? "occupied" : "",
+          m.locked ? "locked" : "",
+          m.speaking ? "speaking" : ""
+        ].join(" ");
+        const emoteHtml = m.emote ? `<div class="mic-emote-bubble">${m.emote}</div>` : "";
         return `
           <div class="${cls}" onclick="toggleSeat(${m.num})">
+            ${emoteHtml}
             <div class="seat-circle">${icon}</div>
             <div class="seat-name">${m.name}</div>
             <div class="seat-num">ميك ${m.num}</div>
@@ -1129,12 +1356,13 @@
         seat.locked = false;
         toast("تم فتح ميك " + num);
       } else if (!seat.occupied) {
-        state.mics.forEach(s => { if (s.name === state.user.name) { s.occupied = false; s.name = "ميك " + s.num; } });
+        state.mics.forEach(s => { if (s.name === state.user.name) { s.occupied = false; s.speaking = false; s.name = "ميك " + s.num; } });
         seat.occupied = true;
         seat.name = state.user.name;
         toast("صعدت على ميك " + num);
       } else if (seat.name === state.user.name) {
         seat.occupied = false;
+        seat.speaking = false;
         seat.name = "ميك " + num;
         toast("نزلت من ميك " + num);
       } else {
@@ -1144,16 +1372,144 @@
       renderMics();
     }
 
-    function loadAudioFile(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const url = URL.createObjectURL(file);
+    function sendMicEmote(emoji) {
+      let targetSeat = state.mics.find(s => s.name === state.user.name && s.occupied);
+      if (!targetSeat) {
+        targetSeat = state.mics.find(s => s.num === 8) || state.mics[0];
+      }
+      if (!targetSeat) return;
+      targetSeat.emote = emoji;
+      renderMics();
+      appendChat("النظام", `${state.user.name} أرسل إيموشن ${emoji} على ميك ${targetSeat.num}`, true);
+      clearTimeout(targetSeat._emoteTimer);
+      targetSeat._emoteTimer = setTimeout(() => {
+        targetSeat.emote = "";
+        renderMics();
+      }, 2800);
+    }
+
+    async function toggleLiveVoice() {
+      const btn = document.getElementById("liveVoiceBtn");
+      const meter = document.getElementById("voiceMeterText");
+
+      if (state.voiceActive) {
+        state.voiceActive = false;
+        clearInterval(state.voiceMeterInterval);
+        if (state.micStream) {
+          state.micStream.getTracks().forEach(t => t.stop());
+          state.micStream = null;
+        }
+        state.mics.forEach(m => { if (m.name === state.user.name) m.speaking = false; });
+        renderMics();
+        btn.textContent = "🎙️ تحدث صوت مباشر";
+        meter.style.display = "none";
+        toast("تم إيقاف البث الصوتي المباشر");
+        return;
+      }
+
+      let mySeat = state.mics.find(s => s.name === state.user.name && s.occupied);
+      if (!mySeat) {
+        mySeat = state.mics.find(s => !s.occupied && !s.locked) || state.mics[0];
+        if (mySeat) {
+          mySeat.occupied = true;
+          mySeat.muted = false;
+          mySeat.name = state.user.name;
+        }
+      }
+
+      state.voiceActive = true;
+      btn.textContent = "⏹️ إيقاف الميك المباشر";
+      meter.style.display = "block";
+      appendChat("النظام", `🎙️ ${state.user.name} بدأ التحدث صوتيًا على ميك ${mySeat ? mySeat.num : 1}`, true);
+
+      try {
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          state.micStream = stream;
+          const ctx = getAudioContext();
+          if (ctx) {
+            const src = ctx.createMediaStreamSource(stream);
+            const analyser = ctx.createAnalyser();
+            analyser.fftSize = 256;
+            src.connect(analyser);
+            const data = new Uint8Array(analyser.frequencyBinCount);
+            state.voiceMeterInterval = setInterval(() => {
+              if (!state.voiceActive || !mySeat) return;
+              analyser.getByteFrequencyData(data);
+              const avg = data.reduce((a, b) => a + b, 0) / data.length;
+              mySeat.speaking = avg > 14;
+              renderMics();
+            }, 140);
+            toast("تم تفعيل الميكروفون المباشر");
+            return;
+          }
+        }
+      } catch (_) {}
+
+      if (mySeat) {
+        state.voiceMeterInterval = setInterval(() => {
+          if (!state.voiceActive) return;
+          mySeat.speaking = !mySeat.speaking;
+          renderMics();
+        }, 550);
+      }
+      toast("تم تشغيل مؤشر الصوت المباشر على الميك");
+    }
+
+    function loadAudioFiles(e) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      setupStrongAudioBoost();
+      const added = files.map(file => ({
+        name: file.name,
+        url: URL.createObjectURL(file)
+      }));
+      const wasEmpty = state.playlist.length === 0;
+      state.playlist = state.playlist.concat(added);
+      renderPlaylist();
+      if (wasEmpty) {
+        playTrackAt(0);
+      } else {
+        toast(`تمت إضافة ${added.length} أغنية للقائمة`);
+      }
+    }
+
+    function playTrackAt(idx) {
+      if (!state.playlist.length) return;
+      state.currentTrackIdx = (idx + state.playlist.length) % state.playlist.length;
+      const track = state.playlist[state.currentTrackIdx];
       const player = document.getElementById("audioPlayer");
-      player.src = url;
-      player.play();
-      document.getElementById("trackTitle").textContent = "🎶 " + file.name;
-      document.getElementById("musicStatus").textContent = "يتم التشغيل";
-      appendChat("النظام", `${state.user.name} يقوم بتشغيل "${file.name}" من الهاتف`, true);
+      setupStrongAudioBoost();
+      player.src = track.url;
+      player.volume = 1.0;
+      player.play().catch(() => {});
+      document.getElementById("trackTitle").textContent = `🎶 (${state.currentTrackIdx + 1}/${state.playlist.length}) ${track.name}`;
+      document.getElementById("musicStatus").textContent = "يتم التشغيل تلقائيًا";
+      renderPlaylist();
+    }
+
+    function nextTrack() {
+      if (!state.playlist.length) return toast("أضف أغاني أولاً");
+      playTrackAt(state.currentTrackIdx + 1);
+    }
+
+    function prevTrack() {
+      if (!state.playlist.length) return toast("أضف أغاني أولاً");
+      playTrackAt(state.currentTrackIdx - 1);
+    }
+
+    function renderPlaylist() {
+      const box = document.getElementById("playlistBox");
+      if (!state.playlist.length) {
+        box.innerHTML = `<div style="color:var(--muted); text-align:center;">القائمة فارغة — أضف أغاني من هاتفك</div>`;
+        return;
+      }
+      box.innerHTML = state.playlist.map((t, i) => `
+        <div class="playlist-item ${i === state.currentTrackIdx ? "active" : ""}" onclick="playTrackAt(${i})">
+          <span>${i + 1}. ${t.name}</span>
+          <span>${i === state.currentTrackIdx ? "▶" : "♪"}</span>
+        </div>
+      `).join("");
     }
 
     function appendChat(sender, text, isSystem = false) {
@@ -1215,6 +1571,7 @@
       updateCoins();
 
       let bonusText = "";
+      let bigHype = totalCost >= 60;
       if (state.selectedGiftCat === "lucky") {
         const mults = [1, 10, 50, 500];
         const m = mults[Math.floor(Math.random() * mults.length)];
@@ -1223,11 +1580,18 @@
           state.coins += win;
           updateCoins();
           bonusText = ` (🍀 مضاعفة الحظ x${m} = +${win} كوينز!)`;
+          if (m >= 50) bigHype = true;
         }
       }
 
+      if (totalCost >= 35 || bigHype) {
+        playHypeGiftSound(bigHype);
+      }
+
       const recipient = document.getElementById("giftRecipient").value;
-      appendChat("النظام", `${state.user.name} أرسل ${state.selectedGift.icon} ${state.selectedGift.name} x${qty} إلى ${recipient}${bonusText}`, true);
+      const msg = `${state.user.name} أرسل ${state.selectedGift.icon} ${state.selectedGift.name} x${qty} (🪙 ${totalCost}) إلى ${recipient}${bonusText}`;
+      appendChat("النظام", msg, true);
+      updateTicker(`🎉 ${msg} • انضموا للاحتفال في Sky Live 🎉`);
       toast("تم إرسال الهدية بنجاح");
     }
 
@@ -1344,6 +1708,15 @@
       setMicCount(16);
       renderGifts();
       renderWall();
+
+      const player = document.getElementById("audioPlayer");
+      if (player) {
+        player.addEventListener("ended", () => {
+          if (state.playlist.length > 1) {
+            nextTrack();
+          }
+        });
+      }
     });
   </script>
 </body>
