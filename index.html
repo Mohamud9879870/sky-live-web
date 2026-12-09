@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>منصة الغرف الصوتية والرسائل والملف الشخصي</title>
+  <title>Sky Live | منصة الغرف الصوتية والرسائل والملف الشخصي</title>
   <style>
     :root {
       --bg: #070c1b;
@@ -17,1380 +17,260 @@
       --muted-dark: #64748b;
       --gold: #f59e0b;
       --gold-bright: #fbbf24;
-      --ok: #22c55e;
-      --danger: #ef4444;
-      --accent: #38bdf8;
-      --line: rgba(255, 255, 255, 0.12);
+      --green: #10b981;
+      --red: #ef4444;
+      --border: rgba(255, 255, 255, 0.08);
+      --radius: 16px;
     }
 
     * {
       box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
     }
 
     body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
-      background: linear-gradient(165deg, #050814 0%, #0b132b 55%, #060a17 100%);
-      color: var(--ink);
-      display: flex;
-      justify-content: center;
-    }
-
-    .app {
-      width: 100%;
-      max-width: 460px;
-      min-height: 100vh;
       background: var(--bg);
-      position: relative;
+      color: var(--ink);
+      min-height: 100vh;
       display: flex;
       flex-direction: column;
-      border-left: 1px solid var(--line);
-      border-right: 1px solid var(--line);
+      padding-bottom: 72px;
     }
 
-    .screen {
-      display: none;
-      flex: 1;
-      flex-direction: column;
-      padding: 12px 12px 86px;
+    /* Header */
+    header {
+      background: rgba(16, 25, 53, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
       gap: 10px;
-    }
-
-    .screen.active {
-      display: flex;
-    }
-
-    /* ================= شاشة الدخول والحسابات ================= */
-    .auth-screen {
-      justify-content: center;
-      padding-bottom: 24px;
-      background:
-        radial-gradient(circle at 50% 15%, rgba(245, 158, 11, 0.18), transparent 45%),
-        linear-gradient(180deg, #091026 0%, #060a17 100%);
-    }
-
-    .auth-card {
-      background: var(--panel);
-      border: 1px solid rgba(251, 191, 36, 0.35);
-      border-radius: 18px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .auth-brand {
-      font-size: 20px;
-      font-weight: 900;
-      color: var(--gold-bright);
-      text-align: center;
-    }
-
-    .auth-sub {
-      font-size: 12px;
-      color: var(--muted);
-      text-align: center;
-      line-height: 1.5;
-    }
-
-    .auth-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      background: #090f22;
-      padding: 4px;
-      border-radius: 12px;
-    }
-
-    .auth-tab {
-      background: transparent;
-      color: var(--muted);
-      border: none;
-      border-radius: 9px;
-      padding: 7px 4px;
-      font-size: 11.5px;
       font-weight: 800;
-      cursor: pointer;
-    }
-
-    .auth-tab.active {
-      background: var(--panel-2);
+      font-size: 1.15rem;
       color: var(--gold-bright);
     }
 
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 12px var(--gold);
     }
 
-    .field label {
-      font-size: 11.5px;
+    .coins-pill {
+      background: var(--panel-2);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: var(--gold-bright);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
       font-weight: 700;
-      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
-    .input,
-    .select {
+    /* Main Container */
+    main {
       width: 100%;
-      padding: 10px 12px;
-      border-radius: 11px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: #080e20;
-      color: #fff;
-      font-size: 13px;
-      font-family: inherit;
-      outline: none;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+      flex: 1;
     }
 
-    .input:focus,
-    .select:focus {
-      border-color: var(--gold-bright);
+    .view {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .section-head h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
     }
 
     .btn {
+      background: linear-gradient(135deg, var(--gold), var(--gold-bright));
+      color: #070c1b;
       border: none;
-      border-radius: 11px;
-      padding: 10px 12px;
-      font-size: 12.5px;
-      font-weight: 800;
+      padding: 9px 15px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.88rem;
       cursor: pointer;
-      font-family: inherit;
+      transition: transform 0.15s ease, opacity 0.15s ease;
     }
 
-    .btn-gold {
-      background: linear-gradient(90deg, var(--gold), var(--gold-bright));
-      color: #111827;
+    .btn:active {
+      transform: scale(0.97);
     }
 
-    .btn-google {
-      background: #ffffff;
-      color: #111827;
-      border: 1px solid #e2e8f0;
-    }
-
-    .btn-dark {
+    .btn-ghost {
       background: var(--panel-2);
-      color: #fff;
-      border: 1px solid var(--line);
+      color: var(--ink);
+      border: 1px solid var(--border);
     }
 
-    .btn-ok {
-      background: #15803d;
-      color: #fff;
+    /* Cards & Grids */
+    .rooms-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 14px;
     }
 
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.18);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.45);
-    }
-
-    /* ================= رأس مشترك داخل التطبيق ================= */
-    .top-bar {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 10px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .user-mini-title {
-      font-size: 13px;
-      font-weight: 900;
-      color: #fff;
-    }
-
-    .user-mini-sub {
-      font-size: 11px;
-      color: var(--gold-bright);
-      margin-top: 2px;
-    }
-
-    .top-bar-actions {
-      display: flex;
-      gap: 6px;
-    }
-
-    .pill-btn {
-      background: var(--panel-2);
-      color: #fff;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      padding: 5px 10px;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    /* ================= الغرفة الصوتية المرتبة ================= */
     .room-card {
       background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 11px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 12px;
+      cursor: pointer;
+      transition: border-color 0.2s ease;
     }
 
-    .room-header-row {
+    .room-card:hover {
+      border-color: rgba(245, 158, 11, 0.5);
+    }
+
+    .room-top {
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      align-items: flex-start;
       gap: 8px;
-      flex-wrap: wrap;
     }
 
-    .room-name {
-      font-size: 14px;
-      font-weight: 900;
+    .room-tag {
+      background: rgba(245, 158, 11, 0.15);
       color: var(--gold-bright);
-    }
-
-    .room-badges {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .badge {
-      background: #090f22;
-      border: 1px solid var(--line);
-      color: #e2e8f0;
+      padding: 4px 10px;
       border-radius: 999px;
-      padding: 4px 9px;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
+      font-size: 0.75rem;
+      font-weight: 600;
     }
 
-    .badge.live {
-      border-color: rgba(34, 197, 94, 0.65);
-      color: #86efac;
+    .room-title {
+      font-size: 1rem;
+      font-weight: 700;
     }
 
-    .media-controls {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
-
-    .audio-box {
-      background: #090f22;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 12px;
-      padding: 9px 10px;
+    .room-meta {
       display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-
-    .audio-top {
-      display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      font-size: 11.5px;
-      font-weight: 800;
-      color: #fde68a;
-    }
-
-    .audio-track {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      flex: 1;
-    }
-
-    .vol-line {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 11px;
       color: var(--muted);
+      font-size: 0.82rem;
     }
 
-    .vol-line input {
-      flex: 1;
-      accent-color: var(--gold-bright);
+    /* Active Voice Room */
+    .active-room-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
     }
 
-    .seats-grid {
+    .mics-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 16px 0;
     }
 
-    .seat {
-      background: #0a1126;
-      border: 1px solid rgba(251, 191, 36, 0.45);
-      border-radius: 12px;
-      padding: 8px 6px;
+    @media (max-width: 520px) {
+      .mics-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .mic-slot {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 8px;
       text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
+      cursor: pointer;
+      transition: 0.2s;
     }
 
-    .seat.speaking {
-      border-color: var(--ok);
-      box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.35);
+    .mic-slot.speaking {
+      border-color: var(--gold);
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.25);
     }
 
-    .seat-avatar {
-      width: 38px;
-      height: 38px;
+    .mic-avatar {
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
-      background: var(--panel-2);
-      border: 2px solid var(--gold-bright);
-      color: var(--gold-bright);
-      font-size: 11px;
-      font-weight: 900;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-    }
-
-    .seat-num {
-      font-size: 10px;
-      color: var(--muted);
-      font-weight: 800;
-    }
-
-    .seat-who {
-      font-size: 11px;
-      font-weight: 800;
-      color: #fff;
-      max-width: 100%;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .seat-tag {
-      font-size: 10px;
-      color: #86efac;
-      font-weight: 800;
-      min-height: 14px;
-    }
-
-    .seat-btns {
+      margin: 0 auto 8px;
+      background: var(--bg);
       display: flex;
-      gap: 4px;
-      width: 100%;
-      justify-content: center;
-    }
-
-    .tiny-btn {
-      background: var(--panel-2);
-      color: #e2e8f0;
-      border: 1px solid var(--line);
-      border-radius: 7px;
-      padding: 3px 6px;
-      font-size: 10px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .gift-row {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 6px;
-    }
-
-    .chat-box {
-      background: #090f22;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 8px;
-      max-height: 155px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .chat-item {
-      background: #121d3d;
-      border-right: 3px solid var(--gold-bright);
-      border-radius: 8px;
-      padding: 6px 8px;
-      font-size: 11.5px;
-      line-height: 1.45;
-    }
-
-    .chat-item strong {
-      color: var(--gold-bright);
-    }
-
-    .chat-send-row {
-      display: flex;
-      gap: 6px;
-    }
-
-    /* ================= الغرف والرسائل والملف الشخصي ================= */
-    .light-surface {
-      background: var(--light);
-      color: var(--ink-dark);
-      border-radius: 16px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .light-card {
-      background: var(--card);
-      border: 1px solid #e2e8f0;
-      border-radius: 13px;
-      padding: 10px;
-      display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      justify-content: center;
+      font-size: 1.2rem;
+      border: 2px solid var(--muted);
     }
 
-    .light-title {
-      font-size: 13px;
-      font-weight: 900;
-      color: var(--ink-dark);
+    .mic-slot.speaking .mic-avatar {
+      border-color: var(--gold-bright);
     }
 
-    .light-sub {
-      font-size: 11px;
-      color: var(--muted-dark);
+    .mic-name {
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .mic-status {
+      font-size: 0.72rem;
+      color: var(--muted);
       margin-top: 2px;
     }
 
-    .dm-thread {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 11px;
-      padding: 8px;
-      max-height: 185px;
+    .room-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* Chat Box */
+    .chat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      height: 200px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-    }
-
-    .dm-msg {
-      padding: 7px 10px;
-      border-radius: 10px;
-      font-size: 12px;
-      max-width: 85%;
-      line-height: 1.4;
-    }
-
-    .dm-msg.me {
-      background: #1e293b;
-      color: #fff;
-      align-self: flex-end;
-    }
-
-    .dm-msg.them {
-      background: #e2e8f0;
-      color: #0f172a;
-      align-self: flex-start;
-    }
-
-    .profile-grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .stat-tile {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 10px;
-    }
-
-    .list-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .list-row {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 11.5px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    /* ================= شريط التنقل السفلي ================= */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100%;
-      max-width: 460px;
-      height: 62px;
-      background: #ffffff;
-      border-top: 1px solid #e2e8f0;
-      display: none;
-      grid-template-columns: repeat(4, 1fr);
-      z-index: 30;
-    }
-
-    .bottom-nav.visible {
-      display: grid;
-    }
-
-    .nav-btn {
-      background: none;
-      border: none;
-      font-size: 12px;
-      font-weight: 800;
-      color: #64748b;
-      cursor: pointer;
-      font-family: inherit;
-    }
-
-    .nav-btn.active {
-      color: #0f172a;
-      border-top: 3px solid var(--gold);
-    }
-
-    .notice {
-      position: fixed;
-      top: 12px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #0f172a;
-      color: var(--gold-bright);
-      border: 1px solid var(--gold-bright);
-      border-radius: 999px;
-      padding: 7px 14px;
-      font-size: 11.5px;
-      font-weight: 800;
-      z-index: 60;
-      display: none;
-    }
-
-    .notice.show {
-      display: block;
-    }
-  </style>
-</head>
-<body>
-  <div class="notice" id="notice"></div>
-
-  <input type="file" id="musicFileInput" accept="audio/*" style="display:none;" onchange="handleMusicFile(event)" />
-  <input type="file" id="mediaFileInput" accept="image/*,audio/*,video/*,.pdf,.txt" style="display:none;" onchange="handleMediaFile(event)" />
-  <audio id="roomAudio"></audio>
-
-  <div class="app">
-    <!-- ================= 1. شاشة تسجيل الدخول / إنشاء الحساب ================= -->
-    <section class="screen auth-screen active" id="screen-auth">
-      <div class="auth-card">
-        <div class="auth-brand">مرحباً بك في المنصة</div>
-        <div class="auth-sub">
-          سجل دخولك أو أنشئ حسابك لبدء استخدام الغرف الصوتية، الرسائل المحفوظة، الهدايا، والملف الشخصي.
-        </div>
-
-        <div class="auth-tabs">
-          <button class="auth-tab active" id="tab-google" onclick="setAuthMode('google')">حساب جوجل</button>
-          <button class="auth-tab" id="tab-phone" onclick="setAuthMode('phone')">رقم الهاتف</button>
-          <button class="auth-tab" id="tab-pass" onclick="setAuthMode('pass')">كلمة مرور</button>
-        </div>
-
-        <div class="field">
-          <label>الاسم الظاهر</label>
-          <input class="input" id="authName" type="text" placeholder="مثال: محمد" value="محمد" />
-        </div>
-
-        <!-- وضع جوجل -->
-        <div id="mode-google" class="field">
-          <label>البريد الإلكتروني لحساب جوجل</label>
-          <input class="input" id="authGoogleEmail" type="email" placeholder="example@gmail.com" />
-          <button class="btn btn-google" style="margin-top:6px;" onclick="loginWithGoogle()">المتابعة باستخدام حساب جوجل</button>
-        </div>
-
-        <!-- وضع رقم الهاتف -->
-        <div id="mode-phone" class="field" style="display:none;">
-          <label>رقم الهاتف</label>
-          <input class="input" id="authPhone" type="tel" placeholder="05xxxxxxxx أو +201xxxxxxxxx" />
-          <label style="margin-top:4px;">كلمة المرور أو رمز التحقق</label>
-          <input class="input" id="authPhoneCode" type="password" placeholder="أدخل كلمة المرور أو الرمز" />
-          <button class="btn btn-gold" style="margin-top:6px;" onclick="loginWithPhone()">دخول برقم الهاتف</button>
-        </div>
-
-        <!-- وضع اسم المستخدم / البريد + كلمة مرور -->
-        <div id="mode-pass" class="field" style="display:none;">
-          <label>البريد الإلكتروني أو اسم المستخدم</label>
-          <input class="input" id="authUserOrEmail" type="text" placeholder="أدخل البريد أو اسم المستخدم" />
-          <label style="margin-top:4px;">كلمة المرور</label>
-          <input class="input" id="authPassword" type="password" placeholder="أدخل كلمة المرور" />
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;">
-            <button class="btn btn-gold" onclick="loginWithPassword()">تسجيل الدخول</button>
-            <button class="btn btn-dark" onclick="registerWithPassword()">إنشاء حساب جديد</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- الشريط العلوي الثابت بعد تسجيل الدخول -->
-    <div id="appTopHeader" style="display:none;padding:12px 12px 0;">
-      <div class="top-bar">
-        <div>
-          <div class="user-mini-title" id="headerUserName">الحساب</div>
-          <div class="user-mini-sub">
-            طريقة الدخول: <span id="headerLoginMethod">-</span> • الرصيد: <span id="headerCoins">0</span> كونز
-          </div>
-        </div>
-        <div class="top-bar-actions">
-          <button class="pill-btn" onclick="topUpCoins(500)">+500 كونز</button>
-          <button class="pill-btn" onclick="logoutUser()">خروج</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ================= 2. شاشة الغرفة الصوتية ================= -->
-    <section class="screen" id="screen-room">
-      <div class="room-card">
-        <div class="room-header-row">
-          <div>
-            <div class="room-name" id="roomTitle">غرفة الدردشة الصوتية الرئيسية</div>
-            <div style="font-size:11px;color:var(--muted);">غرفة منظمة • صوت وموسيقى وهدايا وألعاب</div>
-          </div>
-          <div class="room-badges">
-            <span class="badge" id="roomListenersBadge" onclick="showListenersNotice()">الحضور: 14</span>
-            <span class="badge" id="roomCoinsBadge">الكونز: 0</span>
-          </div>
-        </div>
-
-        <!-- أزرار الصوت والموسيقى والألعاب -->
-        <div class="media-controls">
-          <button class="btn btn-dark" id="micBtn" onclick="toggleMic()">المايك: مغلق</button>
-          <button class="btn btn-dark" onclick="triggerMusicPicker()">موسيقى الهاتف</button>
-          <button class="btn btn-gold" onclick="playRoomGame()">لعبة حظ (+150)</button>
-        </div>
-
-        <!-- مشغل الموسيقى الواضح -->
-        <div class="audio-box">
-          <div class="audio-top">
-            <span class="audio-track" id="musicTrackLabel">الموسيقى: لم يتم اختيار ملف صوتي</span>
-            <div style="display:flex;gap:5px;">
-              <button class="tiny-btn" id="musicPlayBtn" onclick="toggleMusicPlay()">تشغيل</button>
-              <button class="tiny-btn" id="muteBtn" onclick="toggleMute()">كتم الصوت</button>
-            </div>
-          </div>
-          <div class="vol-line">
-            <span>مستوى الصوت</span>
-            <input type="range" id="volumeSlider" min="0" max="1" step="0.05" value="0.8" onchange="setVolume(this.value)" />
-          </div>
-        </div>
-
-        <!-- مقاعد المايكات (6 مقاعد واضحة ومرتبة) -->
-        <div class="seats-grid" id="seatsGrid"></div>
-
-        <!-- إرسال هدية -->
-        <div class="gift-row">
-          <select class="select" id="giftSelect">
-            <option value="وردة|50">هدية وردة (50 كونز)</option>
-            <option value="تاج|150">هدية تاج (150 كونز)</option>
-            <option value="سيارة|300">هدية سيارة (300 كونز)</option>
-          </select>
-          <button class="btn btn-gold" onclick="sendGift()">إرسال هدية</button>
-        </div>
-
-        <!-- محادثة الغرفة -->
-        <div class="chat-box" id="roomChatList"></div>
-        <div class="chat-send-row">
-          <input class="input" id="roomChatInput" type="text" placeholder="اكتب رسالتك داخل الغرفة..." />
-          <button class="btn btn-gold" onclick="sendRoomChat()">إرسال</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= 3. شاشة الغرف ================= -->
-    <section class="screen" id="screen-rooms">
-      <div class="light-surface">
-        <div class="light-title">قائمة الغرف</div>
-        <div id="roomsContainer"></div>
-      </div>
-    </section>
-
-    <!-- ================= 4. شاشة الرسائل المحفوظة ================= -->
-    <section class="screen" id="screen-messages">
-      <div class="light-surface">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <div class="light-title">الرسائل الخاصة (محفوظة)</div>
-          <button class="btn btn-dark" style="padding:6px 10px;font-size:11px;" onclick="createNewContact()">+ محادثة</button>
-        </div>
-
-        <div class="field">
-          <label>اختر المحادثة</label>
-          <select class="select" id="dmContactSelect" style="background:#fff;color:#0f172a;border-color:#cbd5e1;" onchange="renderDmMessages()"></select>
-        </div>
-
-        <div class="dm-thread" id="dmMessagesBox"></div>
-
-        <div class="chat-send-row">
-          <input class="input" id="dmInput" type="text" placeholder="اكتب رسالتك ولن تختفي..." style="background:#fff;color:#0f172a;border-color:#cbd5e1;" />
-          <button class="btn btn-gold" onclick="sendDirectMessage()">إرسال</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= 5. شاشة الملف الشخصي والهدايا والملفات ================= -->
-    <section class="screen" id="screen-profile">
-      <div class="light-surface">
-        <div class="light-title">الملف الشخصي</div>
-
-        <div class="profile-grid-2">
-          <div class="stat-tile">
-            <div class="light-sub">الاسم</div>
-            <div class="light-title" id="profName">-</div>
-          </div>
-          <div class="stat-tile">
-            <div class="light-sub">الرصيد الحالي</div>
-            <div class="light-title" id="profCoins">0 كونز</div>
-          </div>
-          <div class="stat-tile">
-            <div class="light-sub">بيانات الحساب</div>
-            <div class="light-title" style="font-size:11.5px;word-break:break-all;" id="profIdentifier">-</div>
-          </div>
-          <div class="stat-tile">
-            <div class="light-sub">تسجيل الدخول اليومي</div>
-            <button class="btn btn-gold" style="margin-top:4px;padding:6px 8px;font-size:11px;width:100%;" onclick="dailyCheckin()">استلام +100 كونز</button>
-          </div>
-        </div>
-
-        <!-- قسم الهدايا -->
-        <div>
-          <div class="light-title" style="margin-bottom:6px;">سجل الهدايا (<span id="giftsCount">0</span>)</div>
-          <div class="list-stack" id="giftsHistoryBox"></div>
-        </div>
-
-        <!-- قسم الملفات -->
-        <div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-            <div class="light-title">الملفات المحفوظة (<span id="filesCount">0</span>)</div>
-            <button class="btn btn-dark" style="padding:6px 10px;font-size:11px;" onclick="triggerMediaPicker()">+ إضافة ملف</button>
-          </div>
-          <div class="list-stack" id="filesHistoryBox"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- شريط التنقل السفلي -->
-    <nav class="bottom-nav" id="bottomNav">
-      <button class="nav-btn active" id="nav-room" onclick="goScreen('room')">الغرفة</button>
-      <button class="nav-btn" id="nav-rooms" onclick="goScreen('rooms')">الغرف</button>
-      <button class="nav-btn" id="nav-messages" onclick="goScreen('messages')">الرسائل</button>
-      <button class="nav-btn" id="nav-profile" onclick="goScreen('profile')">الملف</button>
-    </nav>
-  </div>
-
-  <script>
-    var STORAGE_KEY = 'voice_platform_system_v1';
-
-    var defaultData = {
-      user: null,
-      accounts: {},
-      currentRoom: 'غرفة الدردشة الصوتية الرئيسية',
-      listenersCount: 14,
-      micOpen: false,
-      speaking: false,
-      muted: false,
-      musicTitle: '',
-      seats: [
-        { num: 1, occupant: 'مضيف الغرفة', emote: '' },
-        { num: 2, occupant: null, emote: '' },
-        { num: 3, occupant: null, emote: '' },
-        { num: 4, occupant: null, emote: '' },
-        { num: 5, occupant: null, emote: '' },
-        { num: 6, occupant: null, emote: '' }
-      ],
-      rooms: [
-        { title: 'غرفة الدردشة الصوتية الرئيسية', desc: 'غرفة صوتية وموسيقى وهدايا', online: 14 },
-        { title: 'سهرة الطرب والموسيقى', desc: 'تشغيل موسيقى ومشاركة صوتية', online: 23 },
-        { title: 'مجلس الألعاب والهدايا', desc: 'ألعاب حظ وهدايا للضيوف', online: 19 }
-      ],
-      roomChat: [
-        { sender: 'النظام', text: 'تم تفعيل الغرفة بنجاح. اضغط «صعود» على أي مقعد للمشاركة.' }
-      ],
-      contacts: ['خدمة العملاء', 'أبو مسلم', 'فريق الدعم'],
-      dmThreads: {
-        'خدمة العملاء': [
-          { from: 'them', text: 'أهلاً بك، رسائلك محفوظة تلقائياً في حسابك.' }
-        ],
-        'أبو مسلم': [
-          { from: 'them', text: 'حياك الله، الغرفة جاهزة.' }
-        ],
-        'فريق الدعم': [
-          { from: 'them', text: 'يمكنك إضافة ملفاتك ومتابعة هداياك من قسم الملف.' }
-        ]
-      },
-      giftsHistory: [],
-      filesHistory: []
-    };
-
-    var db = loadDb();
-    var audioStream = null;
-    var audioCtx = null;
-    var analyser = null;
-    var meterTimer = null;
-
-    function loadDb() {
-      try {
-        var raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return cloneObj(defaultData);
-        var parsed = JSON.parse(raw);
-        return Object.assign(cloneObj(defaultData), parsed);
-      } catch (e) {
-        return cloneObj(defaultData);
-      }
-    }
-
-    function saveDb() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-      } catch (e) {}
-    }
-
-    function cloneObj(o) {
-      return JSON.parse(JSON.stringify(o));
-    }
-
-    function notify(msg) {
-      var el = document.getElementById('notice');
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(window.__nTimer);
-      window.__nTimer = setTimeout(function () {
-        el.classList.remove('show');
-      }, 2200);
-    }
-
-    function setAuthMode(mode) {
-      ['google', 'phone', 'pass'].forEach(function (m) {
-        document.getElementById('tab-' + m).classList.toggle('active', m === mode);
-        document.getElementById('mode-' + m).style.display = (m === mode) ? 'flex' : 'none';
-      });
-    }
-
-    function completeLogin(method, identifier) {
-      var nameVal = (document.getElementById('authName').value || '').trim() || 'مستخدم';
-      var key = method + ':' + identifier;
-      if (!db.accounts[key]) {
-        db.accounts[key] = {
-          name: nameVal,
-          method: method,
-          identifier: identifier,
-          coins: 2000
-        };
-      } else {
-        db.accounts[key].name = nameVal;
-      }
-      db.user = db.accounts[key];
-      saveDb();
-      showMainApp();
-      notify('تم تسجيل الدخول بنجاح');
-    }
-
-    function loginWithGoogle() {
-      var email = (document.getElementById('authGoogleEmail').value || '').trim();
-      if (!email) {
-        notify('اكتب البريد الإلكتروني لحساب جوجل');
-        return;
-      }
-      completeLogin('حساب جوجل', email);
-    }
-
-    function loginWithPhone() {
-      var phone = (document.getElementById('authPhone').value || '').trim();
-      if (!phone) {
-        notify('اكتب رقم الهاتف');
-        return;
-      }
-      completeLogin('رقم الهاتف', phone);
-    }
-
-    function loginWithPassword() {
-      var userOrEmail = (document.getElementById('authUserOrEmail').value || '').trim();
-      var pass = (document.getElementById('authPassword').value || '').trim();
-      if (!userOrEmail || !pass) {
-        notify('أدخل الحساب وكلمة المرور');
-        return;
-      }
-      completeLogin('كلمة مرور', userOrEmail);
-    }
-
-    function registerWithPassword() {
-      var userOrEmail = (document.getElementById('authUserOrEmail').value || '').trim();
-      var pass = (document.getElementById('authPassword').value || '').trim();
-      if (!userOrEmail || !pass) {
-        notify('أدخل بيانات الحساب وكلمة المرور لإنشاء الحساب');
-        return;
-      }
-      completeLogin('حساب جديد بكلمة مرور', userOrEmail);
-    }
-
-    function logoutUser() {
-      stopMic();
-      db.user = null;
-      saveDb();
-      document.getElementById('appTopHeader').style.display = 'none';
-      document.getElementById('bottomNav').classList.remove('visible');
-      document.querySelectorAll('.screen').forEach(function (s) { s.classList.remove('active'); });
-      document.getElementById('screen-auth').classList.add('active');
-      notify('تم تسجيل الخروج');
-    }
-
-    function showMainApp() {
-      document.getElementById('screen-auth').classList.remove('active');
-      document.getElementById('appTopHeader').style.display = 'block';
-      document.getElementById('bottomNav').classList.add('visible');
-      syncHeaderAndProfile();
-      renderAll();
-      goScreen('room');
-    }
-
-    function goScreen(name) {
-      document.querySelectorAll('.screen').forEach(function (s) {
-        if (s.id !== 'screen-auth') s.classList.remove('active');
-      });
-      document.getElementById('screen-' + name).classList.add('active');
-      ['room', 'rooms', 'messages', 'profile'].forEach(function (n) {
-        document.getElementById('nav-' + n).classList.toggle('active', n === name);
-      });
-      if (name === 'messages') renderContactsAndDm();
-      if (name === 'profile') renderProfileDetails();
-    }
-
-    function syncHeaderAndProfile() {
-      if (!db.user) return;
-      document.getElementById('headerUserName').textContent = db.user.name;
-      document.getElementById('headerLoginMethod').textContent = db.user.method;
-      document.getElementById('headerCoins').textContent = db.user.coins;
-      document.getElementById('roomCoinsBadge').textContent = 'الكونز: ' + db.user.coins;
-      document.getElementById('profName').textContent = db.user.name;
-      document.getElementById('profCoins').textContent = db.user.coins + ' كونز';
-      document.getElementById('profIdentifier').textContent = db.user.method + ': ' + db.user.identifier;
-    }
-
-    function topUpCoins(amount) {
-      if (!db.user) return;
-      db.user.coins += amount;
-      saveDb();
-      syncHeaderAndProfile();
-      notify('تمت إضافة +' + amount + ' كونز');
-    }
-
-    function dailyCheckin() {
-      topUpCoins(100);
-      addRoomChat('المكافآت', (db.user ? db.user.name : 'مستخدم') + ' استلم مكافأة الدخول اليومي (+100 كونز)');
-    }
-
-    function renderAll() {
-      document.getElementById('roomTitle').textContent = db.currentRoom;
-      document.getElementById('roomListenersBadge').textContent = 'الحضور: ' + db.listenersCount;
-      renderSeats();
-      renderRoomChat();
-      renderRoomsList();
-      renderContactsAndDm();
-      renderProfileDetails();
-    }
-
-    function renderSeats() {
-      var grid = document.getElementById('seatsGrid');
-      grid.innerHTML = '';
-      var myName = db.user ? db.user.name : 'مستخدم';
-
-      db.seats.forEach(function (seat, idx) {
-        var isSpeaking = (seat.occupant === myName) && db.speaking;
-        var box = document.createElement('div');
-        box.className = 'seat' + (isSpeaking ? ' speaking' : '');
-
-        var avatarText = seat.occupant ? (isSpeaking ? 'صوت' : 'مايك') : 'فارغ';
-        var btnText = seat.occupant === myName ? 'نزول' : (seat.occupant ? 'مشغول' : 'صعود');
-
-        box.innerHTML =
-          '<div class="seat-num">مايك ' + seat.num + '</div>' +
-          '<div class="seat-avatar" onclick="toggleSeat(' + idx + ')">' + avatarText + '</div>' +
-          '<div class="seat-who">' + (seat.occupant || 'مايك فارغ') + '</div>' +
-          '<div class="seat-tag">' + (seat.emote || (isSpeaking ? 'يتحدث الآن' : '')) + '</div>' +
-          '<div class="seat-btns">' +
-            '<button class="tiny-btn" onclick="toggleSeat(' + idx + ')">' + btnText + '</button>' +
-            '<button class="tiny-btn" onclick="sendSeatReaction(' + idx + ')">تفاعل</button>' +
-          '</div>';
-        grid.appendChild(box);
-      });
-    }
-
-    function toggleSeat(idx) {
-      var myName = db.user ? db.user.name : 'مستخدم';
-      var seat = db.seats[idx];
-      if (!seat.occupant) {
-        seat.occupant = myName;
-        addRoomChat('المقاعد', myName + ' صعد على مايك ' + seat.num);
-      } else if (seat.occupant === myName) {
-        seat.occupant = null;
-        if (db.micOpen) stopMic();
-        addRoomChat('المقاعد', myName + ' نزل من مايك ' + seat.num);
-      } else {
-        notify('المقعد مشغول بواسطة ' + seat.occupant);
-      }
-      saveDb();
-      renderSeats();
-    }
-
-    function sendSeatReaction(idx) {
-      var reactions = ['تحية', 'تصفيق', 'قمة', 'حماس'];
-      var chosen = reactions[Math.floor(Math.random() * reactions.length)];
-      db.seats[idx].emote = chosen;
-      saveDb();
-      renderSeats();
-      addRoomChat('تفاعل', 'تم إرسال "' + chosen + '" على مايك ' + db.seats[idx].num);
-    }
-
-    function toggleMic() {
-      var myName = db.user ? db.user.name : 'مستخدم';
-      if (!db.micOpen) {
-        var alreadySeated = db.seats.some(function (s) { return s.occupant === myName; });
-        if (!alreadySeated) {
-          for (var i = 0; i < db.seats.length; i++) {
-            if (!db.seats[i].occupant) {
-              db.seats[i].occupant = myName;
-              break;
-            }
-          }
-        }
-        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-          navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
-            audioStream = stream;
-            var AudioCtx = window.AudioContext || window.webkitAudioContext;
-            if (AudioCtx) {
-              audioCtx = new AudioCtx();
-              var src = audioCtx.createMediaStreamSource(stream);
-              analyser = audioCtx.createAnalyser();
-              analyser.fftSize = 256;
-              src.connect(analyser);
-              startVoiceLevel();
-            }
-          }).catch(function () {
-            db.speaking = true;
-            renderSeats();
-          });
-        } else {
-          db.speaking = true;
-        }
-        db.micOpen = true;
-        document.getElementById('micBtn').textContent = 'المايك: مفتوح';
-        document.getElementById('micBtn').className = 'btn btn-ok';
-        addRoomChat('صوت مباشر', myName + ' فتح الميكروفون');
-        renderSeats();
-      } else {
-        stopMic();
-      }
-    }
-
-    function startVoiceLevel() {
-      if (!analyser) return;
-      var buf = new Uint8Array(analyser.frequencyBinCount);
-      meterTimer = setInterval(function () {
-        if (!db.micOpen) return;
-        analyser.getByteFrequencyData(buf);
-        var sum = 0;
-        for (var i = 0; i < buf.length; i++) sum += buf[i];
-        var talking = (sum / buf.length) > 12;
-        if (talking !== db.speaking) {
-          db.speaking = talking;
-          renderSeats();
-        }
-      }, 180);
-    }
-
-    function stopMic() {
-      db.micOpen = false;
-      db.speaking = false;
-      if (meterTimer) clearInterval(meterTimer);
-      if (audioStream) {
-        audioStream.getTracks().forEach(function (t) { t.stop(); });
-        audioStream = null;
-      }
-      if (audioCtx) {
-        audioCtx.close().catch(function () {});
-        audioCtx = null;
-      }
-      document.getElementById('micBtn').textContent = 'المايك: مغلق';
-      document.getElementById('micBtn').className = 'btn btn-dark';
-      renderSeats();
-    }
-
-    function triggerMusicPicker() {
-      document.getElementById('musicFileInput').click();
-    }
-
-    function handleMusicFile(e) {
-      var file = e.target.files && e.target.files[0];
-      if (!file) return;
-      var audio = document.getElementById('roomAudio');
-      audio.src = URL.createObjectURL(file);
-      db.musicTitle = file.name;
-      document.getElementById('musicTrackLabel').textContent = 'الموسيقى: ' + file.name;
-      audio.play().then(function () {
-        document.getElementById('musicPlayBtn').textContent = 'إيقاف';
-        addRoomChat('موسيقى', 'تم تشغيل الملف الصوتي: ' + file.name);
-      }).catch(function () {});
-      saveDb();
-    }
-
-    function toggleMusicPlay() {
-      var audio = document.getElementById('roomAudio');
-      if (!audio.src) {
-        triggerMusicPicker();
-        return;
-      }
-      if (audio.paused) {
-        audio.play();
-        document.getElementById('musicPlayBtn').textContent = 'إيقاف';
-      } else {
-        audio.pause();
-        document.getElementById('musicPlayBtn').textContent = 'تشغيل';
-      }
-    }
-
-    function toggleMute() {
-      var audio = document.getElementById('roomAudio');
-      db.muted = !db.muted;
-      audio.muted = db.muted;
-      document.getElementById('muteBtn').textContent = db.muted ? 'إلغاء الكتم' : 'كتم الصوت';
-    }
-
-    function setVolume(val) {
-      document.getElementById('roomAudio').volume = Number(val);
-    }
-
-    function playRoomGame() {
-      if (!db.user) return;
-      var won = Math.random() >= 0.45;
-      var delta = won ? 150 : -50;
-      db.user.coins = Math.max(0, db.user.coins + delta);
-      saveDb();
-      syncHeaderAndProfile();
-      addRoomChat('ألعاب', db.user.name + (won ? ' ربح +150 كونز في اللعبة' : ' خسر 50 كونز في جولة اللعبة'));
-      notify(won ? 'مبروك، ربحت +150 كونز' : 'حاول مرة أخرى (-50 كونز)');
-    }
-
-    function sendGift() {
-      if (!db.user) return;
-      var parts = document.getElementById('giftSelect').value.split('|');
-      var giftName = parts[0];
-      var cost = Number(parts[1] || 50);
-      if (db.user.coins < cost) {
-        notify('رصيد الكونز غير كافٍ');
-        return;
-      }
-      db.user.coins -= cost;
-      db.giftsHistory.unshift({
-        name: giftName,
-        cost: cost,
-        room: db.currentRoom,
-        time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
-      });
-      saveDb();
-      syncHeaderAndProfile();
-      renderProfileDetails();
-      addRoomChat('هدايا', db.user.name + ' أرسل "' + giftName + '" (' + cost + ' كونز)');
-      notify('تم إرسال الهدية وتسجيلها في ملفك');
-    }
-
-    function addRoomChat(sender, text) {
-      db.roomChat.push({ sender: sender, text: text });
-      saveDb();
-      renderRoomChat();
-    }
-
-    function renderRoomChat() {
-      var box = document.getElementById('roomChatList');
-      box.innerHTML = '';
-      db.roomChat.forEach(function (item) {
-        var div = document.createElement('div');
-        div.className = 'chat-item';
-        div.innerHTML = '<strong>' + escapeHtml(item.sender) + ':</strong> ' + escapeHtml(item.text);
-        box.appendChild(div);
-      });
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function sendRoomChat() {
-      var inp = document.getElementById('roomChatInput');
-      var txt = (inp.value || '').trim();
-      if (!txt) return;
-      addRoomChat(db.user ? db.user.name : 'مستخدم', txt);
-      inp.value = '';
-    }
-
-    function showListenersNotice() {
-      notify('عدد المتواجدين في الغرفة: ' + db.listenersCount);
-    }
-
-    function renderRoomsList() {
-      var container = document.getElementById('roomsContainer');
-      container.innerHTML = '';
-      db.rooms.forEach(function (r) {
-        var card = document.createElement('div');
-        card.className = 'light-card';
-        card.innerHTML =
-          '<div>' +
-            '<div class="light-title">' + escapeHtml(r.title) + '</div>' +
-            '<div class="light-sub">' + escapeHtml(r.desc) + ' • الحضور: ' + r.online + '</div>' +
-          '</div>' +
-          '<button class="btn btn-gold" onclick="joinRoom(\'' + escapeJs(r.title) + '\', ' + r.online + ')">دخول</button>';
-        container.appendChild(card);
-      });
-    }
-
-    function joinRoom(title, online) {
-      db.currentRoom = title;
-      db.listenersCount = online;
-      saveDb();
-      renderAll();
-      addRoomChat('النظام', 'تم الدخول إلى "' + title + '"');
-      goScreen('room');
-    }
-
-    function renderContactsAndDm() {
-      var sel = document.getElementById('dmContactSelect');
-      var prev = sel.value;
-      sel.innerHTML = '';
-      db.contacts.forEach(function (c) {
-        if (!db.dmThreads[c]) db.dmThreads[c] = [];
-        var opt = document.createElement('option');
-        opt.value = c;
-        opt.textContent = c;
-        sel.appendChild(opt);
-      });
-      if (prev && db.dmThreads[prev]) sel.value = prev;
-      renderDmMessages();
-    }
-
-    function renderDmMessages() {
-      var contact = document.getElementById('dmContactSelect').value;
-      var box = document.getElementById('dmMessagesBox');
-      box.innerHTML = '';
-      var msgs = db.dmThreads[contact] || [];
-      msgs.forEach(function (m) {
-        var div = document.createElement('div');
-        div.className = 'dm-msg ' + (m.from === 'me' ? 'me' : 'them');
-        div.textContent = m.text;
-        box.appendChild(div);
-      });
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function sendDirectMessage() {
-      var contact = document.getElementById('dmContactSelect').value;
-      var inp = document.getElementById('dmInput');
-      var txt = (inp.value || '').trim();
-      if (!contact || !txt) return;
-      if (!db.dmThreads[contact]) db.dmThreads[contact] = [];
-      db.dmThreads[contact].push({ from: 'me', text: txt });
-      saveDb();
-      inp.value = '';
-      renderDmMessages();
-      notify('تم حفظ الرسالة');
-    }
-
-    function createNewContact() {
-      var name = prompt('اكتب اسم الشخص لبدء محادثة محفوظة:');
-      var clean = (name || '').trim();
-      if (!clean) return;
-      if (db.contacts.indexOf(clean) === -1) {
-        db.contacts.unshift(clean);
-      }
-      if (!db.dmThreads[clean]) {
-        db.dmThreads[clean] = [{ from: 'them', text: 'تم فتح محادثة جديدة مع ' + clean }];
-      }
-      saveDb();
-      renderContactsAndDm();
-      document.getElementById('dmContactSelect').value = clean;
-      renderDmMessages();
-    }
-
-    function triggerMediaPicker() {
-      document.getElementById('mediaFileInput').click();
-    }
-
-    function handleMediaFile(e) {
-      var file = e.target.files && e.target.files[0];
-      if (!file) return;
-      db.filesHistory.unshift({
-        name: file.name,
-        sizeKb: Math.max(1, Math.round(file.size / 1024)),
-        time: new Date().toLocaleDateString('ar-EG')
-      });
-      saveDb();
-      renderProfileDetails();
-      notify('تمت إضافة الملف إلى ملفك الشخصي');
-    }
-
-    function renderProfileDetails() {
-      var gBox = document.getElementById('giftsHistoryBox');
-      var fBox = document.getElementById('filesHistoryBox');
-      document.getElementById('giftsCount').textContent = db.giftsHistory.length;
-      document.getElementById('filesCount').textContent = db.filesHistory.length;
-
-      gBox.innerHTML = '';
-      if (!db.giftsHistory.length) {
-        gBox.innerHTML = '<div class="list-row"><span class="light-sub">لا توجد هدايا مسجلة بعد. أرسل هدية من الغرفة لتظهر هنا.</span></div>';
-      } else {
-        db.giftsHistory.forEach(function (g) {
-          var row = document.createElement('div');
-          row.className = 'list-row';
-          row.innerHTML = '<span><strong>' + escapeHtml(g.name) + '</strong> • ' + escapeHtml(g.room) + '</span><span>' + g.cost + ' كونز • ' + escapeHtml(g.time) + '</span>';
-          gBox.appendChild(row);
-        });
-      }
-
-      fBox.innerHTML = '';
-      if (!db.filesHistory.length) {
-        fBox.innerHTML = '<div class="list-row"><span class="light-sub">لا توجد ملفات مضافة بعد. اضغط «+ إضافة ملف».</span></div>';
-      } else {
-        db.filesHistory.forEach(function (f) {
-          var row = document.createElement('div');
-          row.className = 'list-row';
-          row.innerHTML = '<span><strong>' + escapeHtml(f.name) + '</strong></span><span>' + f.sizeKb + ' KB • ' + escapeHtml(f.time) + '</span>';
-          fBox.appendChild(row);
-        });
-      }
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function escapeJs(str) {
-      return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-    }
-
-    if (db.user) {
-      showMainApp();
-    }
-  </script>
-</body>
-</html>
+      gap: 8
