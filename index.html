@@ -2064,3 +2064,122 @@
   }
 })();
 </script>
+<!-- Sky Live - الخطوة 3: محاكاة الغرفة والميكات وسجل العمليات (تضاف في الأسفل) -->
+<script>
+(function () {
+  const dockBody = document.getElementById('skyStep1Body');
+  if (!dockBody) return;
+
+  const step3Box = document.createElement('div');
+  step3Box.style.cssText = 'margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.12);';
+  step3Box.innerHTML = `
+    <div style="margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:6px;">
+      <span style="color:#a78bfa;font-weight:bold;">الغرفة والميكات (خطوة 3)</span>
+      <select id="skyMicCountSelect" onchange="skyChangeRoomMics(this.value)" style="background:#0f172a;color:#f8fafc;border:1px solid #475569;border-radius:6px;padding:2px 6px;font-size:11px;">
+        <option value="9">9 ميكات</option>
+        <option value="12">12 ميك</option>
+        <option value="16" selected>16 ميك</option>
+      </select>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px;">
+      <button type="button" onclick="skyGiftMic(1, 2000, 'fixed100')" style="background:#0284c7;color:#fff;border:none;border-radius:7px;padding:4px 7px;cursor:pointer;font-size:11px;">هدية ميك #1 (2k)</button>
+      <button type="button" onclick="skyGiftAllMics(500, 'split10_90')" style="background:#4f46e5;color:#fff;border:none;border-radius:7px;padding:4px 7px;cursor:pointer;font-size:11px;">توزيع على الميكات (500/ميك)</button>
+    </div>
+    <div id="skyStep3History" style="max-height:76px;overflow-y:auto;background:rgba(0,0,0,0.28);border-radius:8px;padding:6px;font-size:10.5px;line-height:1.45;color:#cbd5e1;">
+      سجل العمليات يظهر هنا تلقائياً...
+    </div>
+  `;
+  dockBody.appendChild(step3Box);
+
+  const roomState = {
+    micCount: 16
+  };
+
+  function pushHistory(text) {
+    const hist = document.getElementById('skyStep3History');
+    if (!hist) return;
+    const row = document.createElement('div');
+    row.textContent = `• ${text}`;
+    row.style.marginBottom = '3px';
+    if (hist.textContent.includes('سجل العمليات يظهر هنا')) {
+      hist.textContent = '';
+    }
+    hist.prepend(row);
+  }
+
+  window.skyChangeRoomMics = function (val) {
+    roomState.micCount = Number(val) || 16;
+    const lEl = document.getElementById('skyStep1Log');
+    const msg = `تم ضبط الغرفة على ${roomState.micCount} ميك.`;
+    if (lEl) lEl.textContent = msg;
+    pushHistory(msg);
+  };
+
+  window.skyGiftMic = function (micIndex, amount, mode) {
+    if (micIndex > roomState.micCount) {
+      pushHistory(`الميك رقم #${micIndex} غير متاح في غرفة ${roomState.micCount} ميك.`);
+      return;
+    }
+    const cEl = document.getElementById('skyClientCoins');
+    const fEl = document.getElementById('skyFounderCoins');
+    const lEl = document.getElementById('skyStep1Log');
+    if (!cEl || !fEl || !lEl) return;
+
+    const client = Number(cEl.textContent.replace(/,/g, '')) || 0;
+    const founder = Number(fEl.textContent.replace(/,/g, '')) || 0;
+
+    if (client < amount) {
+      const err = `الرصيد غير كافٍ لإرسال ${amount.toLocaleString()} للميك #${micIndex}.`;
+      lEl.textContent = err;
+      pushHistory(err);
+      return;
+    }
+
+    cEl.textContent = (client - amount).toLocaleString();
+    if (mode === 'fixed100') {
+      const msg = `هدية 100% للميك #${micIndex}: وصل ${amount.toLocaleString()} للميك، والمؤسس 0.`;
+      lEl.textContent = msg;
+      pushHistory(msg);
+    } else {
+      const micShare = Math.floor(amount * 0.10);
+      const founderShare = amount - micShare;
+      fEl.textContent = (founder + founderShare).toLocaleString();
+      const msg = `هدية 10/90 للميك #${micIndex}: ميك ${micShare.toLocaleString()} / مؤسس ${founderShare.toLocaleString()}.`;
+      lEl.textContent = msg;
+      pushHistory(msg);
+    }
+  };
+
+  window.skyGiftAllMics = function (perMicAmount, mode) {
+    const totalCost = perMicAmount * roomState.micCount;
+    const cEl = document.getElementById('skyClientCoins');
+    const fEl = document.getElementById('skyFounderCoins');
+    const lEl = document.getElementById('skyStep1Log');
+    if (!cEl || !fEl || !lEl) return;
+
+    const client = Number(cEl.textContent.replace(/,/g, '')) || 0;
+    const founder = Number(fEl.textContent.replace(/,/g, '')) || 0;
+
+    if (client < totalCost) {
+      const err = `الرصيد غير كافٍ لتوزيع ${perMicAmount.toLocaleString()} على ${roomState.micCount} ميك (الإجمالي ${totalCost.toLocaleString()}).`;
+      lEl.textContent = err;
+      pushHistory(err);
+      return;
+    }
+
+    cEl.textContent = (client - totalCost).toLocaleString();
+    if (mode === 'fixed100') {
+      const msg = `توزيع 100% على ${roomState.micCount} ميك (${totalCost.toLocaleString()} إجمالي)، والمؤسس 0.`;
+      lEl.textContent = msg;
+      pushHistory(msg);
+    } else {
+      const micTotal = Math.floor(totalCost * 0.10);
+      const founderShare = totalCost - micTotal;
+      fEl.textContent = (founder + founderShare).toLocaleString();
+      const msg = `توزيع 10/90 على ${roomState.micCount} ميك (إجمالي ${totalCost.toLocaleString()}): للميكات ${micTotal.toLocaleString()} وللمؤسس ${founderShare.toLocaleString()}.`;
+      lEl.textContent = msg;
+      pushHistory(msg);
+    }
+  };
+})();
+</script>
