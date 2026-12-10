@@ -3879,13 +3879,7 @@
         }
       ]
     };
-    const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
-    const link = document.createElement("link");
-    link.rel = "manifest";
-    link.href = URL.createObjectURL(blob);
-    document.head.appendChild(link);
-  })();
-</script>
+    
   <script>
 const manifestData = {
   name: "Sky Live",
