@@ -2390,5 +2390,56 @@
       "جاهز لإنجاز المهام اليومية وتحديث حالة الغرفة بسرعة.";
   }
 </script>
+<!-- خطوة 10: البطاقات الخاصة والتأثيرات السريعة -->
+<div class="step-box" id="skyEffectsSection" style="margin: 16px auto 80px; max-width: 600px;">
+  <div class="step-header">
+    <div class="step-title">✨ البطاقات والتأثيرات السريعة (خطوة 10)</div>
+    <button class="btn" onclick="resetSkyEffects()">تصفير</button>
+  </div>
+
+  <div class="grid-actions" style="margin-bottom: 10px;">
+    <button class="btn btn-gold" onclick="activateSkyCard('بطاقة دخول ملكية', 6000)">بطاقة دخول (6k)</button>
+    <button class="btn btn-cyan" onclick="activateSkyCard('تأثير احتفالي للغرفة', 3000)">تأثير احتفالي (3k)</button>
+    <button class="btn btn-green" onclick="showSkyReadySummary()">حالة النظام</button>
+  </div>
+
+  <div class="status-box" id="skyEffectsStatus">
+    جاهز لتفعيل بطاقات الدخول والتأثيرات الخاصة داخل Sky Live.
+  </div>
+</div>
+
+<script>
+  let activeSkyCard = "لا توجد بطاقة مفعّلة حالياً";
+
+  function activateSkyCard(cardName, cost) {
+    if (typeof state !== "undefined" && (state.clientCoins || 0) < cost) {
+      document.getElementById("skyEffectsStatus").textContent =
+        "رصيدك أقل من " + cost.toLocaleString() + " كوينز لتفعيل (" + cardName + ").";
+      return;
+    }
+    if (typeof state !== "undefined") {
+      state.clientCoins -= cost;
+    }
+    if (typeof syncUI === "function") {
+      syncUI();
+    } else if (typeof refreshUserUI === "function") {
+      refreshUserUI();
+    }
+    activeSkyCard = cardName;
+    document.getElementById("skyEffectsStatus").textContent =
+      "✨ تم تفعيل (" + cardName + ") بخصم " + cost.toLocaleString() + " كوينز.";
+  }
+
+  function showSkyReadySummary() {
+    document.getElementById("skyEffectsStatus").textContent =
+      "البطاقة الحالية: " + activeSkyCard + " — الخطوات من 1 إلى 10 جاهزة للتجربة.";
+  }
+
+  function resetSkyEffects() {
+    activeSkyCard = "لا توجد بطاقة مفعّلة حالياً";
+    document.getElementById("skyEffectsStatus").textContent =
+      "جاهز لتفعيل بطاقات الدخول والتأثيرات الخاصة داخل Sky Live.";
+  }
+</script>
 
           
