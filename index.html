@@ -2231,5 +2231,62 @@
       "اختر هدية للمضيف أو امنح شارة خاصة داخل الغرفة.";
   }
 </script>
+<!-- خطوة 7: الفعاليات اليومية وسجل النشاط -->
+<div class="step-box" id="skyEventsSection" style="margin: 16px auto 80px; max-width: 600px;">
+  <div class="step-header">
+    <div class="step-title">⚡ الفعاليات اليومية وسجل النشاط (خطوة 7)</div>
+    <button class="btn" onclick="resetSkyEvents()">تصفير</button>
+  </div>
+
+  <div class="grid-actions" style="margin-bottom: 10px;">
+    <button class="btn btn-green" onclick="triggerSkyEvent('تحدي الكوينز السريع', 4000)">تحدي سريع (+4k)</button>
+    <button class="btn btn-cyan" onclick="triggerSkyEvent('سهرة الغرفة المباشرة', 0)">سهرة مباشرة</button>
+    <button class="btn btn-gold" onclick="showSkyActivitySummary()">ملخص النشاط</button>
+  </div>
+
+  <div class="status-box" id="skyEventsStatus">
+    جاهز لمتابعة الفعاليات اليومية وتسجيل نشاطك في Sky Live.
+  </div>
+</div>
+
+<script>
+  let skyEventsLog = [];
+
+  function triggerSkyEvent(eventName, reward) {
+    if (reward > 0 && typeof state !== "undefined") {
+      state.clientCoins = (state.clientCoins || 0) + reward;
+      if (typeof syncUI === "function") {
+        syncUI();
+      } else if (typeof refreshUserUI === "function") {
+        refreshUserUI();
+      }
+    }
+
+    const note = reward > 0
+      ? "⚡ " + eventName + " — مكافأة +" + reward.toLocaleString() + " كوينز"
+      : "🎙️ " + eventName + " — تم الانضمام للفعالية";
+
+    skyEventsLog.unshift(note);
+    if (skyEventsLog.length > 6) skyEventsLog.pop();
+
+    document.getElementById("skyEventsStatus").textContent = note;
+  }
+
+  function showSkyActivitySummary() {
+    if (skyEventsLog.length === 0) {
+      document.getElementById("skyEventsStatus").textContent =
+        "لا يوجد نشاط مسجل في الفعاليات حتى الآن.";
+      return;
+    }
+    document.getElementById("skyEventsStatus").innerHTML =
+      skyEventsLog.map(item => "<div style='padding:3px 0;'>" + item + "</div>").join("");
+  }
+
+  function resetSkyEvents() {
+    skyEventsLog = [];
+    document.getElementById("skyEventsStatus").textContent =
+      "جاهز لمتابعة الفعاليات اليومية وتسجيل نشاطك في Sky Live.";
+  }
+</script>
 
           
