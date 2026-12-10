@@ -2441,5 +2441,409 @@
       "جاهز لتفعيل بطاقات الدخول والتأثيرات الخاصة داخل Sky Live.";
   }
 </script>
+<!-- خطوة 11: الحساب والربط، المحفظة والشحن حتى 10M، صندوق الهدايا، الدخوليات والإطارات -->
+<style>
+  #skyGlobalBanner {
+    display: none;
+    position: fixed;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9999;
+    background: linear-gradient(90deg, #ff007f, #ff8c00, #ffd700);
+    color: #fff;
+    font-weight: bold;
+    padding: 10px 18px;
+    border-radius: 999px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+    white-space: nowrap;
+    max-width: 92vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    animation: skyPulse 1s infinite alternate;
+  }
+  @keyframes skyPulse {
+    from { transform: translateX(-50%) scale(1); }
+    to { transform: translateX(-50%) scale(1.03); }
+  }
+  .sky-tab-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .sky-tab-btn { flex: 1; min-width: 72px; padding: 8px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #cbd5e1; cursor: pointer; font-weight: bold; font-size: 12px; }
+  .sky-tab-btn.active { background: #2563eb; color: #fff; border-color: #3b82f6; }
+  .sky-panel-card {
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+  .sky-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    background: #090d16;
+    color: #fff;
+    outline: none;
+    font-size: 13px;
+  }
+  .sky-cp-card {
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(236,72,153,0.18), rgba(168,85,247,0.18));
+    border: 1px solid rgba(236,72,153,0.45);
+    text-align: center;
+    display: none;
+  }
+  .sky-frame-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(250, 204, 21, 0.16);
+    border: 1px solid rgba(250, 204, 21, 0.5);
+    color: #fde047;
+    font-size: 12px;
+    font-weight: bold;
+    margin-top: 6px;
+  }
+</style>
+
+<div id="skyGlobalBanner"></div>
+
+<div class="step-box" id="skyStep11FullBox" style="margin: 16px auto 80px; max-width: 600px;">
+  <div class="step-header">
+    <div class="step-title">🎁 الحساب والمحفظة والهدايا والدخوليات (خطوة 11)</div>
+    <button class="btn" onclick="resetSkyStep11Full()">تصفير</button>
+  </div>
+
+  <!-- تبويبات الأقسام الرئيسية -->
+  <div class="sky-tab-row">
+    <button class="sky-tab-btn active" onclick="switchSkyMainTab('gifts', this)">🎁 صندوق الهدايا</button>
+    <button class="sky-tab-btn" onclick="switchSkyMainTab('gear', this)">👑 دخوليات وتاج</button>
+    <button class="sky-tab-btn" onclick="switchSkyMainTab('profile', this)">👤 الملف والمحفظة</button>
+    <button class="sky-tab-btn" onclick="switchSkyMainTab('auth', this)">🔐 الحساب والربط</button>
+  </div>
+
+  <!-- القسم 1: صندوق الهدايا + الشحن المتدرج داخله -->
+  <div id="skyMain_gifts">
+    <div class="sky-panel-card">
+      <div style="font-size: 12px; color: #6ee7b7; margin-bottom: 6px; font-weight: bold;">⚡ شحن رخيص متدرج داخل صندوق الهدايا (حتى 10M):</div>
+      <div class="grid-actions">
+        <button class="btn btn-green" onclick="skyCheapTopup(10000)">+10k</button>
+        <button class="btn btn-green" onclick="skyCheapTopup(100000)">+100k</button>
+        <button class="btn btn-cyan" onclick="skyCheapTopup(1000000)">+1M</button>
+        <button class="btn btn-gold" onclick="skyCheapTopup(5000000)">+5M</button>
+        <button class="btn" style="background:#9333ea;color:#fff;" onclick="skyCheapTopup(10000000)">+10M</button>
+      </div>
+    </div>
+
+    <div class="sky-tab-row">
+      <button class="sky-tab-btn active" onclick="switchSkySubGift('luck', this)">🍀 المحظوظ</button>
+      <button class="sky-tab-btn" onclick="switchSkySubGift('normal', this)">🎁 العادية</button>
+      <button class="sky-tab-btn" onclick="switchSkySubGift('country', this)">🌍 الدول والمعالم</button>
+      <button class="sky-tab-btn" onclick="switchSkySubGift('cp', this)">💍 الـ CP</button>
+    </div>
+
+    <!-- المحظوظ: من 5 إلى 1,000 -->
+    <div id="skySub_luck" class="grid-actions" style="margin-bottom: 10px;">
+      <button class="btn btn-gold" onclick="sendSkyLuckGift('حظ 5', 5)">حظ 5</button>
+      <button class="btn btn-gold" onclick="sendSkyLuckGift('حظ 10', 10)">حظ 10</button>
+      <button class="btn btn-gold" onclick="sendSkyLuckGift('حظ 25', 25)">حظ 25</button>
+      <button class="btn btn-gold" onclick="sendSkyLuckGift('حظ 50', 50)">حظ 50</button>
+      <button class="btn btn-cyan" onclick="sendSkyLuckGift('حظ 100', 100)">حظ 100</button>
+      <button class="btn btn-cyan" onclick="sendSkyLuckGift('حظ 250', 250)">حظ 250</button>
+      <button class="btn btn-cyan" onclick="sendSkyLuckGift('حظ 500', 500)">حظ 500</button>
+      <button class="btn btn-green" onclick="sendSkyLuckGift('حظ 750', 750)">حظ 750</button>
+      <button class="btn btn-green" onclick="sendSkyLuckGift('حظ 1000', 1000)">حظ 1,000</button>
+    </div>
+
+    <!-- العادية: تبدأ من 2,000 والغالية تلف كل الغرف -->
+    <div id="skySub_normal" class="grid-actions" style="display:none; margin-bottom: 10px;">
+      <button class="btn btn-cyan" onclick="sendSkyNormalGift('وردة فاخرة', 2000, false)">وردة (2,000)</button>
+      <button class="btn btn-cyan" onclick="sendSkyNormalGift('باقة جوري', 4000, false)">جوري (4,000)</button>
+      <button class="btn btn-cyan" onclick="sendSkyNormalGift('عطر ملكي', 7500, false)">عطر (7,500)</button>
+      <button class="btn btn-gold" onclick="sendSkyNormalGift('ساعة ذهب', 15000, false)">ساعة (15,000)</button>
+      <button class="btn btn-gold" onclick="sendSkyNormalGift('يخت فاخر', 35000, true)">يخت (35k 🌐)</button>
+      <button class="btn" style="background:#db2777;color:#fff;" onclick="sendSkyNormalGift('قصر الغيوم', 75000, true)">قصر (75k 🌐)</button>
+      <button class="btn" style="background:#9333ea;color:#fff;" onclick="sendSkyNormalGift('طائرة خاصة', 150000, true)">طائرة (150k 🌐)</button>
+    </div>
+
+    <!-- الدول والمعالم: 10,000 -->
+    <div id="skySub_country" class="grid-actions" style="display:none; margin-bottom: 10px;">
+      <button class="btn btn-green" onclick="sendSkyNormalGift('🇸🇦 السعودية - برج المملكة', 10000, false)">🇸🇦 السعودية (10k)</button>
+      <button class="btn btn-gold" onclick="sendSkyNormalGift('🇪🇬 مصر - الأهرامات', 10000, false)">🇪🇬 مصر (10k)</button>
+      <button class="btn btn-cyan" onclick="sendSkyNormalGift('🇦🇪 الإمارات - برج خليفة', 10000, false)">🇦🇪 الإمارات (10k)</button>
+      <button class="btn" style="background:#be123c;color:#fff;" onclick="sendSkyNormalGift('🇶🇦 قطر - لؤلؤة قطر', 10000, false)">🇶🇦 قطر (10k)</button>
+      <button class="btn" style="background:#0284c7;color:#fff;" onclick="sendSkyNormalGift('🇯🇴 الأردن - البتراء', 10000, false)">🇯🇴 الأردن (10k)</button>
+      <button class="btn" style="background:#15803d;color:#fff;" onclick="sendSkyNormalGift('🇲🇦 المغرب - صومعة حسان', 10000, false)">🇲🇦 المغرب (10k)</button>
+    </div>
+
+    <!-- خاتم الارتباط CP: 250,000 -->
+    <div id="skySub_cp" class="grid-actions" style="display:none; margin-bottom: 10px;">
+      <button class="btn" style="background:linear-gradient(90deg,#ec4899,#8b5cf6);color:#fff;width:100%;" onclick="sendSkyCpRing()">
+        💍 إرسال خاتم الارتباط CP (250,000 كوينز — يلف كل الغرف ويظهر في صفحة الشخصين)
+      </button>
+    </div>
+  </div>
+
+  <!-- القسم 2: دخوليات وإطارات تاج مدفوعة (من 10,000 إلى 100,000) -->
+  <div id="skyMain_gear" style="display:none;">
+    <div class="sky-panel-card">
+      <div style="font-size: 12px; color: #fde047; margin-bottom: 6px; font-weight: bold;">✨ دخوليات وإطارات تاج للشراء (10,000 ← 100,000):</div>
+      <div class="grid-actions">
+        <button class="btn btn-cyan" onclick="buySkyGear('دخولية الشهاب الذهبي', 'دخولية', 10000)">دخولية الشهاب (10k)</button>
+        <button class="btn btn-cyan" onclick="buySkyGear('دخولية التنين الناري', 'دخولية', 30000)">دخولية التنين (30k)</button>
+        <button class="btn btn-gold" onclick="buySkyGear('إطار تاج السلطان', 'إطار تاج', 50000)">إطار تاج السلطان (50k)</button>
+        <button class="btn" style="background:linear-gradient(90deg,#f59e0b,#ef4444);color:#fff;" onclick="buySkyGear('إطار تاج الإمبراطور', 'إطار تاج', 100000)">إطار الإمبراطور (100k)</button>
+      </div>
+    </div>
+    <button class="btn btn-green" style="width:100%; margin-bottom: 10px;" onclick="triggerSkyEntryAnimation()">
+      🚀 تجربة الدخولية وإطار التاج في الغرفة الآن
+    </button>
+  </div>
+
+  <!-- القسم 3: الملف الشخصي + المحفظة والشحن المتدرج حتى 10M -->
+  <div id="skyMain_profile" style="display:none;">
+    <div class="sky-panel-card" id="skyProfileSummaryCard">
+      <div style="font-weight: bold; font-size: 14px; color: #f8fafc;" id="skyProfileNameView">المستخدم: محمد</div>
+      <div style="font-size: 12px; color: #94a3b8; margin-top: 4px;" id="skyProfileBindView">الحساب غير مربوط بعد</div>
+      <div class="sky-frame-badge" id="skyActiveGearBadge">الإطار / الدخولية: بدون</div>
+    </div>
+
+    <div class="sky-panel-card">
+      <div style="font-size: 12px; color: #6ee7b7; margin-bottom: 6px; font-weight: bold;">💼 محفظة العميل وشحن متدرج (حتى 10,000,000):</div>
+      <div class="grid-actions">
+        <button class="btn btn-green" onclick="skyCheapTopup(50000)">+50,000</button>
+        <button class="btn btn-green" onclick="skyCheapTopup(250000)">+250,000</button>
+        <button class="btn btn-cyan" onclick="skyCheapTopup(1000000)">+1,000,000</button>
+        <button class="btn btn-gold" onclick="skyCheapTopup(5000000)">+5,000,000</button>
+        <button class="btn" style="background:#9333ea;color:#fff;" onclick="skyCheapTopup(10000000)">+10,000,000</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- القسم 4: إنشاء الحساب وربطه بجوجل أو الهاتف + كلمة مرور -->
+  <div id="skyMain_auth" style="display:none;">
+    <div class="sky-panel-card">
+      <div style="font-size: 12px; color: #93c5fd; margin-bottom: 8px; font-weight: bold;">🔐 إنشاء حساب أو ربطه بجوجل / الهاتف مع كلمة مرور:</div>
+      <input type="text" id="skyAuthName" class="sky-input" placeholder="الاسم (مثال: محمد)" value="محمد">
+      <select id="skyAuthProvider" class="sky-input">
+        <option value="Google">ربط بحساب Google</option>
+        <option value="Phone">ربط برقم الهاتف</option>
+      </select>
+      <input type="text" id="skyAuthContact" class="sky-input" placeholder="بريد Google أو رقم الهاتف (مثال: +9665...)">
+      <input type="password" id="skyAuthPass" class="sky-input" placeholder="كلمة المرور">
+      <button class="btn btn-green" style="width:100%;" onclick="saveSkyAccountBind()">حفظ وربط الحساب</button>
+    </div>
+  </div>
+
+  <!-- بطاقة ظهور خاتم الارتباط CP في صفحة الشخصين -->
+  <div class="sky-cp-card" id="skyCpCoupleCard">
+    💍 <b>صفحة الشخصين — ارتباط CP مفعّل:</b> <span id="skyCpOwnerName">محمد</span> ❤️ الشريك — <span style="color:#f9a8d4;">خاتم الارتباط (250,000)</span>
+  </div>
+
+  <div class="status-box" id="skyStep11FullStatus">
+    محفظة المؤسس: 0 كوينز • للميكات (10%): 0 كوينز • جاهز للاستخدام.
+  </div>
+</div>
+
+<script>
+  let skyFounderVault = 0;
+  let skyMicsVault = 0;
+  let skyOwnedGear = [];
+  let skyEquippedGear = null;
+  let skyAccountData = JSON.parse(localStorage.getItem("skyLiveAccount_v1") || "null");
+
+  function syncSkyFullUI() {
+    if (typeof syncUI === "function") syncUI();
+    else if (typeof refreshUserUI === "function") refreshUserUI();
+    renderSkyAccountBox();
+  }
+
+  function renderSkyAccountBox() {
+    const nameEl = document.getElementById("skyProfileNameView");
+    const bindEl = document.getElementById("skyProfileBindView");
+    const gearEl = document.getElementById("skyActiveGearBadge");
+    const cpOwnerEl = document.getElementById("skyCpOwnerName");
+
+    const userName = (skyAccountData && skyAccountData.name) ? skyAccountData.name : "محمد";
+    if (nameEl) nameEl.textContent = "المستخدم: " + userName;
+    if (cpOwnerEl) cpOwnerEl.textContent = userName;
+
+    if (bindEl) {
+      bindEl.textContent = skyAccountData
+        ? ("مربوط عبر " + skyAccountData.provider + ": " + (skyAccountData.contact || "تم الربط") + " • كلمة المرور محفوظة")
+        : "الحساب غير مربوط بعد — اربطه بجوجل أو الهاتف مع كلمة مرور";
+    }
+    if (gearEl) {
+      gearEl.textContent = skyEquippedGear ? ("المفعّل حالياً: " + skyEquippedGear) : "الإطار / الدخولية: بدون";
+    }
+  }
+
+  function switchSkyMainTab(tabId, btn) {
+    ["gifts", "gear", "profile", "auth"].forEach(id => {
+      document.getElementById("skyMain_" + id).style.display = (id === tabId) ? "block" : "none";
+    });
+    document.querySelectorAll("#skyStep11FullBox > .sky-tab-row .sky-tab-btn").forEach(b => b.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+    renderSkyAccountBox();
+  }
+
+  function switchSkySubGift(subId, btn) {
+    ["luck", "normal", "country", "cp"].forEach(id => {
+      document.getElementById("skySub_" + id).style.display = (id === subId) ? "grid" : "none";
+    });
+    document.querySelectorAll("#skyMain_gifts .sky-tab-row .sky-tab-btn").forEach(b => b.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+  }
+
+  function showSkyGlobalBanner(text) {
+    const banner = document.getElementById("skyGlobalBanner");
+    banner.textContent = text;
+    banner.style.display = "block";
+    clearTimeout(window.skyBannerTimer);
+    window.skyBannerTimer = setTimeout(() => { banner.style.display = "none"; }, 4500);
+  }
+
+  function skyCheapTopup(amount) {
+    if (typeof state !== "undefined") {
+      state.clientCoins = (state.clientCoins || 0) + amount;
+      syncSkyFullUI();
+    }
+    document.getElementById("skyStep11FullStatus").textContent =
+      "⚡ شحن رخيص ناجح: +" + amount.toLocaleString() + " كوينز أضيفت إلى رصيدك.";
+  }
+
+  function sendSkyLuckGift(name, cost) {
+    if (typeof state !== "undefined" && (state.clientCoins || 0) < cost) {
+      document.getElementById("skyStep11FullStatus").textContent =
+        "رصيدك أقل من " + cost.toLocaleString() + " كوينز لإرسال (" + name + ").";
+      return;
+    }
+
+    const micsShare = Math.round(cost * 0.10);      // 10% للميكات
+    const founderShare = cost - micsShare;          // 90% لمحفظة المؤسس
+    skyMicsVault += micsShare;
+    skyFounderVault += founderShare;
+
+    // المردود يوصل لحد 1000x بس فين وفين (نادر جداً) مش على طول
+    const r = Math.random();
+    let mult = 0;
+    if (r < 0.005) mult = 1000;       // نادر جداً جداً: 1000 ضعف
+    else if (r < 0.03) mult = 10;     // نادر: 10 أضعاف
+    else if (r < 0.20) mult = 2;      // أحياناً: ضعفين
+
+    const winCoins = cost * mult;
+    if (typeof state !== "undefined") {
+      state.clientCoins = (state.clientCoins || 0) - cost + winCoins;
+      syncSkyFullUI();
+    }
+
+    const winText = winCoins > 0
+      ? "🎉 مردود خاص x" + mult + " (+" + winCoins.toLocaleString() + " كوينز)!"
+      : "🍀 بدون مردود مضاعف هذه المرة.";
+
+    document.getElementById("skyStep11FullStatus").textContent =
+      name + " (" + cost.toLocaleString() + "): " + winText +
+      " • ميكات (10%): " + micsShare + " • محفظة المؤسس (90%): " + founderShare +
+      " | إجمالي المؤسس: " + skyFounderVault.toLocaleString();
+  }
+
+  function sendSkyNormalGift(name, cost, spinAllRooms) {
+    if (typeof state !== "undefined" && (state.clientCoins || 0) < cost) {
+      document.getElementById("skyStep11FullStatus").textContent =
+        "رصيدك أقل من " + cost.toLocaleString() + " كوينز لإرسال (" + name + ").";
+      return;
+    }
+    if (typeof state !== "undefined") {
+      state.clientCoins -= cost;
+      syncSkyFullUI();
+    }
+    const actor = (skyAccountData && skyAccountData.name) ? skyAccountData.name : "محمد";
+    if (spinAllRooms) {
+      showSkyGlobalBanner("🌐 يلف كل الغرف: " + actor + " أرسل (" + name + ") بقيمة " + cost.toLocaleString() + " كوينز!");
+    }
+    document.getElementById("skyStep11FullStatus").textContent =
+      "🎁 تم إرسال (" + name + ") بـ " + cost.toLocaleString() + " كوينز" + (spinAllRooms ? " — ولفّت كل الغرف 🌐." : ".");
+  }
+
+  function sendSkyCpRing() {
+    const cost = 250000;
+    if (typeof state !== "undefined" && (state.clientCoins || 0) < cost) {
+      document.getElementById("skyStep11FullStatus").textContent =
+        "رصيدك أقل من 250,000 كوينز لإرسال خاتم الارتباط CP.";
+      return;
+    }
+    if (typeof state !== "undefined") {
+      state.clientCoins -= cost;
+      syncSkyFullUI();
+    }
+    const actor = (skyAccountData && skyAccountData.name) ? skyAccountData.name : "محمد";
+    document.getElementById("skyCpCoupleCard").style.display = "block";
+    showSkyGlobalBanner("💍 خاتم الارتباط CP يلف كل الغرف: " + actor + " أرسل خاتم الارتباط (250,000 كوينز)!");
+    document.getElementById("skyStep11FullStatus").textContent =
+      "💍 تم إرسال خاتم الارتباط CP (250,000 كوينز) — لفّ كل الغرف وظهر في صفحة الشخصين!";
+  }
+
+  function buySkyGear(itemName, typeLabel, price) {
+    if (typeof state !== "undefined" && (state.clientCoins || 0) < price) {
+      document.getElementById("skyStep11FullStatus").textContent =
+        "رصيدك أقل من " + price.toLocaleString() + " كوينز لشراء (" + itemName + ").";
+      return;
+    }
+    if (typeof state !== "undefined") {
+      state.clientCoins -= price;
+      syncSkyFullUI();
+    }
+    skyOwnedGear.push(itemName);
+    skyEquippedGear = itemName;
+    renderSkyAccountBox();
+    const actor = (skyAccountData && skyAccountData.name) ? skyAccountData.name : "محمد";
+    showSkyGlobalBanner("👑 " + actor + " اشترى وفعّل (" + itemName + ") بـ " + price.toLocaleString() + " كوينز!");
+    document.getElementById("skyStep11FullStatus").textContent =
+      "👑 تم شراء وتفعيل (" + typeLabel + ": " + itemName + ") بـ " + price.toLocaleString() + " كوينز.";
+  }
+
+  function triggerSkyEntryAnimation() {
+    const actor = (skyAccountData && skyAccountData.name) ? skyAccountData.name : "محمد";
+    const gearLabel = skyEquippedGear || "دخولية VIP";
+    showSkyGlobalBanner("✨ دخولية الغرفة: " + actor + " دخل ومعه (" + gearLabel + ")!");
+    document.getElementById("skyStep11FullStatus").textContent =
+      "🚀 تم تشغيل الدخولية والإطار (" + gearLabel + ") في الغرفة.";
+  }
+
+  function saveSkyAccountBind() {
+    const name = document.getElementById("skyAuthName").value.trim() || "محمد";
+    const provider = document.getElementById("skyAuthProvider").value;
+    const contact = document.getElementById("skyAuthContact").value.trim();
+    const pass = document.getElementById("skyAuthPass").value.trim();
+
+    if (!contact || !pass) {
+      document.getElementById("skyStep11FullStatus").textContent =
+        "⚠️ أدخل بيانات الربط (جوجل أو الهاتف) وكلمة المرور أولاً.";
+      return;
+    }
+
+    skyAccountData = { name, provider, contact, pass };
+    localStorage.setItem("skyLiveAccount_v1", JSON.stringify(skyAccountData));
+    renderSkyAccountBox();
+    document.getElementById("skyStep11FullStatus").textContent =
+      "✅ تم حفظ وربط حساب (" + name + ") عبر " + provider + " مع كلمة المرور.";
+  }
+
+  function resetSkyStep11Full() {
+    skyFounderVault = 0;
+    skyMicsVault = 0;
+    skyEquippedGear = null;
+    document.getElementById("skyCpCoupleCard").style.display = "none";
+    renderSkyAccountBox();
+    document.getElementById("skyStep11FullStatus").textContent =
+      "محفظة المؤسس: 0 كوينز • للميكات (10%): 0 كوينز • جاهز للاستخدام.";
+  }
+
+  renderSkyAccountBox();
+</script>
 
           
