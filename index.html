@@ -1952,4 +1952,57 @@
       "جاهز للعب: اختر لعبة أو استلم المكافأة اليومية.";
   }
 </script>
+<!-- خطوة 2: الشحن السريع والهدايا -->
+<div class="step-box" id="skyGiftsSection" style="margin: 16px auto 80px; max-width: 600px;">
+  <div class="step-header">
+    <div class="step-title">🎁 الشحن والهدايا (خطوة 2)</div>
+    <button class="btn" onclick="resetSkyGifts()">تصفير</button>
+  </div>
+  <div class="grid-actions">
+    <button class="btn btn-green" onclick="addSkyCoins(5000)">+ شحن 5,000</button>
+    <button class="btn btn-cyan" onclick="sendSkyGift('وردة سكاي', 1000)">هدية وردة (1,000)</button>
+    <button class="btn btn-gold" onclick="sendSkyGift('تاج الملك', 5000)">هدية تاج (5,000)</button>
+  </div>
+  <div class="status-box" id="skyGiftsStatus">
+    جاهز للشحن وإرسال الهدايا: اختر باقة أو هدية.
+  </div>
+</div>
+
+<script>
+  function syncSkyBalance() {
+    if (typeof syncUI === "function") {
+      syncUI();
+    } else if (typeof refreshUserUI === "function") {
+      refreshUserUI();
+    }
+  }
+
+  function addSkyCoins(amount) {
+    if (typeof state !== "undefined") {
+      state.clientCoins = (state.clientCoins || 0) + amount;
+    }
+    document.getElementById("skyGiftsStatus").textContent =
+      "تم شحن +" + amount.toLocaleString() + " كوينز بنجاح.";
+    syncSkyBalance();
+  }
+
+  function sendSkyGift(giftName, cost) {
+    if (typeof state !== "undefined" && (state.clientCoins || 0) < cost) {
+      document.getElementById("skyGiftsStatus").textContent =
+        "رصيدك أقل من " + cost.toLocaleString() + " كوينز لإرسال " + giftName + ".";
+      return;
+    }
+    if (typeof state !== "undefined") {
+      state.clientCoins -= cost;
+    }
+    document.getElementById("skyGiftsStatus").textContent =
+      "تم إرسال (" + giftName + ") بخصم " + cost.toLocaleString() + " كوينز.";
+    syncSkyBalance();
+  }
+
+  function resetSkyGifts() {
+    document.getElementById("skyGiftsStatus").textContent =
+      "جاهز للشحن وإرسال الهدايا: اختر باقة أو هدية.";
+  }
+</script>
           
