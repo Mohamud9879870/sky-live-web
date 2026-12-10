@@ -1952,17 +1952,32 @@
       "جاهز للعب: اختر لعبة أو استلم المكافأة اليومية.";
   }
 </script>
-<!-- خطوة 2: الشحن السريع والهدايا -->
+<!-- خطوة 2: الشحن والهدايا الشاملة -->
 <div class="step-box" id="skyGiftsSection" style="margin: 16px auto 80px; max-width: 600px;">
   <div class="step-header">
     <div class="step-title">🎁 الشحن والهدايا (خطوة 2)</div>
     <button class="btn" onclick="resetSkyGifts()">تصفير</button>
   </div>
-  <div class="grid-actions">
+
+  <div class="grid-actions" style="margin-bottom: 10px;">
     <button class="btn btn-green" onclick="addSkyCoins(5000)">+ شحن 5,000</button>
-    <button class="btn btn-cyan" onclick="sendSkyGift('وردة سكاي', 1000)">هدية وردة (1,000)</button>
-    <button class="btn btn-gold" onclick="sendSkyGift('تاج الملك', 5000)">هدية تاج (5,000)</button>
+    <button class="btn btn-gold" onclick="sendSkyGift('محظوظ x3', 1500, 'luck')">محظوظ x3 (1,500)</button>
+    <button class="btn btn-gold" onclick="sendSkyGift('محظوظ متدرج x5', 5000, 'luck')">محظوظ x5 (5k)</button>
+    <button class="btn" style="background:#e91e63;color:#fff;" onclick="sendSkyGift('خاتم الارتباط CP', 250000, 'cp')">خاتم CP (250k)</button>
   </div>
+
+  <div class="grid-actions" style="margin-bottom: 10px;">
+    <button class="btn btn-cyan" onclick="sendSkyGift('السعودية', 15000, 'country')">السعودية (15k)</button>
+    <button class="btn btn-cyan" onclick="sendSkyGift('مصر', 15000, 'country')">مصر (15k)</button>
+    <button class="btn btn-cyan" onclick="sendSkyGift('الإمارات', 25000, 'country')">الإمارات (25k)</button>
+    <button class="btn btn-cyan" onclick="sendSkyGift('فرنسا', 50000, 'country')">فرنسا (50k)</button>
+  </div>
+
+  <div class="grid-actions">
+    <button class="btn btn-green" onclick="sendSkyGift('هدية ميك #1', 2000, 'mic')">هدية ميك #1 (2k)</button>
+    <button class="btn btn-gold" onclick="sendSkyGift('توزيع على 16 ميك', 8000, 'mics')">توزيع على الميكات (500/ميك)</button>
+  </div>
+
   <div class="status-box" id="skyGiftsStatus">
     جاهز للشحن وإرسال الهدايا: اختر باقة أو هدية.
   </div>
@@ -1986,17 +2001,28 @@
     syncSkyBalance();
   }
 
-  function sendSkyGift(giftName, cost) {
+  function sendSkyGift(giftName, cost, type) {
     if (typeof state !== "undefined" && (state.clientCoins || 0) < cost) {
       document.getElementById("skyGiftsStatus").textContent =
-        "رصيدك أقل من " + cost.toLocaleString() + " كوينز لإرسال " + giftName + ".";
+        "رصيدك أقل من " + cost.toLocaleString() + " كوينز لإرسال (" + giftName + ").";
       return;
     }
     if (typeof state !== "undefined") {
       state.clientCoins -= cost;
     }
-    document.getElementById("skyGiftsStatus").textContent =
-      "تم إرسال (" + giftName + ") بخصم " + cost.toLocaleString() + " كوينز.";
+
+    let msg = "تم إرسال (" + giftName + ") بخصم " + cost.toLocaleString() + " كوينز.";
+    if (type === "cp") {
+      msg = "💍 مبروك! تم إرسال (" + giftName + ") وتفعيل شارة الارتباط.";
+    } else if (type === "luck") {
+      const bonus = Math.random() > 0.5 ? cost * 2 : 0;
+      if (bonus > 0 && typeof state !== "undefined") {
+        state.clientCoins += bonus;
+        msg = "🍀 الحظ حالفك في (" + giftName + ") وربحت +" + bonus.toLocaleString() + " كوينز!";
+      }
+    }
+
+    document.getElementById("skyGiftsStatus").textContent = msg;
     syncSkyBalance();
   }
 
@@ -2005,4 +2031,5 @@
       "جاهز للشحن وإرسال الهدايا: اختر باقة أو هدية.";
   }
 </script>
+
           
