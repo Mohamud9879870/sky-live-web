@@ -1,0 +1,17 @@
+{
+  "name": "Sky Live",
+  "short_name": "Sky Live",
+  "description": "تطبيق Sky Live للدردشة المباشرة والغرف والتفاعل",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0ea5e9",
+  "icons": [
+    {
+      "src": "./sky-live-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
