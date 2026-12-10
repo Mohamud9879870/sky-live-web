@@ -2344,5 +2344,51 @@
       "جاهز لعرض حالة المحفظة وإعدادات الحساب السريعة في Sky Live.";
   }
 </script>
+<!-- خطوة 9: المهام اليومية وإدارة الغرف السريعة -->
+<div class="step-box" id="skyTasksSection" style="margin: 16px auto 80px; max-width: 600px;">
+  <div class="step-header">
+    <div class="step-title">✅ المهام وإدارة الغرف (خطوة 9)</div>
+    <button class="btn" onclick="resetSkyTasks()">تصفير</button>
+  </div>
+
+  <div class="grid-actions" style="margin-bottom: 10px;">
+    <button class="btn btn-green" onclick="completeSkyMission('مهمة إرسال 3 هدايا', 3500)">مهمة الهدايا (+3,500)</button>
+    <button class="btn btn-cyan" onclick="completeSkyMission('مهمة البقاء في الغرفة', 2000)">مهمة التواجد (+2,000)</button>
+    <button class="btn btn-gold" onclick="cleanSkyRoomFeed()">تنظيف تنبيهات الغرفة</button>
+  </div>
+
+  <div class="status-box" id="skyTasksStatus">
+    جاهز لإنجاز المهام اليومية وتحديث حالة الغرفة بسرعة.
+  </div>
+</div>
+
+<script>
+  let completedSkyMissions = 0;
+
+  function completeSkyMission(missionName, reward) {
+    completedSkyMissions += 1;
+    if (typeof state !== "undefined") {
+      state.clientCoins = (state.clientCoins || 0) + reward;
+    }
+    if (typeof syncUI === "function") {
+      syncUI();
+    } else if (typeof refreshUserUI === "function") {
+      refreshUserUI();
+    }
+    document.getElementById("skyTasksStatus").textContent =
+      "✅ تم إكمال (" + missionName + ") وإضافة +" + reward.toLocaleString() + " كوينز (المهام المنجزة: " + completedSkyMissions + ").";
+  }
+
+  function cleanSkyRoomFeed() {
+    document.getElementById("skyTasksStatus").textContent =
+      "🧹 تم تنظيف تنبيهات الغرفة السريعة، والغرفة جاهزة للعمل.";
+  }
+
+  function resetSkyTasks() {
+    completedSkyMissions = 0;
+    document.getElementById("skyTasksStatus").textContent =
+      "جاهز لإنجاز المهام اليومية وتحديث حالة الغرفة بسرعة.";
+  }
+</script>
 
           
