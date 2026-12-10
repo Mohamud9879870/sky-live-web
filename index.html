@@ -2302,3 +2302,46 @@
               جاهز للعب: اختر لعبة أو استلم المكافأة اليومية.
             </div>
           </div>
+
+<script>
+    function playStep5Spin(cost) {
+      if (state.clientCoins < cost) {
+        document.getElementById("step5Status").textContent =
+          `رصيد العميل أقل من ${formatNum(cost)} كوينز. اشحن من خطوة 1 أولاً.`;
+        return;
+      }
+      const win = Math.random() > 0.45 ? cost * 2 : 0;
+      state.clientCoins = state.clientCoins - cost + win;
+      document.getElementById("step5Status").textContent = win
+        ? `مبروك! ربحت ${formatNum(win)} كوينز في عجلة الحظ.`
+        : `حظ أوفر في عجلة الحظ (-${formatNum(cost)} كوينز).`;
+      syncUI();
+    }
+
+    function playStep5Dice(cost) {
+      if (state.clientCoins < cost) {
+        document.getElementById("step5Status").textContent =
+          `رصيد العميل أقل من ${formatNum(cost)} كوينز. اشحن من خطوة 1 أولاً.`;
+        return;
+      }
+      const roll = Math.floor(Math.random() * 6) + 1;
+      const win = roll >= 4 ? cost * 2 : 0;
+      state.clientCoins = state.clientCoins - cost + win;
+      document.getElementById("step5Status").textContent =
+        `نتيجة النرد (${roll}) — ${win ? `ربحت ${formatNum(win)} كوينز!` : `لم يحالفك الحظ (-${formatNum(cost)} كوينز).`}`;
+      syncUI();
+    }
+
+    function claimDailyBonus(amount) {
+      state.clientCoins += amount;
+      document.getElementById("step5Status").textContent =
+        `تم استلام المكافأة اليومية +${formatNum(amount)} كوينز بنجاح.`;
+      syncUI();
+    }
+
+    function resetStep5() {
+      document.getElementById("step5Status").textContent =
+        "جاهز للعب: اختر لعبة أو استلم المكافأة اليومية.";
+    }
+</script>
+          
