@@ -1881,4 +1881,75 @@
   </script>
 </body>
 </html>
+<!-- خطوة 1: الألعاب والمكافآت -->
+<div class="step-box" id="skyGamesSection" style="margin: 16px auto 80px; max-width: 600px;">
+  <div class="step-header">
+    <div class="step-title">🎮 الألعاب والمكافآت</div>
+    <button class="btn" onclick="resetSkyGames()">تصفير</button>
+  </div>
+  <div class="grid-actions">
+    <button class="btn btn-green" onclick="playSkySpin(1000)">عجلة الحظ (1,000)</button>
+    <button class="btn btn-cyan" onclick="playSkyDice(2000)">نرد سكاي (2,000)</button>
+    <button class="btn btn-gold" onclick="claimSkyBonus(3000)">مكافأة يومية (+3,000)</button>
+  </div>
+  <div class="status-box" id="skyGamesStatus">
+    جاهز للعب: اختر لعبة أو استلم المكافأة اليومية.
+  </div>
+</div>
+
+<script>
+  function updateSkyCoinsDisplay() {
+    if (typeof syncUI === "function") {
+      syncUI();
+    } else if (typeof refreshUserUI === "function") {
+      refreshUserUI();
+    }
+  }
+
+  function playSkySpin(cost) {
+    if (typeof state !== "undefined" && state.clientCoins < cost) {
+      document.getElementById("skyGamesStatus").textContent =
+        "رصيدك أقل من " + cost.toLocaleString() + " كوينز.";
+      return;
+    }
+    const win = Math.random() > 0.45 ? cost * 2 : 0;
+    if (typeof state !== "undefined") {
+      state.clientCoins = state.clientCoins - cost + win;
+    }
+    document.getElementById("skyGamesStatus").textContent = win
+      ? "مبروك! ربحت " + win.toLocaleString() + " كوينز في عجلة الحظ."
+      : "حظ أوفر في عجلة الحظ (-" + cost.toLocaleString() + " كوينز).";
+    updateSkyCoinsDisplay();
+  }
+
+  function playSkyDice(cost) {
+    if (typeof state !== "undefined" && state.clientCoins < cost) {
+      document.getElementById("skyGamesStatus").textContent =
+        "رصيدك أقل من " + cost.toLocaleString() + " كوينز.";
+      return;
+    }
+    const roll = Math.floor(Math.random() * 6) + 1;
+    const win = roll >= 4 ? cost * 2 : 0;
+    if (typeof state !== "undefined") {
+      state.clientCoins = state.clientCoins - cost + win;
+    }
+    document.getElementById("skyGamesStatus").textContent =
+      "نتيجة النرد (" + roll + ") — " + (win ? "ربحت " + win.toLocaleString() + " كوينز!" : "لم يحالفك الحظ (-" + cost.toLocaleString() + " كوينز).");
+    updateSkyCoinsDisplay();
+  }
+
+  function claimSkyBonus(amount) {
+    if (typeof state !== "undefined") {
+      state.clientCoins += amount;
+    }
+    document.getElementById("skyGamesStatus").textContent =
+      "تم استلام المكافأة اليومية +" + amount.toLocaleString() + " كوينز بنجاح.";
+    updateSkyCoinsDisplay();
+  }
+
+  function resetSkyGames() {
+    document.getElementById("skyGamesStatus").textContent =
+      "جاهز للعب: اختر لعبة أو استلم المكافأة اليومية.";
+  }
+</script>
           
