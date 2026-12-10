@@ -3010,4 +3010,627 @@
   renderSkyAccountBox();
   renderSkyCelebGifts();
 </script>
-      
+  <!-- خطوة 12: الوكالة والمشرفون، الميكات (9 / 12 / 16)، الإيموشنات الكبيرة، الصوت، الموسيقى، الخلفيات والملف الشخصي -->
+<style>
+  .sky12-card {
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+  .sky12-title {
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 6px;
+    color: #fde047;
+  }
+  .sky12-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 7px 10px;
+    margin-bottom: 7px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    background: #090d16;
+    color: #fff;
+    font-size: 12.5px;
+    outline: none;
+  }
+  .sky12-mics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .sky12-mic-slot {
+    position: relative;
+    background: rgba(30, 41, 59, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    border-radius: 10px;
+    padding: 8px 4px;
+    text-align: center;
+    font-size: 11px;
+    color: #e2e8f0;
+  }
+  .sky12-mic-emo {
+    display: block;
+    font-size: 30px;
+    line-height: 1.15;
+    margin: 4px 0;
+    animation: sky12Pop 0.35s ease;
+  }
+  @keyframes sky12Pop {
+    0% { transform: scale(0.4); opacity: 0.3; }
+    70% { transform: scale(1.22); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .sky12-avatar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .sky12-avatar-img {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #fbbf24;
+    background: #1e293b;
+  }
+  .sky12-cp-box {
+    display: none;
+    padding: 10px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    background: linear-gradient(135deg, rgba(236,72,153,0.22), rgba(139,92,246,0.22));
+    border: 1px solid rgba(236,72,153,0.55);
+  }
+  .sky12-list-pill {
+    display: inline-block;
+    margin: 3px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: rgba(59, 130, 246, 0.18);
+    border: 1px solid rgba(96, 165, 250, 0.4);
+    font-size: 11px;
+    color: #e2e8f0;
+  }
+</style>
+
+<div class="step-box" id="skyStep12Section" style="margin: 16px auto 80px; max-width: 600px;">
+  <div class="step-header">
+    <div class="step-title">🎙️ الوكالة والميكات والإيموشنات والصوت (خطوة 12)</div>
+    <button class="btn" onclick="resetSkyStep12()">تصفير</button>
+  </div>
+
+  <!-- 1) إدارة الوكالة: المالك، المشرفون، إضافة العملاء، والطرد والكتم -->
+  <div class="sky12-card">
+    <div class="sky12-title">🏢 إدارة الوكالة والغرفة (المالك والمشرفون والعملاء)</div>
+    <div class="grid-actions" style="margin-bottom: 8px;">
+      <button class="btn btn-gold" id="sky12RoleOwnerBtn" onclick="setSky12Role('owner')">رتبتي: مالك الغرفة/الوكالة</button>
+      <button class="btn btn-cyan" id="sky12RoleSupBtn" onclick="setSky12Role('supervisor')">رتبتي: مشرف الوكالة</button>
+      <button class="btn" id="sky12RoleMemberBtn" onclick="setSky12Role('member')">رتبتي: عضو عادي</button>
+    </div>
+
+    <input type="text" id="sky12TargetUserInput" class="sky-input" placeholder="اكتب اسم العميل أو المشرف أو العضو (مثال: أحمد / سارة)">
+    <div class="grid-actions" style="margin-bottom: 8px;">
+      <button class="btn btn-green" onclick="sky12AddAgencyClient()">➕ إضافة عميل للوكالة</button>
+      <button class="btn btn-gold" onclick="sky12AssignSupervisor()">⭐ تعيين مشرف</button>
+      <button class="btn btn-cyan" onclick="sky12MuteUser()">🔇 كتم شخص</button>
+      <button class="btn" style="background:#dc2626;color:#fff;" onclick="sky12KickUser()">🚫 طرد شخص</button>
+    </div>
+
+    <div id="sky12AgencyRoster" style="font-size: 11.5px; color: #cbd5e1;">
+      المشرفون: لا يوجد بعد • عملاء الوكالة: لا يوجد بعد
+    </div>
+  </div>
+
+  <!-- 2) عدد الميكات الاختياري (9 أو 12 أو 16) + خانة الإيموشنات الكبيرة على الميك -->
+  <div class="sky12-card">
+    <div class="sky12-title">🎤 اختيار عدد الميكات (9 / 12 / 16) وإيموشنات الميك الكبيرة</div>
+    <div class="grid-actions" style="margin-bottom: 8px;">
+      <button class="btn btn-cyan" id="sky12MicCount9" onclick="setSky12MicCount(9)">9 ميكات</button>
+      <button class="btn btn-gold" id="sky12MicCount12" onclick="setSky12MicCount(12)">12 ميك</button>
+      <button class="btn btn-green" id="sky12MicCount16" onclick="setSky12MicCount(16)">16 ميك</button>
+    </div>
+
+    <div style="font-size: 11.5px; color: #f9a8d4; margin-bottom: 6px; font-weight: bold;">
+      😄 اختر إيموشن ليظهر بحجم كبير على الميك الحالي (رقم الميك: <span id="sky12ActiveMicNum">1</span>):
+    </div>
+    <div class="grid-actions" style="margin-bottom: 8px;">
+      <button class="btn" onclick="showSky12BigEmotion('😂')">😂 ضحك</button>
+      <button class="btn" onclick="showSky12BigEmotion('🔥')">🔥 نار</button>
+      <button class="btn" onclick="showSky12BigEmotion('❤️')">❤️ قلب</button>
+      <button class="btn" onclick="showSky12BigEmotion('👏')">👏 تصفيق</button>
+      <button class="btn" onclick="showSky12BigEmotion('😎')">😎 كول</button>
+      <button class="btn" onclick="showSky12BigEmotion('🤩')">🤩 مذهول</button>
+      <button class="btn" onclick="showSky12BigEmotion('😭')">😭 تأثر</button>
+      <button class="btn" onclick="showSky12BigEmotion('👑')">👑 ملكي</button>
+      <button class="btn" onclick="showSky12BigEmotion('🎤')">🎤 غناء</button>
+      <button class="btn" onclick="showSky12BigEmotion('🎉')">🎉 احتفال</button>
+      <button class="btn" onclick="showSky12BigEmotion('🙌')">🙌 تحية</button>
+      <button class="btn" onclick="showSky12BigEmotion('💐')">💐 وردة</button>
+    </div>
+
+    <div class="sky12-mics-grid" id="sky12MicsBoard"></div>
+  </div>
+
+  <!-- 3) صورة الملف الشخصي للعميل + حالة الـ CP في صفحته -->
+  <div class="sky12-card">
+    <div class="sky12-title">🖼️ صورة الملف الشخصي وارتباط CP</div>
+    <div class="sky12-avatar-wrap">
+      <img id="sky12AvatarImg" class="sky12-avatar-img" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><rect width='80' height='80' fill='%231e293b'/><text x='40' y='48' font-size='32' text-anchor='middle' fill='%23fbbf24'>👤</text></svg>" alt="صورة الملف الشخصي">
+      <div style="flex:1; min-width:160px;">
+        <div style="font-size:13px; font-weight:bold; color:#f8fafc;" id="sky12ProfileName">محمد</div>
+        <div style="font-size:11.5px; color:#94a3b8;" id="sky12ProfileSub">تغيير صورة الملف الشخصي من الجوال</div>
+      </div>
+    </div>
+
+    <div class="grid-actions" style="margin-bottom: 8px;">
+      <label class="btn btn-cyan" style="text-align:center; cursor:pointer;">
+        اختيار صورة من الجوال
+        <input type="file" id="sky12FileInput" accept="image/*" style="display:none;" onchange="uploadSky12Avatar(this)">
+      </label>
+      <button class="btn btn-gold" onclick="setPresetSky12Avatar('👑')">أفاتار ملكي</button>
+      <button class="btn btn-green" onclick="setPresetSky12Avatar('🌟')">أفاتار نجم</button>
+    </div>
+
+    <div class="sky12-cp-box" id="sky12CpStatusBox">
+      <div id="sky12CpText" style="font-size:12.5px; font-weight:bold; color:#f9a8d4; margin-bottom:8px;">
+        💍 مرتبط CP — خاتم الارتباط مفعل
+      </div>
+      <div class="grid-actions">
+        <button class="btn btn-gold" onclick="activateSky12Cp('sent')">تجربة: أنا أرسلت CP</button>
+        <button class="btn btn-cyan" onclick="activateSky12Cp('received')">تجربة: وصلني CP</button>
+        <button class="btn" style="background:#dc2626;color:#fff;" onclick="unlinkSky12Cp()">فك الارتباط CP</button>
+      </div>
+    </div>
+
+    <div class="grid-actions" id="sky12CpTriggerRow">
+      <button class="btn" style="background:linear-gradient(90deg,#ec4899,#8b5cf6);color:#fff;" onclick="activateSky12Cp('sent')">إظهار ارتباط CP (مرسل)</button>
+      <button class="btn" style="background:#be185d;color:#fff;" onclick="activateSky12Cp('received')">إظهار ارتباط CP (مستلم)</button>
+    </div>
+  </div>
+
+  <!-- 4) إعدادات الميكات وصوت الغرفة والموسيقى -->
+  <div class="sky12-card">
+    <div class="sky12-title">🎙️ إعدادات الميكات، صوت الغرفة، والموسيقى</div>
+    <div class="grid-actions" style="margin-bottom: 8px;">
+      <button class="btn btn-green" id="sky12MicSeatBtn" onclick="toggleSky12MicSeat()">الصعود للميك: نازل</button>
+      <button class="btn btn-cyan" id="sky12MicMuteBtn" onclick="toggleSky12MicMute()">صوت الميك: مفتوح</button>
+      <button class="btn btn-gold" id="sky12RoomMuteBtn" onclick="toggleSky12RoomMute()">صوت الغرفة: شغال</button>
+    </div>
+    <div class="grid-actions">
+      <button class="btn" style="background:#7c3aed;color:#fff;" id="sky12MusicBtn" onclick="toggleSky12Music()">🎶 الموسيقى: متوقفة</button>
+      <button class="btn btn-cyan" onclick="switchSky12MusicTrack('هادئة')">نغمة هادئة</button>
+      <button class="btn btn-gold" onclick="switchSky12MusicTrack('حماسية')">نغمة حماسية</button>
+    </div>
+  </div>
+
+  <!-- 5) صوت الهدايا الغالية وخلفيات الغرفة -->
+  <div class="sky12-card">
+    <div class="sky12-title">🔊 صوت الهدايا الغالية وخلفيات الغرفة</div>
+    <div class="grid-actions" style="margin-bottom: 8px;">
+      <button class="btn btn-green" id="sky12GiftSoundBtn" onclick="toggleSky12GiftSound()">صوت الهدايا الغالية: مفعّل</button>
+      <button class="btn btn-gold" onclick="playSky12ExpensiveSound(true)">تجربة صوت هدية غالية</button>
+    </div>
+    <div class="grid-actions">
+      <button class="btn btn-cyan" onclick="applySky12RoomBg('ليلي ملكي', 'linear-gradient(135deg, #090d16, #1e1b4b, #312e81)')">ليلي ملكي</button>
+      <button class="btn btn-gold" onclick="applySky12RoomBg('شفق ذهبي', 'linear-gradient(135deg, #1c1917, #78350f, #b45309)')">شفق ذهبي</button>
+      <button class="btn" style="background:linear-gradient(135deg,#0f172a,#0e7490,#3b0764);color:#fff;" onclick="applySky12RoomBg('سماء فضائية', 'linear-gradient(135deg, #090d16, #0e7490, #3b0764)')">سماء فضائية</button>
+      <button class="btn" style="background:linear-gradient(135deg,#4c0519,#9d174d,#ea580c);color:#fff;" onclick="applySky12RoomBg('غروب الغيوم', 'linear-gradient(135deg, #4c0519, #9d174d, #ea580c)')">غروب الغيوم</button>
+    </div>
+  </div>
+
+  <div class="status-box" id="sky12StatusBox">
+    رتبتك: مالك الغرفة/الوكالة • عدد الميكات: 9 • الميك النشط: 1 • صوت الغرفة: شغال.
+  </div>
+</div>
+
+<script>
+  let sky12Role = "owner"; // owner | supervisor | member
+  let sky12Supervisors = [];
+  let sky12AgencyClients = [];
+  let sky12MutedUsers = [];
+  let sky12MicCount = 9;
+  let sky12ActiveMic = 1;
+  let sky12MicEmotions = {};
+
+  let sky12GiftSoundOn = true;
+  let sky12MicOnSeat = false;
+  let sky12MicMuted = false;
+  let sky12RoomMuted = false;
+  let sky12MusicPlaying = false;
+  let sky12MusicStyle = "هادئة";
+  let sky12MusicTimer = null;
+  let sky12BgName = "الافتراضية";
+  let sky12CpState = JSON.parse(localStorage.getItem("sky12CpLink_v1") || "null");
+  const sky12InitBg = document.body.style.background || "";
+
+  function setSky12Role(role) {
+    sky12Role = role;
+    const label = role === "owner" ? "مالك الغرفة/الوكالة" : (role === "supervisor" ? "مشرف الوكالة" : "عضو عادي");
+    updateSky12Status("🎖️ تم تغيير رتبتك الحالية إلى (" + label + ").");
+  }
+
+  function hasSky12AgencyControl() {
+    return sky12Role === "owner" || sky12Role === "supervisor";
+  }
+
+  function renderSky12AgencyRoster() {
+    const el = document.getElementById("sky12AgencyRoster");
+    if (!el) return;
+    const sups = sky12Supervisors.length ? sky12Supervisors.join("، ") : "لا يوجد بعد";
+    const clients = sky12AgencyClients.length ? sky12AgencyClients.join("، ") : "لا يوجد بعد";
+    const muted = sky12MutedUsers.length ? sky12MutedUsers.join("، ") : "لا يوجد";
+    el.innerHTML =
+      "<div>⭐ <b>المشرفون:</b> " + sups + "</div>" +
+      "<div style='margin-top:4px;'>👥 <b>عملاء الوكالة:</b> " + clients + "</div>" +
+      "<div style='margin-top:4px;'>🔇 <b>المكتومون:</b> " + muted + "</div>";
+  }
+
+  function sky12AddAgencyClient() {
+    if (!hasSky12AgencyControl()) {
+      updateSky12Status("⚠️ إضافة العملاء متاحة لمالك الوكالة أو المشرف فقط.");
+      return;
+    }
+    const name = (document.getElementById("sky12TargetUserInput").value || "").trim();
+    if (!name) {
+      updateSky12Status("⚠️ اكتب اسم العميل أولاً.");
+      return;
+    }
+    if (!sky12AgencyClients.includes(name)) sky12AgencyClients.push(name);
+    renderSky12AgencyRoster();
+    updateSky12Status("✅ تم إضافة العميل (" + name + ") إلى الوكالة.");
+  }
+
+  function sky12AssignSupervisor() {
+    if (sky12Role !== "owner") {
+      updateSky12Status("⚠️ تعيين المشرفين صلاحية خاصة بمالك الغرفة/الوكالة فقط.");
+      return;
+    }
+    const name = (document.getElementById("sky12TargetUserInput").value || "").trim();
+    if (!name) {
+      updateSky12Status("⚠️ اكتب اسم الشخص المراد تعيينه مشرفاً.");
+      return;
+    }
+    if (!sky12Supervisors.includes(name)) sky12Supervisors.push(name);
+    renderSky12AgencyRoster();
+    updateSky12Status("⭐ تم تعيين (" + name + ") مشرفاً بصلاحيات التحكم والوكلاء والطرد والكتم.");
+  }
+
+  function sky12MuteUser() {
+    if (!hasSky12AgencyControl()) {
+      updateSky12Status("⚠️ كتم الأشخاص متاح لمالك الوكالة أو المشرف فقط.");
+      return;
+    }
+    const name = (document.getElementById("sky12TargetUserInput").value || "").trim();
+    if (!name) {
+      updateSky12Status("⚠️ اكتب اسم الشخص المراد كتمه.");
+      return;
+    }
+    if (!sky12MutedUsers.includes(name)) sky12MutedUsers.push(name);
+    renderSky12AgencyRoster();
+    updateSky12Status("🔇 تم كتم (" + name + ") داخل الوكالة/الغرفة.");
+  }
+
+  function sky12KickUser() {
+    if (!hasSky12AgencyControl()) {
+      updateSky12Status("⚠️ طرد الأشخاص متاح لمالك الوكالة أو المشرف فقط.");
+      return;
+    }
+    const name = (document.getElementById("sky12TargetUserInput").value || "").trim();
+    if (!name) {
+      updateSky12Status("⚠️ اكتب اسم الشخص المراد طرده.");
+      return;
+    }
+    sky12AgencyClients = sky12AgencyClients.filter(x => x !== name);
+    sky12Supervisors = sky12Supervisors.filter(x => x !== name);
+    renderSky12AgencyRoster();
+    updateSky12Status("🚫 تم طرد (" + name + ") من الوكالة/الغرفة.");
+  }
+
+  function setSky12MicCount(count) {
+    sky12MicCount = count;
+    if (sky12ActiveMic > count) sky12ActiveMic = 1;
+    document.getElementById("sky12ActiveMicNum").textContent = sky12ActiveMic;
+    renderSky12MicsBoard();
+    updateSky12Status("🎤 تم ضبط الغرفة على (" + count + ") ميكات.");
+  }
+
+  function selectSky12Mic(num) {
+    sky12ActiveMic = num;
+    document.getElementById("sky12ActiveMicNum").textContent = num;
+    renderSky12MicsBoard();
+    updateSky12Status("🎙️ تم تحديد الميك رقم (" + num + ") لإظهار الإيموشن عليه.");
+  }
+
+  function showSky12BigEmotion(emo) {
+    sky12MicEmotions[sky12ActiveMic] = emo;
+    renderSky12MicsBoard();
+    playSky12ExpensiveSound(false);
+    updateSky12Status(emo + " ظهر إيموشن كبير على الميك رقم (" + sky12ActiveMic + ").");
+  }
+
+  function renderSky12MicsBoard() {
+    const board = document.getElementById("sky12MicsBoard");
+    if (!board) return;
+    board.innerHTML = "";
+    for (let i = 1; i <= sky12MicCount; i++) {
+      const slot = document.createElement("div");
+      slot.className = "sky12-mic-slot";
+      if (i === sky12ActiveMic) {
+        slot.style.borderColor = "#fbbf24";
+        slot.style.boxShadow = "0 0 0 1px rgba(251,191,36,0.5)";
+      }
+      slot.onclick = () => selectSky12Mic(i);
+
+      const title = document.createElement("div");
+      title.textContent = "ميك " + i;
+      slot.appendChild(title);
+
+      const emoSpan = document.createElement("span");
+      emoSpan.className = "sky12-mic-emo";
+      emoSpan.textContent = sky12MicEmotions[i] || "🎙️";
+      slot.appendChild(emoSpan);
+
+      board.appendChild(slot);
+    }
+  }
+
+  function playSky12ExpensiveSound(forceTest) {
+    if (!forceTest && (!sky12GiftSoundOn || sky12RoomMuted)) return;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
+      const seq = [523.25, 659.25, 783.99, 1046.5];
+      seq.forEach((f, i) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(f, ctx.currentTime + i * 0.11);
+        g.gain.setValueAtTime(0.14, ctx.currentTime + i * 0.11);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.11 + 0.28);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(ctx.currentTime + i * 0.11);
+        osc.stop(ctx.currentTime + i * 0.11 + 0.3);
+      });
+    } catch (e) {}
+  }
+
+  function playSky12MusicBeat() {
+    if (!sky12MusicPlaying || sky12RoomMuted) return;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      const notes = sky12MusicStyle === "حماسية" ? [440, 554.37, 659.25, 880] : [329.63, 392.0, 493.88, 587.33];
+      const freq = notes[Math.floor(Math.random() * notes.length)];
+      osc.type = sky12MusicStyle === "حماسية" ? "sawtooth" : "sine";
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      g.gain.setValueAtTime(0.05, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(ctx.currentTime);
+      osc.stop(ctx.currentTime + 0.36);
+    } catch (e) {}
+  }
+
+  function toggleSky12Music() {
+    sky12MusicPlaying = !sky12MusicPlaying;
+    clearInterval(sky12MusicTimer);
+    const btn = document.getElementById("sky12MusicBtn");
+    if (sky12MusicPlaying) {
+      if (btn) btn.textContent = "🎶 الموسيقى: تعمل";
+      playSky12MusicBeat();
+      sky12MusicTimer = setInterval(playSky12MusicBeat, sky12MusicStyle === "حماسية" ? 450 : 750);
+    } else {
+      if (btn) btn.textContent = "🎶 الموسيقى: متوقفة";
+    }
+    updateSky12Status("🎶 الموسيقى (" + sky12MusicStyle + "): " + (sky12MusicPlaying ? "تعمل الآن" : "متوقفة") + ".");
+  }
+
+  function switchSky12MusicTrack(styleName) {
+    sky12MusicStyle = styleName;
+    if (sky12MusicPlaying) {
+      clearInterval(sky12MusicTimer);
+      sky12MusicTimer = setInterval(playSky12MusicBeat, sky12MusicStyle === "حماسية" ? 450 : 750);
+    }
+    updateSky12Status("🎵 تم اختيار موسيقى (" + sky12MusicStyle + ").");
+  }
+
+  function toggleSky12GiftSound() {
+    sky12GiftSoundOn = !sky12GiftSoundOn;
+    const btn = document.getElementById("sky12GiftSoundBtn");
+    if (btn) btn.textContent = sky12GiftSoundOn ? "صوت الهدايا الغالية: مفعّل" : "صوت الهدايا الغالية: مكتوم";
+    if (sky12GiftSoundOn) playSky12ExpensiveSound(true);
+    updateSky12Status((sky12GiftSoundOn ? "🔊 صوت الهدايا الغالية مفعّل." : "🔇 صوت الهدايا الغالية مكتوم."));
+  }
+
+  function applySky12RoomBg(name, cssBg) {
+    sky12BgName = name;
+    document.body.style.background = cssBg;
+    document.body.style.backgroundAttachment = "fixed";
+    localStorage.setItem("sky12RoomBg_v1", JSON.stringify({ name, cssBg }));
+    playSky12ExpensiveSound(false);
+    updateSky12Status("🖼️ تم تغيير خلفية الغرفة إلى (" + name + ").");
+  }
+
+  function uploadSky12Avatar(input) {
+    const file = input && input.files && input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const imgEl = document.getElementById("sky12AvatarImg");
+      if (imgEl) imgEl.src = ev.target.result;
+      localStorage.setItem("sky12Avatar_v1", ev.target.result);
+      updateSky12Status("🖼️ تم تحديث صورة الملف الشخصي من الجوال.");
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function setPresetSky12Avatar(emoji) {
+    const svg = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><rect width='80' height='80' fill='%231e293b'/><text x='40' y='50' font-size='36' text-anchor='middle'>" + encodeURIComponent(emoji) + "</text></svg>";
+    const imgEl = document.getElementById("sky12AvatarImg");
+    if (imgEl) imgEl.src = svg;
+    localStorage.setItem("sky12Avatar_v1", svg);
+    updateSky12Status("🖼️ تم تعيين أفاتار الملف الشخصي (" + emoji + ").");
+  }
+
+  function renderSky12CpBox() {
+    const box = document.getElementById("sky12CpStatusBox");
+    const txt = document.getElementById("sky12CpText");
+    const actor = (typeof skyAccountData !== "undefined" && skyAccountData && skyAccountData.name) ? skyAccountData.name : "محمد";
+    const nameView = document.getElementById("sky12ProfileName");
+    if (nameView) nameView.textContent = actor;
+
+    if (!box || !txt) return;
+    if (sky12CpState && sky12CpState.active) {
+      box.style.display = "block";
+      txt.textContent = sky12CpState.role === "received"
+        ? ("💍 ارتباط CP نشط: تم إرسال خاتم الارتباط إلى (" + actor + ") بواسطة الشريك")
+        : ("💍 ارتباط CP نشط: (" + actor + ") أرسل خاتم الارتباط للشريك");
+    } else {
+      box.style.display = "none";
+    }
+  }
+
+  function activateSky12Cp(role) {
+    sky12CpState = { active: true, role: role };
+    localStorage.setItem("sky12CpLink_v1", JSON.stringify(sky12CpState));
+    renderSky12CpBox();
+    playSky12ExpensiveSound(false);
+    updateSky12Status(role === "received"
+      ? "💍 ظهر ارتباط CP في صفحة العميل (مستلم من الشريك)."
+      : "💍 ظهر ارتباط CP في صفحة العميل (مرسل إلى الشريك).");
+  }
+
+  function unlinkSky12Cp() {
+    sky12CpState = null;
+    localStorage.removeItem("sky12CpLink_v1");
+    renderSky12CpBox();
+    updateSky12Status("❌ تم فك ارتباط CP وإخفاؤه من صفحة العميل.");
+  }
+
+  function toggleSky12MicSeat() {
+    sky12MicOnSeat = !sky12MicOnSeat;
+    const btn = document.getElementById("sky12MicSeatBtn");
+    if (btn) btn.textContent = sky12MicOnSeat ? "الصعود للميك: صاعد" : "الصعود للميك: نازل";
+    updateSky12Status(sky12MicOnSeat ? "🎙️ تم الصعود إلى الميك في الغرفة." : "⬇️ تم النزول من الميك.");
+  }
+
+  function toggleSky12MicMute() {
+    sky12MicMuted = !sky12MicMuted;
+    const btn = document.getElementById("sky12MicMuteBtn");
+    if (btn) btn.textContent = sky12MicMuted ? "صوت الميك: مكتوم" : "صوت الميك: مفتوح";
+    updateSky12Status(sky12MicMuted ? "🔇 تم كتم صوت الميك." : "🎤 تم تشغيل صوت الميك.");
+  }
+
+  function toggleSky12RoomMute() {
+    sky12RoomMuted = !sky12RoomMuted;
+    const btn = document.getElementById("sky12RoomMuteBtn");
+    if (btn) btn.textContent = sky12RoomMuted ? "صوت الغرفة: مكتوم" : "صوت الغرفة: شغال";
+    if (sky12RoomMuted && sky12MusicPlaying) {
+      clearInterval(sky12MusicTimer);
+    } else if (!sky12RoomMuted && sky12MusicPlaying) {
+      sky12MusicTimer = setInterval(playSky12MusicBeat, sky12MusicStyle === "حماسية" ? 450 : 750);
+    }
+    updateSky12Status(sky12RoomMuted ? "🔇 تم كتم صوت الغرفة بالكامل." : "🔊 تم تشغيل صوت الغرفة.");
+  }
+
+  function updateSky12Status(msg) {
+    const box = document.getElementById("sky12StatusBox");
+    if (box) box.textContent = msg;
+  }
+
+  function resetSkyStep12() {
+    sky12Role = "owner";
+    sky12Supervisors = [];
+    sky12AgencyClients = [];
+    sky12MutedUsers = [];
+    sky12MicCount = 9;
+    sky12ActiveMic = 1;
+    sky12MicEmotions = {};
+
+    sky12GiftSoundOn = true;
+    sky12MicOnSeat = false;
+    sky12MicMuted = false;
+    sky12RoomMuted = false;
+    sky12MusicPlaying = false;
+    sky12MusicStyle = "هادئة";
+    clearInterval(sky12MusicTimer);
+    sky12BgName = "الافتراضية";
+    document.body.style.background = sky12InitBg;
+    localStorage.removeItem("sky12RoomBg_v1");
+
+    document.getElementById("sky12ActiveMicNum").textContent = "1";
+    document.getElementById("sky12GiftSoundBtn").textContent = "صوت الهدايا الغالية: مفعّل";
+    document.getElementById("sky12MicSeatBtn").textContent = "الصعود للميك: نازل";
+    document.getElementById("sky12MicMuteBtn").textContent = "صوت الميك: مفتوح";
+    document.getElementById("sky12RoomMuteBtn").textContent = "صوت الغرفة: شغال";
+    document.getElementById("sky12MusicBtn").textContent = "🎶 الموسيقى: متوقفة";
+
+    renderSky12AgencyRoster();
+    renderSky12MicsBoard();
+    renderSky12CpBox();
+    updateSky12Status("تمت إعادة ضبط إعدادات خطوة 12.");
+  }
+
+  (function initSky12Hooks() {
+    const savedAvatar = localStorage.getItem("sky12Avatar_v1");
+    if (savedAvatar) {
+      const imgEl = document.getElementById("sky12AvatarImg");
+      if (imgEl) imgEl.src = savedAvatar;
+    }
+
+    const savedBg = JSON.parse(localStorage.getItem("sky12RoomBg_v1") || "null");
+    if (savedBg && savedBg.cssBg) {
+      sky12BgName = savedBg.name || "مخصصة";
+      document.body.style.background = savedBg.cssBg;
+      document.body.style.backgroundAttachment = "fixed";
+    }
+
+    if (typeof window.sendSkyNormalGift === "function" && !window.sendSkyNormalGift._s12) {
+      const origN = window.sendSkyNormalGift;
+      window.sendSkyNormalGift = function(name, cost, spin) {
+        const res = origN.apply(this, arguments);
+        if (spin || cost >= 25000) playSky12ExpensiveSound(false);
+        return res;
+      };
+      window.sendSkyNormalGift._s12 = true;
+    }
+
+    if (typeof window.sendSkyCpRing === "function" && !window.sendSkyCpRing._s12) {
+      const origR = window.sendSkyCpRing;
+      window.sendSkyCpRing = function() {
+        const res = origR.apply(this, arguments);
+        activateSky12Cp("sent");
+        return res;
+      };
+      window.sendSkyCpRing._s12 = true;
+    }
+
+    if (typeof window.sendSkyCpGift === "function" && !window.sendSkyCpGift._s12) {
+      const origG = window.sendSkyCpGift;
+      window.sendSkyCpGift = function() {
+        const res = origG.apply(this, arguments);
+        activateSky12Cp("sent");
+        return res;
+      };
+      window.sendSkyCpGift._s12 = true;
+    }
+
+    renderSky12AgencyRoster();
+    renderSky12MicsBoard();
+    renderSky12CpBox();
+  })();
+</script>
+    
