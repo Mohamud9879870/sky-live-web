@@ -3886,4 +3886,30 @@
     document.head.appendChild(link);
   })();
 </script>
-  
+  <script>
+const manifestData = {
+  name: "Sky Live",
+  short_name: "Sky Live",
+  description: "تطبيق Sky Live للدردشة الصوتية المباشرة والغرف والتفاعل",
+  start_url: "./",
+  scope: "./",
+  display: "standalone",
+  background_color: "#121212",
+  theme_color: "#6c5ce7",
+  icons: [
+    {
+      src: "icon.png",
+      sizes: "512x512",
+      type: "image/png",
+      purpose: "any"
+    }
+  ]
+};
+
+if ("serviceWorker" in navigator) {
+  const swCode = "self.addEventListener('fetch', () => {});";
+  const swBlob = new Blob([swCode], { type: "application/javascript" });
+  navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+}
+</script>
+
