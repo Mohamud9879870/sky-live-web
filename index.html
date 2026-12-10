@@ -2434,51 +2434,44 @@
   });
 })();
 </script>
-<!-- Sky Live - الخطوة 7: حفظ حالة الاختبار تلقائياً في المتصفح (تضاف في الأسفل) -->
+<div id="step7Box" style="background:#121526;border:1px solid #2a3150;border-radius:14px;padding:14px;margin-top:14px;color:#fff;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+    <strong>حفظ تلقائي (خطوة 7)</strong>
+    <span id="step7Status" style="color:#22c55e;">مفعل</span>
+  </div>
+  <div style="font-size:13px;color:#cbd5e1;line-height:1.5;">
+    يتم حفظ رصيد العميل والمحفظة وشارة CP والسجل والشات تلقائيا عند التحديث، ومسحها عند الضغط على إعادة ضبط.
+  </div>
+</div>
 <script>
-(function () {
-  const dockBody = document.getElementById('skyStep1Body');
-  if (!dockBody) return;
+(function() {
+  const STORAGE_KEY = 'sky_live_step7_state_v1';
+  const dockBody = document.body;
 
-  const STORAGE_KEY = 'sky_live_test_dock_v7';
-
-  const step7Box = document.createElement('div');
-  step7Box.style.cssText = 'margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.12);';
-  step7Box.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;">
-      <span style="color:#a3e635;font-weight:bold;">حفظ تلقائي (خطوة 7)</span>
-      <span id="skySaveStatus" style="font-size:10px;color:#bef264;">مفعل</span>
-    </div>
-    <div style="font-size:10.5px;color:#cbd5e1;line-height:1.45;margin-top:3px;">
-      يتم حفظ رصيد العميل والمحفظة وشارة CP والسجل والشات تلقائياً عند التحديث، ومسحها عند الضغط على <strong>إعادة ضبط</strong>.
-    </div>
-  `;
-  dockBody.appendChild(step7Box);
-
-  function captureState() {
-    const cEl = document.getElementById('skyClientCoins');
-    const fEl = document.getElementById('skyFounderCoins');
-    const lEl = document.getElementById('skyStep1Log');
-    const hist = document.getElementById('skyStep3History');
-    const feed = document.getElementById('skyRoomChatFeed');
-    const badge = document.getElementById('skyCpBadge');
-    const micSel = document.getElementById('skyMicCountSelect');
+  function collectState() {
+    const clientEl = document.getElementById('clientCoins') || document.querySelector('[data-client-coins]');
+    const founderEl = document.getElementById('founderCoins') || document.querySelector('[data-founder-coins]');
+    const logEl = document.getElementById('logText') || document.querySelector('[data-log-text]');
+    const histEl = document.getElementById('historyList') || document.querySelector('[data-history-list]');
+    const feedEl = document.getElementById('chatFeed') || document.querySelector('[data-chat-feed]');
+    const badgeEl = document.getElementById('cpBadge') || document.querySelector('[data-cp-badge]');
+    const micSel = document.getElementById('micCount') || document.querySelector('select[name="micCount"]');
 
     return {
-      clientCoins: cEl ? cEl.textContent : '10,000',
-      founderCoins: fEl ? fEl.textContent : '0',
-      logText: lEl ? lEl.textContent : '',
-      historyHtml: hist ? hist.innerHTML : '',
-      chatHtml: feed ? feed.innerHTML : '',
-      micCount: micSel ? micSel.value : '16',
-      cpActive: badge ? badge.textContent.includes('نشطة') : false
+      clientCoins: clientEl ? clientEl.textContent : '',
+      founderCoins: founderEl ? founderEl.textContent : '',
+      logText: logEl ? logEl.textContent : '',
+      historyHtml: histEl ? histEl.innerHTML : '',
+      chatHtml: feedEl ? feedEl.innerHTML : '',
+      micCount: micSel ? micSel.value : '',
+      cpActive: badgeEl ? badgeEl.textContent : ''
     };
   }
 
   function saveState() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(captureState()));
-      const st = document.getElementById('skySaveStatus');
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(collectState()));
+      const st = document.getElementById('step7Status');
       if (st) {
         st.textContent = 'تم الحفظ';
         clearTimeout(window._skySaveTimer);
@@ -2495,41 +2488,22 @@
       if (!raw) return;
       const data = JSON.parse(raw);
 
-      const cEl = document.getElementById('skyClientCoins');
-      const fEl = document.getElementById('skyFounderCoins');
-      const lEl = document.getElementById('skyStep1Log');
-      const hist = document.getElementById('skyStep3History');
-      const feed = document.getElementById('skyRoomChatFeed');
-      const badge = document.getElementById('skyCpBadge');
-      const micSel = document.getElementById('skyMicCountSelect');
+      const cEl = document.getElementById('clientCoins') || document.querySelector('[data-client-coins]');
+      const fEl = document.getElementById('founderCoins') || document.querySelector('[data-founder-coins]');
+      const lEl = document.getElementById('logText') || document.querySelector('[data-log-text]');
+      const hist = document.getElementById('historyList') || document.querySelector('[data-history-list]');
+      const feed = document.getElementById('chatFeed') || document.querySelector('[data-chat-feed]');
+      const badge = document.getElementById('cpBadge') || document.querySelector('[data-cp-badge]');
+      const micSel = document.getElementById('micCount') || document.querySelector('select[name="micCount"]');
 
       if (cEl && data.clientCoins) cEl.textContent = data.clientCoins;
       if (fEl && data.founderCoins) fEl.textContent = data.founderCoins;
       if (lEl && data.logText) lEl.textContent = data.logText;
       if (hist && data.historyHtml) hist.innerHTML = data.historyHtml;
       if (feed && data.chatHtml) feed.innerHTML = data.chatHtml;
-      if (micSel && data.micCount) {
-        micSel.value = data.micCount;
-        if (typeof window.skyChangeRoomMics === 'function') {
-          window.skyChangeRoomMics(data.micCount);
-        }
-      }
-      if (badge && data.cpActive) {
-        badge.textContent = 'CP: شارة نشطة 💍';
-        badge.style.background = '#be185d';
-        badge.style.color = '#fff';
-      }
+      if (badge && data.cpActive) badge.textContent = data.cpActive;
+      if (micSel && data.micCount) micSel.value = data.micCount;
     } catch (_) {}
-  }
-
-  const origReset = window.skyResetTestDock;
-  if (typeof origReset === 'function') {
-    window.skyResetTestDock = function () {
-      origReset();
-      try {
-        localStorage.removeItem(STORAGE_KEY);
-      } catch (_) {}
-    };
   }
 
   restoreState();
@@ -2542,36 +2516,13 @@
     childList: true,
     subtree: true,
     characterData: true
-  }); 
+  });
+
+  window.addEventListener('beforeunload', saveState);
 })();
 </script>
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-    <strong>VIP Step 8</strong>
-    <span id="vipLbl8" style="color:#38bdf8;">VIP 0</span>
-  </div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-    <button type="button" onclick="vipSet8(1,5000)" style="background:#7c3aed;color:#fff;border:none;border-radius:8px;padding:8px 12px;">VIP 1</button>
-    <button type="button" onclick="vipSet8(2,15000)" style="background:#2563eb;color:#fff;border:none;border-radius:8px;padding:8px 12px;">VIP 2</button>
-    <button type="button" onclick="vipSet8(3,50000)" style="background:#d97706;color:#fff;border:none;border-radius:8px;padding:8px 12px;">VIP 3</button>
-  </div>
-  <div id="vipLog8" style="background:#090b14;border-radius:10px;padding:10px;color:#cbd5e1;font-size:13px;">Ready</div>
-</div>
-<script>
-window.vipSet8 = function(lvl, coins) {
-  var data = { lvl: lvl, coins: coins };
-  try { localStorage.setItem("vip8_data", JSON.stringify(data)); } catch (e) {}
-  document.getElementById("vipLbl8").textContent = "VIP " + lvl;
-  document.getElementById("vipLog8").textContent = "VIP " + lvl + " (" + coins + ")";
-};
-try {
-  var saved8 = JSON.parse(localStorage.getItem("vip8_data") || "null");
-  if (saved8 && saved8.lvl) {
-    document.getElementById("vipLbl8").textContent = "VIP " + saved8.lvl;
-    document.getElementById("vipLog8").textContent = "VIP " + saved8.lvl + " (" + saved8.coins + ")";
-  }
-} catch (e) {}
-</script>
 
+  
 
 
 
