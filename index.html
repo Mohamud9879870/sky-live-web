@@ -2547,62 +2547,70 @@
   window.addEventListener('beforeunload', saveState);
 })();
 </script>
-<!-- Sky Live - الخطوة 8: طي الأقسام الإضافية وتصغير ارتفاع اللوحة للموبايل (تضاف في الأسفل) -->
+<!-- خطوة 8: نظام VIP والمستويات -->
+<div style="background:#121526;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:16px;margin-top:14px;color:#fff;font-family:inherit;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+    <div style="font-weight:700;font-size:16px;">نظام VIP والمستويات (خطوة 8)</div>
+    <span style="color:#38bdf8;font-size:13px;" id="vipStatusText">VIP 0 (مبتدئ)</span>
+  </div>
+
+  <div style="color:#94a3b8;font-size:13px;margin-bottom:12px;">
+    ترقية مستوى VIP حسب إجمالي الشحن أو الهدايا مع حفظ المستوى تلقائياً.
+  </div>
+
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+    <button type="button" onclick="setVipLevel(1, 5000)" style="background:#7c3aed;color:#fff;border:none;border-radius:8px;padding:8px 12px;cursor:pointer;font-size:13px;">
+      تفعيل VIP 1 (5,000 كوينز)
+    </button>
+    <button type="button" onclick="setVipLevel(2, 15000)" style="background:#2563eb;color:#fff;border:none;border-radius:8px;padding:8px 12px;cursor:pointer;font-size:13px;">
+      تفعيل VIP 2 (15,000 كوينز)
+    </button>
+    <button type="button" onclick="setVipLevel(3, 50000)" style="background:#d97706;color:#fff;border:none;border-radius:8px;padding:8px 12px;cursor:pointer;font-size:13px;">
+      تفعيل VIP 3 (50,000 كوينز)
+    </button>
+  </div>
+
+  <div id="vipLogBox" style="background:#090b14;border-radius:10px;padding:10px;font-size:13px;color:#cbd5e1;min-height:42px;">
+    • لم يتم تفعيل مستوى VIP بعد.
+  </div>
+</div>
+
 <script>
-(function () {
-  const dockBody = document.getElementById('skyStep1Body');
-  const dock = document.getElementById('skyStep1Dock');
-  if (!dockBody || !dock) return;
+  const VIP_STORAGE_KEY = "sky_live_step8_vip";
 
-  const step8Box = document.createElement('div');
-  step8Box.style.cssText = 'margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.12);';
-  step8Box.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-      <span style="color:#f472b6;font-weight:bold;">تحكم الموبايل (خطوة 8)</span>
-      <div style="display:flex;gap:5px;">
-        <button type="button" id="skyToggleExtraStepsBtn" onclick="skyToggleExtraSteps()" style="background:#334155;color:#fff;border:1px solid #475569;border-radius:6px;padding:2px 7px;cursor:pointer;font-size:10.5px;">طي الخطوات (2-8)</button>
-        <button type="button" id="skyCompactHeightBtn" onclick="skyToggleDockCompact()" style="background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:6px;padding:2px 7px;cursor:pointer;font-size:10.5px;">ارتفاع مضغوط</button>
-      </div>
-    </div>
-  `;
-  dockBody.appendChild(step8Box);
+  function renderVipState(data) {
+    const statusEl = document.getElementById("vipStatusText");
+    const logEl = document.getElementById("vipLogBox");
+    if (!statusEl || !logEl) return;
 
-  let extrasCollapsed = false;
-  let compactHeight = false;
+    if (!data || !data.level) {
+      statusEl.textContent = "VIP 0 (مبتدئ)";
+      logEl.innerHTML = "• لم يتم تفعيل مستوى VIP بعد.";
+      return;
+    }
 
-  function getExtraBoxes() {
-    const children = Array.from(dockBody.children);
-    return children.slice(3).filter((el) => el !== step8Box);
+    statusEl.textContent = "VIP " + data.level + " (مفعل)";
+    logEl.innerHTML = "• تم تفعيل VIP " + data.level + " بقيمة " + Number(data.coins).toLocaleString() + " كوينز.";
   }
 
-  window.skyToggleExtraSteps = function () {
-    extrasCollapsed = !extrasCollapsed;
-    const boxes = getExtraBoxes();
-    boxes.forEach((box) => {
-      box.style.display = extrasCollapsed ? 'none' : 'block';
-    });
-    const btn = document.getElementById('skyToggleExtraStepsBtn');
-    if (btn) {
-      btn.textContent = extrasCollapsed ? 'إظهار (2-8)' : 'طي الخطوات (2-8)';
-    }
-  };
+  function setVipLevel(level, coins) {
+    const payload = { level: level, coins: coins };
+    try {
+      localStorage.setItem(VIP_STORAGE_KEY, JSON.stringify(payload));
+    } catch (e) {}
+    renderVipState(payload);
+  }
 
-  window.skyToggleDockCompact = function () {
-    compactHeight = !compactHeight;
-    if (compactHeight) {
-      dockBody.style.maxHeight = '36vh';
-      dockBody.style.overflowY = 'auto';
-    } else {
-      dockBody.style.maxHeight = '';
-      dockBody.style.overflowY = '';
-    }
-    const btn = document.getElementById('skyCompactHeightBtn');
-    if (btn) {
-      btn.textContent = compactHeight ? 'ارتفاع كامل' : 'ارتفاع مضغوط';
-    }
-  };
-})();
+  (function loadSavedVip() {
+    try {
+      const saved = localStorage.getItem(VIP_STORAGE_KEY);
+      if (saved) {
+        renderVipState(JSON.parse(saved));
+      }
+    } catch (e) {}
+  })();
 </script>
+
 
 
 
