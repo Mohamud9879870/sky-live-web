@@ -2031,5 +2031,67 @@
       "جاهز للشحن وإرسال الهدايا: اختر باقة أو هدية.";
   }
 </script>
+<!-- خطوة 3: الغرفة والميكات والتحكم -->
+<div class="step-box" id="skyRoomSection" style="margin: 16px auto 80px; max-width: 600px;">
+  <div class="step-header">
+    <div class="step-title">🎙️ الغرفة والميكات (خطوة 3)</div>
+    <button class="btn" onclick="resetSkyRoom()">تصفير</button>
+  </div>
+
+  <div class="grid-actions" style="margin-bottom: 10px;">
+    <button class="btn btn-cyan" onclick="setSkyRoomMics(9)">9 ميكات</button>
+    <button class="btn btn-cyan" onclick="setSkyRoomMics(12)">12 ميك</button>
+    <button class="btn btn-green" onclick="setSkyRoomMics(16)">16 ميك</button>
+  </div>
+
+  <div class="grid-actions">
+    <button class="btn btn-gold" id="skyMicLockBtn" onclick="toggleSkyMicLock()">🔒 قفل الميكات</button>
+    <button class="btn" style="background:#6c5ce7;color:#fff;" onclick="boostSkyRoom()">🚀 تنشيط الغرفة</button>
+  </div>
+
+  <div class="status-box" id="skyRoomStatus">
+    إعدادات الغرفة الحالية: 16 ميك — الميكات مفتوحة للجميع.
+  </div>
+</div>
+
+<script>
+  let skyMicsLocked = false;
+  let currentSkyMics = 16;
+
+  function setSkyRoomMics(count) {
+    currentSkyMics = count;
+    if (typeof setMicCount === "function") {
+      setMicCount(count);
+    }
+    document.getElementById("skyRoomStatus").textContent =
+      "تم ضبط الغرفة على (" + count + " ميك) — " + (skyMicsLocked ? "الميكات مقفولة." : "الميكات مفتوحة.");
+  }
+
+  function toggleSkyMicLock() {
+    skyMicsLocked = !skyMicsLocked;
+    const btn = document.getElementById("skyMicLockBtn");
+    btn.textContent = skyMicsLocked ? "🔓 فتح الميكات" : "🔒 قفل الميكات";
+    document.getElementById("skyRoomStatus").textContent =
+      skyMicsLocked
+        ? "تم قفل الميكات (" + currentSkyMics + " ميك) — الصعود بإذن المضيف فقط."
+        : "تم فتح الميكات (" + currentSkyMics + " ميك) — متاح للصعود.";
+  }
+
+  function boostSkyRoom() {
+    document.getElementById("skyRoomStatus").textContent =
+      "🚀 تم تنشيط الغرفة بنجاح! الغرفة الآن في قائمة التوصيات.";
+  }
+
+  function resetSkyRoom() {
+    skyMicsLocked = false;
+    currentSkyMics = 16;
+    if (typeof setMicCount === "function") {
+      setMicCount(16);
+    }
+    document.getElementById("skyMicLockBtn").textContent = "🔒 قفل الميكات";
+    document.getElementById("skyRoomStatus").textContent =
+      "إعدادات الغرفة الحالية: 16 ميك — الميكات مفتوحة للجميع.";
+  }
+</script>
 
           
