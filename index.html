@@ -2142,5 +2142,47 @@
     renderSkyChat();
   }
 </script>
+<!-- خطوة 5: الترتيب والتصنيفات والمكافآت الإضافية -->
+<div class="step-box" id="skyRankSection" style="margin: 16px auto 80px; max-width: 600px;">
+  <div class="step-header">
+    <div class="step-title">🏆 الترتيب والمكافآت الإضافية (خطوة 5)</div>
+    <button class="btn" onclick="resetSkyRank()">تصفير</button>
+  </div>
+
+  <div class="grid-actions" style="margin-bottom: 10px;">
+    <button class="btn btn-gold" onclick="claimSkyTierBonus('VIP البرونزي', 2500)">مكافأة VIP (2,500)</button>
+    <button class="btn btn-cyan" onclick="showSkyLeaderboard('الأكثر تفاعلاً')">ترتيب التفاعل</button>
+    <button class="btn btn-green" onclick="showSkyLeaderboard('الأكثر هدايا')">ترتيب الهدايا</button>
+  </div>
+
+  <div class="status-box" id="skyRankStatus">
+    اختر تصنيف الترتيب أو استلم مكافأة المستوى الإضافية.
+  </div>
+</div>
+
+<script>
+  function claimSkyTierBonus(tierName, amount) {
+    if (typeof state !== "undefined") {
+      state.clientCoins = (state.clientCoins || 0) + amount;
+    }
+    if (typeof syncUI === "function") {
+      syncUI();
+    } else if (typeof refreshUserUI === "function") {
+      refreshUserUI();
+    }
+    document.getElementById("skyRankStatus").textContent =
+      "🏅 تم استلام مكافأة (" + tierName + ") بقيمة +" + amount.toLocaleString() + " كوينز.";
+  }
+
+  function showSkyLeaderboard(boardName) {
+    document.getElementById("skyRankStatus").textContent =
+      "🏆 " + boardName + ": 1) أبو مسلم • 2) العمده • 3) القناوي";
+  }
+
+  function resetSkyRank() {
+    document.getElementById("skyRankStatus").textContent =
+      "اختر تصنيف الترتيب أو استلم مكافأة المستوى الإضافية.";
+  }
+</script>
 
           
