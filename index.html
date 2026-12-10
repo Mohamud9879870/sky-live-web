@@ -2184,5 +2184,52 @@
       "اختر تصنيف الترتيب أو استلم مكافأة المستوى الإضافية.";
   }
 </script>
+<!-- خطوة 6: شارات وهدايا المشرفين والمضيفين -->
+<div class="step-box" id="skyVipSection" style="margin: 16px auto 80px; max-width: 600px;">
+  <div class="step-header">
+    <div class="step-title">👑 شارات وهدايا المضيفين (خطوة 6)</div>
+    <button class="btn" onclick="resetSkyVip()">تصفير</button>
+  </div>
+
+  <div class="grid-actions" style="margin-bottom: 10px;">
+    <button class="btn btn-gold" onclick="sendHostGift('درع المضيف الذهبي', 10000)">درع المضيف (10k)</button>
+    <button class="btn btn-cyan" onclick="grantSkyBadge('شارة السفير الملكي')">شارة السفير</button>
+    <button class="btn btn-green" onclick="grantSkyBadge('شارة نجم الغرفة')">شارة نجم الغرفة</button>
+  </div>
+
+  <div class="status-box" id="skyVipStatus">
+    اختر هدية للمضيف أو امنح شارة خاصة داخل الغرفة.
+  </div>
+</div>
+
+<script>
+  function sendHostGift(giftTitle, cost) {
+    if (typeof state !== "undefined" && (state.clientCoins || 0) < cost) {
+      document.getElementById("skyVipStatus").textContent =
+        "رصيدك أقل من " + cost.toLocaleString() + " كوينز لإرسال (" + giftTitle + ").";
+      return;
+    }
+    if (typeof state !== "undefined") {
+      state.clientCoins -= cost;
+    }
+    if (typeof syncUI === "function") {
+      syncUI();
+    } else if (typeof refreshUserUI === "function") {
+      refreshUserUI();
+    }
+    document.getElementById("skyVipStatus").textContent =
+      "👑 تم إرسال (" + giftTitle + ") بخصم " + cost.toLocaleString() + " كوينز.";
+  }
+
+  function grantSkyBadge(badgeName) {
+    document.getElementById("skyVipStatus").textContent =
+      "✨ تم تفعيل (" + badgeName + ") بنجاح في الغرفة.";
+  }
+
+  function resetSkyVip() {
+    document.getElementById("skyVipStatus").textContent =
+      "اختر هدية للمضيف أو امنح شارة خاصة داخل الغرفة.";
+  }
+</script>
 
           
