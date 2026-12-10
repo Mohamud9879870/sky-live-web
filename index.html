@@ -2093,5 +2093,54 @@
       "إعدادات الغرفة الحالية: 16 ميك — الميكات مفتوحة للجميع.";
   }
 </script>
+<!-- خطوة 4: الشات وسجل العمليات -->
+<div class="step-box" id="skyChatSection" style="margin: 16px auto 80px; max-width: 600px;">
+  <div class="step-header">
+    <div class="step-title">💬 الشات وسجل العمليات (خطوة 4)</div>
+    <button class="btn" onclick="resetSkyChat()">إعادة ضبط</button>
+  </div>
+
+  <div style="display: flex; gap: 8px; margin-bottom: 10px;">
+    <input type="text" id="skyChatInput" placeholder="اكتب رسالة للغرفة..." 
+      style="flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; outline: none;">
+    <button class="btn btn-green" onclick="sendSkyChat()">إرسال</button>
+  </div>
+
+  <div class="status-box" id="skyChatLog" style="max-height: 150px; overflow-y: auto; text-align: right;">
+    لا توجد رسائل في الغرفة بعد.
+  </div>
+</div>
+
+<script>
+  let skyMessages = [];
+
+  function sendSkyChat() {
+    const input = document.getElementById("skyChatInput");
+    const text = input.value.trim();
+    if (!text) return;
+
+    const time = new Date().toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" });
+    skyMessages.unshift("[" + time + "] أنت: " + text);
+    if (skyMessages.length > 10) skyMessages.pop();
+
+    input.value = "";
+    renderSkyChat();
+  }
+
+  function renderSkyChat() {
+    const logBox = document.getElementById("skyChatLog");
+    if (skyMessages.length === 0) {
+      logBox.textContent = "لا توجد رسائل في الغرفة بعد.";
+      return;
+    }
+    logBox.innerHTML = skyMessages.map(msg => "<div style='padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.08);'>" + msg + "</div>").join("");
+  }
+
+  function resetSkyChat() {
+    skyMessages = [];
+    document.getElementById("skyChatInput").value = "";
+    renderSkyChat();
+  }
+</script>
 
           
