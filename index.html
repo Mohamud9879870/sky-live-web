@@ -2288,5 +2288,61 @@
       "جاهز لمتابعة الفعاليات اليومية وتسجيل نشاطك في Sky Live.";
   }
 </script>
+<!-- خطوة 8: الملف الشخصي والمحفظة والإعدادات السريعة -->
+<div class="step-box" id="skyProfileSection" style="margin: 16px auto 80px; max-width: 600px;">
+  <div class="step-header">
+    <div class="step-title">👤 الملف الشخصي والمحفظة (خطوة 8)</div>
+    <button class="btn" onclick="resetSkyProfile()">تصفير</button>
+  </div>
+
+  <div class="grid-actions" style="margin-bottom: 10px;">
+    <button class="btn btn-cyan" onclick="showSkyWalletInfo()">عرض رصيد المحفظة</button>
+    <button class="btn btn-green" onclick="toggleSkyNotifications()">تنبيهات الغرف</button>
+    <button class="btn btn-gold" onclick="claimSkyWelcomeGift()">هدية دخول (+2,000)</button>
+  </div>
+
+  <div class="status-box" id="skyProfileStatus">
+    جاهز لعرض حالة المحفظة وإعدادات الحساب السريعة في Sky Live.
+  </div>
+</div>
+
+<script>
+  let skyAlertsEnabled = true;
+
+  function showSkyWalletInfo() {
+    const coins = (typeof state !== "undefined" && typeof state.clientCoins === "number")
+      ? state.clientCoins.toLocaleString()
+      : "300,000";
+    document.getElementById("skyProfileStatus").textContent =
+      "💰 رصيدك الحالي في Sky Live: " + coins + " كوينز.";
+  }
+
+  function toggleSkyNotifications() {
+    skyAlertsEnabled = !skyAlertsEnabled;
+    document.getElementById("skyProfileStatus").textContent = skyAlertsEnabled
+      ? "🔔 تنبيهات الغرف والهدايا مفعّلة."
+      : "🔕 تم كتم تنبيهات الغرف مؤقتاً.";
+  }
+
+  function claimSkyWelcomeGift() {
+    const bonus = 2000;
+    if (typeof state !== "undefined") {
+      state.clientCoins = (state.clientCoins || 0) + bonus;
+    }
+    if (typeof syncUI === "function") {
+      syncUI();
+    } else if (typeof refreshUserUI === "function") {
+      refreshUserUI();
+    }
+    document.getElementById("skyProfileStatus").textContent =
+      "🎁 تم إضافة هدية دخول +" + bonus.toLocaleString() + " كوينز إلى رصيدك.";
+  }
+
+  function resetSkyProfile() {
+    skyAlertsEnabled = true;
+    document.getElementById("skyProfileStatus").textContent =
+      "جاهز لعرض حالة المحفظة وإعدادات الحساب السريعة في Sky Live.";
+  }
+</script>
 
           
