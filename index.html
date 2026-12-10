@@ -3891,13 +3891,20 @@ const manifestData = {
   background_color: "#121212",
   theme_color: "#6c5ce7",
   icons: [
-    {
-      src: "icon.png",
-      sizes: "192x192 512x512",
-      type: "image/png",
-      purpose: "any"
-    }
-  ]
+  {
+    src: "https://mohamud9879870.github.io/sky-live-web/icon.png",
+    sizes: "192x192",
+    type: "image/png",
+    purpose: "any"
+  },
+  {
+    src: "https://mohamud9879870.github.io/sky-live-web/icon.png",
+    sizes: "512x512",
+    type: "image/png",
+    purpose: "any"
+  }
+],
+
 };
 
 const blob = new Blob([JSON.stringify(manifestData)], { type: "application/json" });
