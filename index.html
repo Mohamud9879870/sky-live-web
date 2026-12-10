@@ -2547,69 +2547,34 @@
   window.addEventListener('beforeunload', saveState);
 })();
 </script>
-<!-- خطوة 8: نظام VIP والمستويات -->
-<div style="background:#121526;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:16px;margin-top:14px;color:#fff;font-family:inherit;">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-    <div style="font-weight:700;font-size:16px;">نظام VIP والمستويات (خطوة 8)</div>
-    <span style="color:#38bdf8;font-size:13px;" id="vipStatusText">VIP 0 (مبتدئ)</span>
+<div id="vipBox8" style="background:#121526;border:1px solid #2a3150;border-radius:14px;padding:16px;margin-top:14px;color:#fff;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+    <strong>VIP Step 8</strong>
+    <span id="vipLbl8" style="color:#38bdf8;">VIP 0</span>
   </div>
-
-  <div style="color:#94a3b8;font-size:13px;margin-bottom:12px;">
-    ترقية مستوى VIP حسب إجمالي الشحن أو الهدايا مع حفظ المستوى تلقائياً.
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+    <button type="button" onclick="vipSet8(1,5000)" style="background:#7c3aed;color:#fff;border:none;border-radius:8px;padding:8px 12px;">VIP 1</button>
+    <button type="button" onclick="vipSet8(2,15000)" style="background:#2563eb;color:#fff;border:none;border-radius:8px;padding:8px 12px;">VIP 2</button>
+    <button type="button" onclick="vipSet8(3,50000)" style="background:#d97706;color:#fff;border:none;border-radius:8px;padding:8px 12px;">VIP 3</button>
   </div>
-
-  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-    <button type="button" onclick="setVipLevel(1, 5000)" style="background:#7c3aed;color:#fff;border:none;border-radius:8px;padding:8px 12px;cursor:pointer;font-size:13px;">
-      تفعيل VIP 1 (5,000 كوينز)
-    </button>
-    <button type="button" onclick="setVipLevel(2, 15000)" style="background:#2563eb;color:#fff;border:none;border-radius:8px;padding:8px 12px;cursor:pointer;font-size:13px;">
-      تفعيل VIP 2 (15,000 كوينز)
-    </button>
-    <button type="button" onclick="setVipLevel(3, 50000)" style="background:#d97706;color:#fff;border:none;border-radius:8px;padding:8px 12px;cursor:pointer;font-size:13px;">
-      تفعيل VIP 3 (50,000 كوينز)
-    </button>
-  </div>
-
-  <div id="vipLogBox" style="background:#090b14;border-radius:10px;padding:10px;font-size:13px;color:#cbd5e1;min-height:42px;">
-    • لم يتم تفعيل مستوى VIP بعد.
-  </div>
+  <div id="vipLog8" style="background:#090b14;border-radius:10px;padding:10px;color:#cbd5e1;font-size:13px;">Ready</div>
 </div>
-
 <script>
-  const VIP_STORAGE_KEY = "sky_live_step8_vip";
-
-  function renderVipState(data) {
-    const statusEl = document.getElementById("vipStatusText");
-    const logEl = document.getElementById("vipLogBox");
-    if (!statusEl || !logEl) return;
-
-    if (!data || !data.level) {
-      statusEl.textContent = "VIP 0 (مبتدئ)";
-      logEl.innerHTML = "• لم يتم تفعيل مستوى VIP بعد.";
-      return;
-    }
-
-    statusEl.textContent = "VIP " + data.level + " (مفعل)";
-    logEl.innerHTML = "• تم تفعيل VIP " + data.level + " بقيمة " + Number(data.coins).toLocaleString() + " كوينز.";
+window.vipSet8 = function(lvl, coins) {
+  var data = { lvl: lvl, coins: coins };
+  try { localStorage.setItem("vip8_data", JSON.stringify(data)); } catch (e) {}
+  document.getElementById("vipLbl8").textContent = "VIP " + lvl;
+  document.getElementById("vipLog8").textContent = "VIP " + lvl + " (" + coins + ")";
+};
+try {
+  var saved8 = JSON.parse(localStorage.getItem("vip8_data") || "null");
+  if (saved8 && saved8.lvl) {
+    document.getElementById("vipLbl8").textContent = "VIP " + saved8.lvl;
+    document.getElementById("vipLog8").textContent = "VIP " + saved8.lvl + " (" + saved8.coins + ")";
   }
-
-  function setVipLevel(level, coins) {
-    const payload = { level: level, coins: coins };
-    try {
-      localStorage.setItem(VIP_STORAGE_KEY, JSON.stringify(payload));
-    } catch (e) {}
-    renderVipState(payload);
-  }
-
-  (function loadSavedVip() {
-    try {
-      const saved = localStorage.getItem(VIP_STORAGE_KEY);
-      if (saved) {
-        renderVipState(JSON.parse(saved));
-      }
-    } catch (e) {}
-  })();
+} catch (e) {}
 </script>
+
 
 
 
