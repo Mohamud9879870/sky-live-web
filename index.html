@@ -1,1 +1,1043 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>سكاي - Sky Live</title>
+  <style>
+    :root {
+      --bg-app: #090617;
+      --bg-card: #16102b;
+      --bg-glass: rgba(255, 255, 255, 0.08);
+      --gold: #ffd447;
+      --gold-deep: #d69412;
+      --purple: #8b3dff;
+      --pink: #ec4899;
+      --cyan: #22d3ee;
+      --text-main: #ffffff;
+      --text-muted: #a49dba;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+    html, body { width: 100%; max-width: 100vw; overflow-x: hidden; background: var(--bg-app); color: var(--text-main); height: 100dvh; display: flex; flex-direction: column; }
+
+    /* شريط إعلان ذهبي/بني عابر لجميع الغرف والبرنامج */
+    #globalBannerTicker {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      min-height: 40px;
+      z-index: 95;
+      background: linear-gradient(90deg, #3b1d08, #b45309, #ffd447, #b45309, #3b1d08);
+      color: #111827;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 6px 10px;
+      overflow: hidden;
+      white-space: nowrap;
+      border-bottom: 2px solid var(--gold);
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+    }
+    #globalBannerTicker.show { display: flex; }
+    .ticker-marquee-wrap { flex: 1; overflow: hidden; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+    .ticker-badge { background: #1f1306; color: var(--gold); border: 1px solid var(--gold); border-radius: 999px; padding: 2px 8px; font-size: 10.5px; flex-shrink: 0; }
+    .ticker-text { display: inline-block; padding-left: 100%; animation: tickerMove 9s linear infinite; color: #160c02; font-weight: 900; }
+    .ticker-go-btn { background: #160c02; color: var(--gold); border: 1px solid var(--gold); border-radius: 999px; padding: 4px 12px; font-size: 11px; font-weight: 900; cursor: pointer; flex-shrink: 0; }
+    @keyframes tickerMove { 0% { transform: translateX(0%); } 100% { transform: translateX(200%); } }
+
+    /* أيقونة الغرفة المصغّرة عند الضغط على تصغير */
+    #minimizedRoomPill {
+      display: none;
+      position: fixed;
+      bottom: 72px;
+      left: 12px;
+      z-index: 85;
+      background: linear-gradient(135deg, #2e1065, #8b3dff);
+      border: 1.5px solid var(--gold);
+      color: #fff;
+      border-radius: 999px;
+      padding: 6px 12px 6px 7px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+    }
+    #minimizedRoomPill.show { display: inline-flex; }
+    #minimizedRoomPill img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--gold); }
+
+    /* إشعار القنبلة */
+    #bombClaimToast {
+      display: none;
+      position: fixed;
+      top: 48px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 92;
+      width: calc(100% - 24px);
+      max-width: 380px;
+      background: linear-gradient(135deg, #2e1065, #181034);
+      border: 1.5px solid var(--gold);
+      border-radius: 16px;
+      padding: 10px 12px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.75);
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    #bombClaimToast.show { display: flex; }
+    .bomb-claim-btn {
+      background: linear-gradient(135deg, var(--gold-deep), var(--gold));
+      color: #090617;
+      border: none;
+      border-radius: 11px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* شاشة تسجيل الدخول */
+    #authScreen {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(139, 61, 255, 0.36), transparent 44%),
+        radial-gradient(circle at 84% 24%, rgba(236, 72, 153, 0.24), transparent 42%),
+        linear-gradient(165deg, #0b071b 0%, #120b2a 52%, #080514 100%);
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    #authScreen.hidden { display: none; }
+    .auth-box {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 385px;
+      background: rgba(22, 16, 43, 0.94);
+      border: 1px solid rgba(255, 212, 71, 0.3);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      border-radius: 22px;
+      padding: 20px 16px;
+    }
+    .sky-badge-pill {
+      display: inline-block;
+      margin: 0 auto 8px;
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gold);
+      background: rgba(255, 212, 71, 0.12);
+      border: 1px solid rgba(255, 212, 71, 0.35);
+    }
+    .sky-logo-hero {
+      text-align: center;
+      font-size: 26px;
+      font-weight: 900;
+      background: linear-gradient(90deg, #ffe58f, var(--gold), #ff85c0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 4px;
+    }
+    .auth-sub { text-align: center; font-size: 12px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.45; }
+    .auth-input { width: 100%; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 13px; padding: 10px 12px; color: #fff; font-size: 13px; margin-bottom: 9px; outline: none; }
+    .auth-input option { background: #16102b; color: #fff; }
+    .auth-btn { width: 100%; background: linear-gradient(135deg, var(--purple), var(--pink)); border: 1px solid rgba(255, 212, 71, 0.35); color: #fff; padding: 11px; border-radius: 13px; font-weight: bold; font-size: 14px; cursor: pointer; margin-top: 4px; }
+    .setup-avatar-preview { width: 76px; height: 76px; border-radius: 50%; object-fit: cover; border: 2.5px solid var(--gold); margin: 0 auto 8px; display: block; }
+
+    /* الشريط العلوي داخل الغرفة */
+    .top-bar { display: none; align-items: center; justify-content: space-between; padding: 7px 10px; background: rgba(14,10,32,0.95); border-bottom: 1px solid rgba(255,255,255,0.08); z-index: 20; width: 100%; }
+    .top-bar.visible { display: flex; }
+    .room-info { display: flex; align-items: center; gap: 8px; cursor: pointer; min-width: 0; }
+    .room-avatar { width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--gold); object-fit: cover; flex-shrink: 0; }
+    .room-title { font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .room-id { font-size: 10.5px; color: var(--text-muted); }
+    .top-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .icon-btn { background: var(--bg-glass); border: 1px solid rgba(255,255,255,0.14); color: #fff; padding: 5px 8px; border-radius: 16px; font-size: 11.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+    .icon-btn.gold { border-color: var(--gold); color: var(--gold); }
+    .icon-btn.power { border-color: #f87171; color: #fca5a5; background: rgba(239, 68, 68, 0.14); }
+    .icon-btn.active-state { background: var(--purple); border-color: var(--gold); color: #fff; }
+
+    /* المحتوى الرئيسي */
+    .main-view { flex: 1; overflow-y: auto; overflow-x: hidden; padding-bottom: 58px; width: 100%; }
+    .view-section { display: none; padding: 7px 9px; width: 100%; max-width: 100%; }
+    .view-section.active { display: block; }
+    .room-canvas-bg {
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      border-radius: 14px;
+      position: relative;
+      padding: 6px 8px 6px;
+      min-height: calc(100dvh - 106px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* شاشة الغرف */
+    .rooms-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 6px; flex-wrap: wrap; }
+    .tabs-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .tab-pill { padding: 5px 10px; border-radius: 20px; background: var(--bg-glass); font-size: 11.5px; cursor: pointer; border: none; color: #fff; }
+    .tab-pill.active { background: linear-gradient(135deg, var(--purple), var(--pink)); font-weight: bold; }
+    .rooms-right-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .create-room-btn { background: linear-gradient(135deg, var(--gold-deep), var(--gold)); color: #000; border: none; border-radius: 20px; padding: 5px 11px; font-size: 11.5px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+    .flags-strip { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; }
+    .flag-chip { background: var(--bg-glass); border: 1px solid rgba(255,255,255,0.12); color: #fff; padding: 4px 9px; border-radius: 16px; font-size: 11px; white-space: nowrap; cursor: pointer; }
+    .flag-chip.active { border-color: var(--gold); background: rgba(255,212,71,0.18); color: var(--gold); }
+    .rooms-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .room-card { background: var(--bg-card); border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,255,255,0.08); cursor: pointer; position: relative; }
+    .room-card.trending { border: 1.5px solid var(--gold); }
+    .trend-badge { position: absolute; top: 6px; left: 6px; background: linear-gradient(90deg, #ff512f, #f09819); color: #fff; font-size: 10px; font-weight: bold; padding: 2px 7px; border-radius: 10px; }
+    .room-card img { width: 100%; height: 96px; object-fit: cover; }
+    .room-card-body { padding: 7px 8px; }
+    .room-card-title { font-size: 12.5px; font-weight: 700; margin-bottom: 2px; }
+    .room-card-meta { font-size: 10.5px; color: var(--text-muted); display: flex; justify-content: space-between; }
+
+    /* المايكات المكبرة بوضوح كامل في صفحة واحدة */
+    .mics-grid { display: grid; gap: 6px 4px; justify-items: center; margin: 2px 0; padding: 3px 2px; width: 100%; }
+    .mics-9 { grid-template-columns: repeat(3, 1fr); }
+    .mics-12 { grid-template-columns: repeat(4, 1fr); }
+    .mics-20 { grid-template-columns: repeat(5, 1fr); }
+    .mic-slot { display: flex; flex-direction: column; align-items: center; cursor: pointer; position: relative; width: 100%; max-width: 82px; }
+    .mic-crown { font-size: 13px; line-height: 1; margin-bottom: -2px; z-index: 5; }
+    .mic-circle {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: rgba(15,10,35,0.82);
+      border: 2.2px solid rgba(255,212,71,0.42);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 23px;
+      position: relative;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+    }
+    .mics-12 .mic-circle { width: 50px; height: 50px; font-size: 20px; }
+    .mics-20 .mic-circle { width: 44px; height: 44px; font-size: 18px; }
+    .mic-circle.occupied { border-color: var(--cyan); }
+    .mic-circle.vip-frame { border: 2.5px solid var(--gold); box-shadow: 0 0 10px rgba(255, 212, 71, 0.5); }
+    .mic-circle.locked-seat { border-color: #f59e0b; background: rgba(120, 53, 15, 0.55); }
+    .mic-circle.speaking-wave {
+      border-color: #34d399 !important;
+      box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.35), 0 0 0 9px rgba(34, 211, 238, 0.18), 0 0 18px rgba(52, 211, 153, 0.85) !important;
+      transform: scale(1.07);
+    }
+    .mic-circle img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+    .mic-mute-mini-badge {
+      position: absolute;
+      bottom: -3px;
+      left: -3px;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #dc2626;
+      color: #fff;
+      font-size: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid #090617;
+      z-index: 11;
+    }
+    .mic-sticker-anim {
+      position: absolute;
+      top: -22px;
+      right: -16px;
+      font-size: 38px;
+      line-height: 1;
+      filter: drop-shadow(0 4px 10px rgba(0,0,0,0.9));
+      z-index: 12;
+      animation: stickerFlyMotion 0.65s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    @keyframes stickerFlyMotion {
+      0% { transform: translateY(3px) translateX(0px) scale(0.92) rotate(-12deg); }
+      50% { transform: translateY(-8px) translateX(4px) scale(1.18) rotate(8deg); }
+      100% { transform: translateY(-2px) translateX(-4px) scale(1.08) rotate(14deg); }
+    }
+    .mic-name { font-size: 10px; margin-top: 2px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 76px; text-shadow: 0 1px 3px #000; }
+    .mic-coins-badge { font-size: 9px; color: var(--gold); background: rgba(0,0,0,0.68); border: 1px solid rgba(255,212,71,0.4); padding: 0px 4px; border-radius: 7px; margin-top: 1px; }
+
+    /* القنبلة والصناديق الملوّنة */
+    .room-side-widgets { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin: 2px 0; }
+    .bomb-trigger-btn {
+      background: rgba(17, 12, 36, 0.85);
+      border: 1.5px solid rgba(34, 211, 238, 0.6);
+      border-radius: 13px;
+      padding: 4px 9px;
+      color: #fff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .bomb-icon-pulse { font-size: 17px; animation: bombPulse 1.3s ease-in-out infinite; }
+    @keyframes bombPulse { 0%, 100% { transform: scale(1) rotate(-4deg); } 50% { transform: scale(1.12) rotate(5deg); } }
+    .color-boxes-strip { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .color-gift-box-btn {
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      border-radius: 11px;
+      padding: 3px 7px;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    /* شريط أيقونات المايكات والأشخاص المحددين فوق الهدايا */
+    .gift-targets-strip { display: flex; align-items: center; gap: 8px; overflow-x: auto; padding: 6px 4px 8px; margin-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .gift-target-chip { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; background: rgba(255,255,255,0.05); border: 2px solid transparent; border-radius: 14px; padding: 5px 7px; cursor: pointer; color: #fff; min-width: 54px; flex-shrink: 0; }
+    .gift-target-chip.selected { border-color: var(--gold); background: rgba(255, 212, 71, 0.16); }
+    .gift-target-avatar-wrap { position: relative; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(139, 61, 255, 0.25); font-size: 18px; }
+    .gift-target-avatar-wrap img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+    .gift-target-seat-badge { position: absolute; bottom: -3px; right: -3px; background: #090617; color: var(--gold); border: 1px solid var(--gold); font-size: 9px; font-weight: 800; min-width: 15px; height: 15px; border-radius: 999px; display: flex; align-items: center; justify-content: center; padding: 0 3px; }
+    .gift-target-check { position: absolute; top: -4px; left: -3px; background: var(--gold); color: #000; font-size: 9px; font-weight: 900; width: 15px; height: 15px; border-radius: 50%; display: none; align-items: center; justify-content: center; }
+    .gift-target-chip.selected .gift-target-check { display: flex; }
+    .gift-target-label { font-size: 10px; font-weight: 700; max-width: 56px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* قائمة خيارات المقعد ونافذة الباور */
+    .seat-sheet-list { display: flex; flex-direction: column; gap: 2px; background: #140f26; border-radius: 14px; overflow: hidden; }
+    .seat-sheet-btn { width: 100%; background: #1b1533; border: none; border-bottom: 1px solid rgba(255,255,255,0.07); color: #ffffff; padding: 12px; font-size: 14px; font-weight: 600; text-align: center; cursor: pointer; }
+    .seat-sheet-btn.danger { color: #fca5a5; }
+    .seat-sheet-btn.cancel { background: #120d24; color: #e2dcf5; border-bottom: none; margin-top: 4px; border-radius: 10px; }
+
+    .power-card-panel { background: #ffffff; color: #111827; border-radius: 20px; padding: 16px 14px; }
+    .power-profile-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; padding: 0 4px; }
+    .power-user-name { font-size: 18px; font-weight: 800; color: #111827; }
+    .power-user-avatar { width: 56px; height: 56px; border-radius: 14px; object-fit: cover; border: 2px solid #e5e7eb; }
+    .power-actions-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+    .power-action-item { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 7px; cursor: pointer; color: #1f2937; font-size: 13px; font-weight: 700; }
+    .power-circle-btn { width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #fff; }
+    .power-circle-btn.minimize { background: #e5e7eb; color: #374151; }
+    .power-circle-btn.exit { background: #6d28d9; color: #ffffff; }
+    .power-circle-btn.dismiss { background: #5b21b6; color: #ffffff; }
+
+    /* قائمة المتواجدين داخل الغرفة */
+    .room-users-list { display: flex; flex-direction: column; gap: 8px; }
+    .room-user-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); }
+    .room-user-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .room-user-row img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--gold); flex-shrink: 0; }
+    .room-user-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .room-user-sub { font-size: 11px; color: var(--text-muted); }
+
+    /* لوحة الإيموشنات الجديدة */
+    .emo-tabs-bar { display: flex; align-items: center; gap: 18px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 8px; margin-bottom: 10px; }
+    .emo-tab-btn { background: none; border: none; color: var(--text-muted); font-size: 14px; font-weight: 700; cursor: pointer; position: relative; padding-bottom: 4px; }
+    .emo-tab-btn.active { color: #e879f9; }
+    .emo-tab-btn.active::after { content: ""; position: absolute; bottom: -9px; left: 15%; right: 15%; height: 2.5px; border-radius: 99px; background: #e879f9; }
+    .emo-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 6px; }
+    .emo-tile { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 7px 4px; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; color: #fff; }
+    .emo-tile:active { transform: scale(0.95); border-color: var(--gold); }
+    .emo-face { font-size: 32px; line-height: 1.1; }
+    .emo-label { font-size: 10.5px; color: #e2dcf5; font-weight: 700; }
+    .emo-vip-footer { margin-top: 12px; background: linear-gradient(90deg, #4c1d95, #be185d); border-radius: 12px; padding: 9px 12px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700; }
+    .emo-vip-pill { background: rgba(255,255,255,0.22); color: #fff; border: none; border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
+
+    /* الدردشة الموسعة وزر حذف X الأحمر الصغير للمشرف والمالك فقط */
+    .room-bottom-stack { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; margin-top: 4px; padding-top: 2px; min-height: 175px; }
+    .chat-tabs { display: flex; gap: 14px; margin-bottom: 4px; font-size: 12.5px; border-bottom: 1px solid rgba(255,255,255,0.14); padding-bottom: 4px; }
+    .chat-tab { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 12.5px; font-weight: 800; }
+    .chat-tab.active { color: var(--gold); }
+    .chat-box {
+      flex: 1;
+      background: rgba(6, 4, 18, 0.64);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px;
+      padding: 8px 9px;
+      min-height: 118px;
+      max-height: 220px;
+      overflow-y: auto;
+      margin-bottom: 6px;
+      font-size: 11.5px;
+    }
+    .chat-msg {
+      margin-bottom: 5px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.08);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+      line-height: 1.4;
+    }
+    .chat-msg-content { flex: 1; min-width: 0; word-break: break-word; }
+    .msg-mod-x-btn {
+      background: #dc2626;
+      border: 1px solid #fca5a5;
+      color: #ffffff;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      font-size: 9px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .chat-input-row { display: flex; gap: 6px; width: 100%; margin-bottom: 6px; }
+    .chat-input { flex: 1; min-width: 0; background: rgba(15, 10, 35, 0.82); border: 1px solid rgba(255,255,255,0.18); border-radius: 20px; padding: 8px 12px; color: #fff; font-size: 12.5px; outline: none; }
+    .send-btn { background: var(--gold); color: #000; border: none; border-radius: 20px; padding: 0 15px; font-weight: bold; font-size: 12.5px; cursor: pointer; flex-shrink: 0; }
+
+    /* شريط الأدوات السفلي المكبّر والمنزل لآخر الصفحة بوضوح كامل */
+    .room-bottom-tools {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-top: auto;
+      margin-bottom: 0;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      padding: 7px 6px;
+      background: rgba(12, 8, 28, 0.9);
+      border: 1.5px solid rgba(255, 212, 71, 0.34);
+      border-radius: 18px;
+      width: 100%;
+    }
+    .room-tool-btn {
+      position: relative;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      padding: 10px 11px;
+      border-radius: 17px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .room-tool-btn.gold {
+      border-color: var(--gold);
+      color: #090617;
+      background: linear-gradient(135deg, var(--gold-deep), var(--gold));
+      font-weight: 900;
+      padding: 10px 13px;
+      font-size: 14px;
+    }
+    .room-tool-btn.active-state { background: var(--purple); border-color: var(--gold); color: #fff; }
+    .unread-red-dot { position: absolute; top: 3px; right: 4px; width: 8px; height: 8px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 8px #ef4444; display: none; }
+    .unread-red-dot.show { display: block; }
+
+    /* شبكة الهدايا والألعاب */
+    .gifts-grid-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+    .gift-card-tile { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); border-radius: 14px; padding: 10px 6px; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #fff; min-height: 78px; }
+    .gift-art-icon { font-size: 28px; line-height: 1.15; }
+    .gift-card-name { font-size: 11px; font-weight: bold; }
+    .gift-card-price { font-size: 11px; color: var(--gold); font-weight: 700; }
+
+    /* صفحة أنا */
+    #sec-profile.view-section {
+      padding: 0 0 68px 0;
+      background: #f2f4f8;
+      color: #1e293b;
+      min-height: 100%;
+    }
+    .hofun-cover-banner {
+      position: relative;
+      height: 170px;
+      background:
+        radial-gradient(circle at 25% 30%, rgba(255, 212, 71, 0.45), transparent 50%),
+        linear-gradient(135deg, #2e1065 0%, #6d28d9 48%, #1e1b4b 100%);
+      background-size: cover;
+      background-position: center;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .hofun-cover-banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, rgba(9, 6, 23, 0.18), rgba(242, 244, 248, 0.92) 96%);
+      pointer-events: none;
+    }
+    .hofun-top-circles { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; }
+    .hofun-circle-group { display: flex; align-items: center; gap: 8px; }
+    .hofun-circle-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.58);
+      border: 1.5px solid rgba(255, 212, 71, 0.65);
+      color: #ffd447;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .hofun-brand-watermark { font-size: 20px; font-weight: 900; font-style: italic; color: #ffd447; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6); }
+    .hofun-vip-ribbon {
+      position: relative;
+      z-index: 3;
+      align-self: flex-end;
+      background: linear-gradient(90deg, #111827, #374151);
+      border: 1.5px solid #ffd447;
+      color: #ffd447;
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 13px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      margin-bottom: 18px;
+    }
+    .hofun-profile-card {
+      position: relative;
+      z-index: 4;
+      background: #ffffff;
+      margin: -34px 12px 10px;
+      border-radius: 18px;
+      padding: 14px 14px 12px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+    }
+    .hofun-avatar-float {
+      position: absolute;
+      top: -34px;
+      right: 16px;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #ffffff;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+      cursor: pointer;
+      background: #1e1b4b;
+    }
+    .hofun-user-header { padding-top: 28px; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+    .hofun-name-row { display: flex; align-items: center; gap: 6px; }
+    .hofun-user-name { font-size: 18px; font-weight: 900; color: #0f172a; }
+    .hofun-gender-dot { width: 18px; height: 18px; border-radius: 50%; background: #3b82f6; color: #fff; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; }
+    .hofun-id-row { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: #475569; font-weight: 700; }
+    .hofun-id-badge { background: #3b82f6; color: #fff; font-size: 10px; font-weight: 900; padding: 1px 5px; border-radius: 5px; }
+    .hofun-copy-btn { background: none; border: none; color: #64748b; font-size: 13px; cursor: pointer; }
+    .hofun-lv-row { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+    .hofun-lv-pill { padding: 2px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 800; color: #fff; background: linear-gradient(90deg, #64748b, #475569); }
+    .hofun-lv-pill.charm { background: linear-gradient(90deg, #7c3aed, #ec4899); }
+    .hofun-stats-row { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; margin-top: 12px; padding-top: 10px; border-top: 1px solid #f1f5f9; }
+    .hofun-stat-item { cursor: pointer; }
+    .hofun-stat-num { font-size: 15px; font-weight: 900; color: #0f172a; }
+    .hofun-stat-lbl { font-size: 11px; color: #64748b; margin-top: 1px; }
+    .hofun-dual-wallets { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 0 12px 10px; }
+    .hofun-wallet-box { border-radius: 14px; padding: 10px 12px; color: #ffffff; display: flex; align-items: center; justify-content: space-between; cursor: pointer; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14); }
+    .hofun-wallet-box.gold-dark { background: linear-gradient(135deg, #1f242d, #3b2f16); }
+    .hofun-wallet-box.blue-dark { background: linear-gradient(135deg, #162033, #1e3a5f); }
+    .hofun-wallet-title { font-size: 11.5px; color: #e2e8f0; font-weight: 700; }
+    .hofun-wallet-val { font-size: 15px; font-weight: 900; color: #ffd447; margin-top: 2px; }
+    .hofun-wallet-val.cyan { color: #7dd3fc; }
+    .hofun-wallet-icon { font-size: 26px; }
+    .hofun-white-section { background: #ffffff; margin: 0 12px 10px; border-radius: 16px; padding: 12px 10px; box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05); }
+    .hofun-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; }
+    .hofun-grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; text-align: center; }
+    .hofun-icon-cell { display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; background: none; border: none; color: #1e293b; padding: 4px 2px; }
+    .hofun-3d-badge { width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 23px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); }
+    .hofun-purple-circle { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #4f46e5, #6366f1); color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 17px; box-shadow: 0 4px 10px rgba(79, 70, 229, 0.25); }
+    .hofun-cell-lbl { font-size: 11px; font-weight: 700; color: #334155; }
+    .hofun-checkin-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; padding: 0 4px; cursor: pointer; }
+    .hofun-checkin-title { font-size: 13.5px; font-weight: 900; color: #0f172a; }
+    .hofun-days-row { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; align-items: center; }
+    .hofun-day-box { height: 36px; border-radius: 9px; background: #cbd5e1; color: #ffffff; font-size: 13px; font-weight: 900; display: flex; align-items: center; justify-content: center; position: relative; cursor: pointer; border: none; }
+    .hofun-day-box.claimed { background: linear-gradient(135deg, #7c3aed, #6366f1); }
+    .hofun-day-box.claimed::after { content: ""; position: absolute; top: -3px; left: -3px; width: 9px; height: 9px; border-radius: 50%; background: #22c55e; border: 1.5px solid #ffffff; }
+    .hofun-day-box.today-ready { background: linear-gradient(135deg, #f59e0b, #ec4899); box-shadow: 0 0 10px rgba(236, 72, 153, 0.45); }
+    .hofun-day-cal { height: 36px; border-radius: 9px; background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #ffffff; font-size: 12px; font-weight: 900; display: flex; align-items: center; justify-content: center; cursor: pointer; border: none; }
+    .hofun-games-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+    .hofun-game-thumb { border-radius: 12px; padding: 8px 4px; text-align: center; color: #ffffff; cursor: pointer; border: 2px solid #fbbf24; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14); }
+    .hofun-game-thumb-icon { font-size: 24px; }
+    .hofun-game-thumb-name { font-size: 9.5px; font-weight: 900; margin-top: 3px; }
+
+    /* شاشة نشاط */
+    .act-top-hero-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+    .act-hero-card { border-radius: 14px; padding: 11px 10px; color: #fff; cursor: pointer; border: 1px solid rgba(255,255,255,0.2); display: flex; flex-direction: column; gap: 3px; text-align: right; }
+    .act-hero-card.create { background: linear-gradient(135deg, #7e22ce, #db2777); }
+    .act-hero-card.center { background: linear-gradient(135deg, #2563eb, #7c3aed); }
+    .act-filter-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 10px; }
+    .act-filter-tile { background: var(--bg-card); border: 1.5px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 8px 6px; text-align: center; color: #fff; cursor: pointer; }
+    .act-filter-tile.active { border-color: var(--gold); background: linear-gradient(135deg, rgba(139,61,255,0.35), rgba(37,99,235,0.35)); }
+
+    /* شاشة الرسائل */
+    .msg-search-input { width: 100%; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); border-radius: 18px; padding: 8px 12px; color: #fff; font-size: 12.5px; margin-bottom: 8px; outline: none; }
+    .msg-layout-split { display: flex; gap: 8px; align-items: flex-start; }
+    .msg-main-col { flex: 1; min-width: 0; }
+    .msg-side-tabs { width: 66px; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
+    .msg-side-tab-btn { background: var(--bg-card); border: 1.5px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 8px 4px; color: #fff; font-size: 11px; font-weight: 800; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; position: relative; }
+    .msg-side-tab-btn.active { border-color: var(--gold); background: linear-gradient(135deg, #4c1d95, #7e22ce); color: var(--gold); }
+    .msg-thread-card { background: var(--bg-card); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 10px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; }
+    .msg-thread-avatar { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--gold); flex-shrink: 0; }
+    .msg-unread-pill { background: #ef4444; color: #fff; font-size: 10.5px; font-weight: 900; min-width: 20px; height: 20px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; padding: 0 5px; }
+
+    /* إعدادات الغرفة */
+    .settings-grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; text-align: center; margin-bottom: 12px; }
+    .settings-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; margin-bottom: 12px; }
+    .settings-grid-6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; margin-top: 8px; }
+    .setting-item { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; background: none; border: none; color: #fff; font-size: 10px; }
+    .setting-icon-circle { width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; font-size: 17px; border: 1px solid rgba(255,255,255,0.14); }
+    .setting-icon-circle.active { background: var(--purple); border-color: var(--gold); }
+    .quick-switch-title { text-align: center; font-size: 12px; font-weight: bold; color: var(--text-muted); border-top: 1px solid rgba(255,255,255,0.12); padding-top: 8px; margin-top: 4px; }
+
+    /* نشاط وإعلانات بالصور */
+    .ad-card { background: var(--bg-card); border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); margin-bottom: 10px; }
+    .ad-card img { width: 100%; height: 145px; object-fit: cover; }
+    .ad-card-body { padding: 9px; }
+    .ad-title { font-size: 13.5px; font-weight: bold; color: var(--gold); margin-bottom: 3px; }
+    .ad-desc { font-size: 11.5px; color: var(--text-muted); }
+
+    /* الشريط السفلي مع أيقونة مكافأة الدعوة بجوار الغرف */
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 54px; background: #110c24; border-top: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-around; align-items: center; z-index: 30; }
+    .nav-item { position: relative; display: flex; flex-direction: column; align-items: center; font-size: 10px; color: var(--text-muted); cursor: pointer; background: none; border: none; }
+    .nav-item.active { color: var(--gold); font-weight: bold; }
+    .nav-invite-special { color: var(--gold); font-weight: 800; }
+
+    /* النوافذ المنبثقة */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.78); display: none; align-items: center; justify-content: center; z-index: 60; padding: 14px; }
+    .modal-overlay.open { display: flex; }
+    .modal-box { background: #1b1436; border: 1px solid rgba(255,255,255,0.16); border-radius: 16px; width: 100%; max-width: 410px; padding: 14px; max-height: 86vh; overflow-y: auto; color: #fff; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-weight: bold; font-size: 14.5px; }
+    .close-btn { background: none; border: none; color: #fff; font-size: 18px; cursor: pointer; }
+    .action-list { display: flex; flex-direction: column; gap: 7px; }
+    .action-btn { background: var(--bg-glass); border: 1px solid rgba(255,255,255,0.12); color: #fff; padding: 8px 10px; border-radius: 10px; text-align: center; cursor: pointer; font-size: 12px; }
+    .action-btn.danger { background: rgba(239, 68, 68, 0.2); border-color: #ef4444; color: #fca5a5; }
+    .vip-badge { padding: 2px 7px; border-radius: 6px; font-size: 10px; font-weight: bold; background: linear-gradient(90deg, var(--gold-deep), var(--gold)); color: #000; }
+  </style>
+</head>
+<body>
+  <!-- شريط إعلان ذهبي/بني عابر لجميع الغرف والبرنامج -->
+  <div id="globalBannerTicker">
+    <div class="ticker-marquee-wrap">
+      <span id="globalBannerBadge" class="ticker-badge">🏆 100 مرات</span>
+      <div id="globalBannerText" class="ticker-text"></div>
+    </div>
+    <button id="globalBannerGoBtn" class="ticker-go-btn" onclick="goToBannerRoom()">جو</button>
+  </div>
+
+  <!-- أيقونة الغرفة المصغّرة -->
+  <button id="minimizedRoomPill" type="button" onclick="restoreMinimizedRoom()">
+    <img id="minimizedRoomAvatar" src="" alt="Room" />
+    <span id="minimizedRoomLabel">الغرفة</span>
+  </button>
+
+  <!-- إشعار القنبلة -->
+  <div id="bombClaimToast">
+    <div>
+      <div id="bombToastTitle" style="font-size:12px; font-weight:900; color:var(--gold);">💣 انفجرت القنبلة!</div>
+      <div id="bombToastDesc" style="font-size:11px; color:#e9d5ff; margin-top:2px;">اضغط تأكيد خلال 5 ثوانٍ لاستلام جائزتك</div>
+    </div>
+    <button class="bomb-claim-btn" onclick="confirmBombReward()">تأكيد <span id="bombCountdownSec">5</span>s</button>
+  </div>
+
+  <!-- شاشة تسجيل الدخول وإعداد الحساب -->
+  <div id="authScreen">
+    <div class="auth-box">
+      <div style="text-align:center;">
+        <span class="sky-badge-pill">🎙️ غرف صوتية وتفاعل مباشر</span>
+      </div>
+      <div class="sky-logo-hero">✨ سكاي • SKY ✨</div>
+      <div class="auth-sub">كل حساب مستقل ببياناته واسمه وصورته وID خاص به</div>
+
+      <div id="authStep1">
+        <input id="authContactInput" class="auth-input" type="text" placeholder="حساب الدخول أو رقم الهاتف" />
+        <input id="authPassInput" class="auth-input" type="password" placeholder="كلمة المرور" />
+        <button class="auth-btn" onclick="sendAuthOtp()">إرسال رمز التأكيد</button>
+      </div>
+
+      <div id="authStep2" style="display:none;">
+        <div id="authOtpNotice" style="font-size:12px; color:var(--gold); margin-bottom:8px; text-align:center;"></div>
+        <input id="authOtpInput" class="auth-input" type="text" placeholder="أدخل رمز التأكيد المرسل" />
+        <button class="auth-btn" onclick="verifyOtpAndOpenProfileSetup()">تأكيد والانتقال لإعداد حسابك</button>
+        <button class="action-btn" style="width:100%; margin-top:8px;" onclick="backAuthStep1()">تغيير البيانات</button>
+      </div>
+
+      <div id="authStepProfileSetup" style="display:none;">
+        <div style="font-size:13px; font-weight:bold; color:var(--gold); text-align:center; margin-bottom:8px;">
+          ✨ إعداد ملفك الشخصي المستقل
+        </div>
+        <img id="setupAvatarPreview" class="setup-avatar-preview" src="" alt="Avatar" />
+        <input id="setupNameInput" class="auth-input" type="text" placeholder="اكتب اسمك في البرنامج..." oninput="refreshSetupDefaultAvatar()" />
+        <label class="action-btn" style="display:block; margin-bottom:8px; cursor:pointer; border-color:var(--gold); color:var(--gold);">
+          🖼️ اختيار صورة شخصية من الهاتف (أي صيغة)
+          <input type="file" accept="image/*,.png,.jpg,.jpeg,.webp,.gif,.bmp,.heic,.heif,.avif,.svg" style="display:none;" onchange="handleSetupAvatarChange(event)" />
+        </label>
+        <button class="auth-btn" onclick="finishProfileSetupAndEnter()">حفظ والدخول إلى سكاي</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- الشريط العلوي داخل الغرفة فقط -->
+  <header id="roomTopBar" class="top-bar">
+    <div class="room-info">
+      <img id="topRoomAvatar" class="room-avatar" src="" alt="Room" onclick="event.stopPropagation(); switchSection('profile');" title="ملفي الشخصي" />
+      <div onclick="switchSection('rooms')">
+        <div id="topOwnerTitle" class="room-title"></div>
+        <div id="topRoomMeta" class="room-id"></div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" onclick="openRoomUsersModal()">👥 <span id="roomUsersCount">0</span></button>
+      <button class="icon-btn gold" onclick="openCupModal()">🏆</button>
+      <button class="icon-btn gold" onclick="openVipModal()">👑</button>
+      <button class="icon-btn power" onclick="openRoomPowerModal()" title="خيارات الغرفة">⏻</button>
+    </div>
+  </header>
+
+  <main class="main-view">
+    <!-- 1. قسم الغرف -->
+    <section id="sec-rooms" class="view-section active">
+      <div class="rooms-header">
+        <div class="tabs-row">
+          <button id="tabAllRooms" class="tab-pill active" onclick="filterRooms('all')">كل الغرف</button>
+          <button id="tabFollowedRooms" class="tab-pill" onclick="filterRooms('followed')">متابع</button>
+          <button class="icon-btn gold" id="roomsLangBtn" onclick="openLanguageModal()" title="اللغة">🌐 <span id="roomsLangLabel">العربية</span></button>
+        </div>
+        <div class="rooms-right-actions">
+          <button class="icon-btn" id="searchIdBtn" onclick="openSearchRoomByIdModal()">🔍 <span id="searchIdLabel">بحث ID</span></button>
+          <button class="create-room-btn" onclick="openCreateRoomModal()">
+            <span>+</span>
+            <span id="createRoomLabel">إنشاء غرفة جديدة</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="flagsStrip" class="flags-strip"></div>
+      <div id="roomsGrid" class="rooms-grid"></div>
+    </section>
+
+    <!-- 2. قسم الغرفة والمايكات -->
+    <section id="sec-room-view" class="view-section room-canvas-bg">
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; gap:6px; flex-wrap:wrap;">
+          <button class="icon-btn" id="backToRoomsBtn" onclick="switchSection('rooms')">⬅️ الغرف</button>
+          <div style="display:flex; gap:5px; align-items:center;">
+            <button class="icon-btn" id="inviteIdBtn" onclick="openInviteByIdModal()">➕ دعوة ID</button>
+            <button class="icon-btn" id="followRoomBtn" onclick="toggleFollowCurrentRoom()">⭐ <span id="followBtnText">متابعة</span></button>
+          </div>
+        </div>
+
+        <div id="micsGrid" class="mics-grid mics-9"></div>
+
+        <div class="room-side-widgets">
+          <button type="button" class="bomb-trigger-btn" onclick="detonateRoomBomb()">
+            <span class="bomb-icon-pulse">💣</span>
+            <span>قنبلة (<span id="bombProgressLabel">0</span>)</span>
+          </button>
+          <div id="colorBoxesStrip" class="color-boxes-strip"></div>
+        </div>
+      </div>
+
+      <div class="room-bottom-stack">
+        <div class="chat-tabs">
+          <button id="chatTabAll" class="chat-tab active" onclick="setChatFilter('all')">الجميع</button>
+          <button id="chatTabChat" class="chat-tab" onclick="setChatFilter('chat')">دردشة</button>
+          <button id="chatTabGift" class="chat-tab" onclick="setChatFilter('gift')">هدية</button>
+        </div>
+
+        <div id="roomChatBox" class="chat-box"></div>
+
+        <div class="chat-input-row">
+          <input id="roomChatInput" class="chat-input" type="text" placeholder="اكتب رسالتك..." />
+          <button class="send-btn" id="sendRoomMsgBtn" onclick="sendRoomMessage()">إرسال</button>
+        </div>
+
+        <div class="room-bottom-tools">
+          <button class="room-tool-btn gold" id="toolGiftBtn" onclick="openGiftBoxModal('normal', 1)">🎁 هدية</button>
+          <button class="room-tool-btn" id="roomMsgBadgeBtn" onclick="openRoomMessagesShortcut()">
+            ✉️ رسائل
+            <span id="roomUnreadDot" class="unread-red-dot"></span>
+          </button>
+          <button class="room-tool-btn" id="muteRoomSpeakerBtn" onclick="toggleRoomSpeakerMute()">🔊</button>
+          <button class="room-tool-btn" id="muteMyMicBtn" onclick="toggleMyMicMute()">🎙️</button>
+          <button class="room-tool-btn" id="toolEmojiBtn" onclick="openEmojiPickerModal('default')">😄</button>
+          <button class="room-tool-btn" id="toolGamesBtn" onclick="openGamesModal()">🎮 ألعاب</button>
+          <button class="room-tool-btn" onclick="openRoomSettingsModal()" title="إعدادات الغرفة">⚙️</button>
+          <button class="room-tool-btn" id="toolMusicBtn" onclick="pickPhoneMusicTrack()" title="إضافة وتشغيل أغنية من الهاتف">🎵</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. قسم نشاط -->
+    <section id="sec-activity" class="view-section">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <button class="icon-btn gold" onclick="openActivityHelpModal()" title="مساعدة الأنشطة">❓</button>
+        <h3 id="activityHeading" style="font-size:16px; font-weight:900;">نشاط</h3>
+      </div>
+
+      <div class="act-top-hero-grid">
+        <button class="act-hero-card create" onclick="openAddActivityModal()">
+          <div style="font-size:14px; font-weight:900;">+ إنشاء نشاط</div>
+          <div style="font-size:11px; opacity:0.92;">العبوا معاً</div>
+        </button>
+        <button class="act-hero-card center" onclick="openActivityCenterModal()">
+          <div style="font-size:14px; font-weight:900;">🏠 مركز الأنشطة</div>
+          <div style="font-size:11px; opacity:0.92;">محتوى غني</div>
+        </button>
+      </div>
+
+      <div class="act-filter-grid-3">
+        <button id="actFilterOfficial" class="act-filter-tile active" onclick="setActivityFilter('official')">
+          <div style="font-size:12.5px; font-weight:900;">رسمي</div>
+          <div style="font-size:10px; color:var(--text-muted);">نشاط</div>
+        </button>
+        <button id="actFilterUser" class="act-filter-tile" onclick="setActivityFilter('user')">
+          <div style="font-size:12.5px; font-weight:900;">مستخدم</div>
+          <div style="font-size:10px; color:var(--text-muted);">نشاط</div>
+        </button>
+        <button id="actFilterMine" class="act-filter-tile" onclick="setActivityFilter('mine')">
+          <div style="font-size:12.5px; font-weight:900;">خاص بي</div>
+          <div style="font-size:10px; color:var(--text-muted);">نشاط</div>
+        </button>
+      </div>
+
+      <div id="adsFeedContainer"></div>
+    </section>
+
+    <!-- 4. قسم الرسائل -->
+    <section id="sec-messages" class="view-section">
+      <div id="messagesHeading" style="font-size:17px; font-weight:900; margin-bottom:8px;">رسالة</div>
+      <input id="msgSearchInput" class="msg-search-input" type="text" placeholder="🔍 يرجى إدخال المعرّف أو الاسم المستعار..." oninput="renderMessagesScreen()" />
+
+      <div class="msg-layout-split">
+        <div class="msg-main-col">
+          <div id="friendsListView"></div>
+          <div id="privateChatView" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:6px;">
+              <button class="icon-btn" onclick="backToFriendsList()">⬅️ رجوع</button>
+              <button class="icon-btn gold" onclick="inviteCurrentPmFriendToRoom()">➕ دعوة للغرفة</button>
+            </div>
+            <div id="pmChatTitle" style="font-weight:bold; margin-bottom:8px;"></div>
+            <div id="pmChatBox" class="chat-box" style="height:210px;"></div>
+            <div class="chat-input-row">
+              <input id="pmChatInput" class="chat-input" type="text" placeholder="اكتب رسالة خاصة..." />
+              <button class="send-btn" onclick="sendPrivateMessage()">إرسال</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="msg-side-tabs">
+          <button id="msgTabAll" class="msg-side-tab-btn active" onclick="switchMsgTab('all')">
+            <span>💬</span>
+            <span>الكل</span>
+            <span id="msgUnreadAllBadge" class="msg-unread-pill" style="display:none;">0</span>
+          </button>
+          <button id="msgTabOfficial" class="msg-side-tab-btn" onclick="switchMsgTab('official')">
+            <span>⭐</span>
+            <span>رسمي</span>
+            <span id="msgUnreadOfficialBadge" class="msg-unread-pill" style="display:none;">0</span>
+          </button>
+          <button id="msgTabFriend" class="msg-side-tab-btn" onclick="switchMsgTab('friend')">
+            <span>👤</span>
+            <span>صديق</span>
+            <span id="msgUnreadFriendBadge" class="msg-unread-pill" style="display:none;">0</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. قسم أنا -->
+    <section id="sec-profile" class="view-section">
+      <div id="profileCoverBanner" class="hofun-cover-banner">
+        <div class="hofun-top-circles">
+          <div class="hofun-circle-group">
+            <button class="hofun-circle-btn" onclick="openEditProfileModal()" title="تحرير الملف الشخصي">⚙️</button>
+            <button class="hofun-circle-btn" onclick="openMyRoomOrCreatePrompt()" title="غرفتي الخاصة">🏠</button>
+            <button class="hofun-circle-btn" onclick="openProfileGuideModal()" title="دليل الحساب">❓</button>
+            <label class="hofun-circle-btn" title="تغيير صورة الغلاف" style="cursor:pointer;">
+              🖼️
+              <input type="file" accept="image/*,.png,.jpg,.jpeg,.webp,.gif,.bmp,.heic,.heif,.avif,.svg" style="display:none;" onchange="handleProfileCoverUpload(event)" />
+            </label>
+          </div>
+          <div class="hofun-brand-watermark">SKY</div>
+        </div>
+
+        <button class="hofun-vip-ribbon" onclick="openVipModal()">
+          <span>👑 VIP <span id="meVipBadgeNum">0</span></span>
+          <span>&lt;</span>
+        </button>
+      </div>
+
+      <div class="hofun-profile-card">
+        <img id="myAvatar" class="hofun-avatar-float" src="" alt="Me" onclick="openDetailedProfileModal()" title="فتح الملف الشخصي التفصيلي" />
+
+        <div class="hofun-user-header">
+          <div class="hofun-name-row">
+            <span id="myNameDisplay" class="hofun-user-name"></span>
+            <span id="myGenderDot" class="hofun-gender-dot">♂</span>
+          </div>
+
+          <div class="hofun-id-row">
+            <span class="hofun-id-badge">ID</span>
+            <span id="myIdDisplay"></span>
+            <button class="hofun-copy-btn" onclick="copyMyIdToClipboard()" title="نسخ ID">📋</button>
+            <span>|</span>
+            <span id="myCountryCodeText">SA 🇸🇦</span>
+          </div>
+
+          <div class="hofun-lv-row">
+            <span class="hofun-lv-pill">💎 Lv<span id="myWealthLvNum">5</span></span>
+            <span class="hofun-lv-pill charm">💠 Lv<span id="myCharmLvNum">9</span></span>
+          </div>
+        </div>
+
+        <div class="hofun-stats-row">
+          <div class="hofun-stat-item" onclick="switchSection('messages'); switchMsgTab('friend');">
+            <div id="statFriendsCount" class="hofun-stat-num">1</div>
+            <div class="hofun-stat-lbl">اصدقاء</div>
+          </div>
+          <div class="hofun-stat-item" onclick="openFansModal()">
+            <div id="statFansCount" class="hofun-stat-num">2</div>
+            <div class="hofun-stat-lbl">مشجعون</div>
+          </div>
+          <div class="hofun-stat-item" onclick="switchSection('rooms'); filterRooms('followed');">
+            <div id="statFollowingCount" class="hofun-stat-num">1</div>
+            <div class="hofun-stat-lbl">متابعون</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hofun-dual-wallets">
+        <div class="hofun-wallet-box gold-dark" onclick="openWalletAndRechargeModal('wallet')">
+          <div>
+            <div class="hofun-wallet-title">&lt; محفظتي</div>
+            <div id="meCoinsMini" class="hofun-wallet-val">0</div>
+          </div>
+          <div class="hofun-wallet-icon">💰</div>
+        </div>
+
+        <div class="hofun-wallet-box blue-dark" onclick="openMyIncomeModal()">
+          <div>
+            <div class="hofun-wallet-title">&lt; دخلي</div>
+            <div id="meIncomeMini" class="hofun-wallet-val cyan">92.1K</div>
+          </div>
+          <div class="hofun-wallet-icon">💎</div>
+        </div>
+      </div>
+
+      <div class="hofun-white-section">
+        <div class="hofun-grid-4">
+          <button class="hofun-icon-cell" onclick="openEntriesAndCrownModal()">
+            <div class="hofun-3d-badge" style="background:linear-gradient(135deg,#fef3c7,#fde68a);">🛍️</div>
+            <span class="hofun-cell-lbl">متجر</span>
+          </button>
+          <button class="hofun-icon-cell" onclick="openMyCpModal()">
+            <div class="hofun-3d-badge" style="background:linear-gradient(135deg,#ffe4e6,#fecdd3);">💝</div>
+            <span class="hofun-cell-lbl">CP الخاص بي</span>
+          </button>
+          <button class="hofun-icon-cell" onclick="openFamilyModal()">
+            <div class="hofun-3d-badge" style="background:linear-gradient(135deg,#ffedd5,#fed7aa);">🏡</div>
+            <span class="hofun-cell-lbl">عائلة</span>
+          </button>
+          <button class="hofun-icon-cell" onclick="openAgencyModal()">
+            <div class="hofun-3d-badge" style="background:linear-gradient(135deg,#fee2e2,#fca5a5);">🅰️</div>
+            <span class="hofun-cell-lbl">وكالة</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="hofun-white-section">
+        <div class="hofun-checkin-header" onclick="claimDailyCheckin()">
+          <span class="hofun-checkin-title">تسجيل الدخول</span>
+          <span style="font-size:12px; color:#6366f1; font-weight:800;">&lt;</span>
+        </div>
+        <div id="dailyCheckinRow" class="hofun-days-row"></div>
+      </div>
+
+      <div class="hofun-white-section">
+        <div class="hofun-grid-5">
+          <button class="hofun-icon-cell" onclick="openMedalsModal()">
+            <div class="hofun-purple-circle">🛡️</div>
+            <span class="hofun-cell-lbl">ميدالية</span>
+          </button>
+          <button class="hofun-icon-cell" onclick="openFancyIdModal()">
+            <div class="hofun-purple-circle" style="font-size:12px; font-weight:900;">ID</div>
+            <span class="hofun-cell-lbl">بطاقة هوية جميلة</span>
+          </button>
+          <button class="hofun-icon-cell" onclick="openMyLevelModal()">
+            <div class="hofun-purple-circle">📈</div>
+            <span class="hofun-cell-lbl">مستواي</span>
+          </button>
+          <button class="hofun-icon-cell" onclick="openRecordsHistoryModal()">
+            <div class="hofun-purple-circle">📋</div>
+            <span class="hofun-cell-lbl">تسجيل</span>
+          </button>
+          <button class="hofun-icon-cell" onclick="openDailyTasksModal()">
+            <div class="hofun-purple-circle">⭐</div>
+            <span class="hofun-cell-lbl">مهمة</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="hofun-white-section">
+        <div style="font-size:13.5px; font-weight:900; color:#0f172a; margin-bottom:4px;">الألعاب الأخيرة</div>
+        <div class="hofun-games-row">
+          <div class="hofun-game-thumb" style="background:linear-gradient(135deg,#92400e,#d97706);" onclick="runMiniGame('chest', 'كنز كليوباترا', '🏺')">
+            <div class="hofun-game-thumb-icon">👸</div>
+            <div class="hofun-game-thumb-name">CLEOPATRA</div>
+          </div>
+          <div class="hofun-game-thumb" style="background:linear-gradient(135deg,#065f46,#059669);" onclick="runMiniGame('dice', 'وادي الجواهر', '💎')">
+            <div class="hofun-game-thumb-icon">💎</div>
+            <div class="hofun-game-thumb-name">GEMS</div>
+          </div>
+          <div class="hofun-game-thumb" style="background:linear-gradient(135deg,#6d28d9,#db2777);" onclick="runMiniGame('slots', 'سباق الحظ 777', '🎰')">
+            <div class="hofun-game-thumb-icon">🍒</div>
+            <div class="hofun-game-thumb-name">LUCKY 77</div>
+          </div>
+          <div class="hofun-game-thumb" style="background:linear-gradient(135deg,#78350f,#b45309);" onclick="runMiniGame('wheel', 'التاج الذهبي', '👑')">
+            <div class="hofun-game-thumb-icon">👑</div>
+            <div class="hofun-game-thumb-name">ROYAL</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- الشريط السفلي مع أيقونة مكافأة الدعوة بجوار الغرف -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-rooms" onclick="switchSection('rooms')">🏠<span id="navLblRooms">الغرف</span></button>
+    <button class="nav-item nav-invite-special" id="nav-invite" onclick="openInviteRewardModal()">🎁<span>مكافأة الدعوة</span></button>
+    <button class="nav-item" id="nav-activity" onclick="switchSection('activity')">📢<span id="navLblActivity">نشاط</span></button>
+    <button class="nav-item" id="nav-messages" onclick="switchSection('messages')">💬<span id="navLblMessages">الرسائل</span><span id="navUnreadDot" class="unread-red-dot" style="top:0; right:6px;"></span></button>
+    <button class="nav-item" id="nav-profile" onclick="switchSection('profile')">👤<span id="navLblProfile">أنا</span></button>
+  </nav>
+
+  <!-- نافذة منبثقة عامة -->
+  <div id="modalOverlay" class="modal-overlay" onclick="closeModalOnBackdrop(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <span id="modalTitle">نافذة</span>
+        <button class="close-btn" onclick="closeModal()">✖</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- مشغل الصوت الفعلي لأغاني الهاتف داخل الغرف (نظام زينة لايف) -->
+  <audio id="phoneMusicPlayer" preload="auto" loop></audio>
+  <input id="phoneMusicFileInput" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac,.opus,.webm" style="display:none;" onchange="handlePhoneMusicFileSelected(event)" />
 
