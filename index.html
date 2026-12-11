@@ -155,4 +155,230 @@
   </style>
 </head>
 <body>
+  <!-- شريط إعلان عابر لجميع الغرف -->
+  <div id="globalBannerTicker">
+    <div id="globalBannerText" class="ticker-text"></div>
+  </div>
+
+  <!-- شاشة تسجيل الدخول بخلفية سادة -->
+  <div id="authScreen">
+    <div class="auth-box">
+      <div class="sky-logo-hero">✨ سكاي • SKY ✨</div>
+      <div class="auth-sub">سجّل بحساب Gmail أو رقم الهاتف وكلمة المرور وأكد الرمز للدخول</div>
+
+      <div id="authStep1">
+        <input id="authContactInput" class="auth-input" type="text" placeholder="حساب Gmail أو رقم الهاتف (حساب واحد لكل رقم/إيميل)" />
+        <input id="authPassInput" class="auth-input" type="password" placeholder="كلمة المرور" />
+        <button class="auth-btn" onclick="sendAuthOtp()">إرسال رمز التأكيد</button>
+      </div>
+
+      <div id="authStep2" style="display:none;">
+        <div id="authOtpNotice" style="font-size:12px; color:var(--gold); margin-bottom:8px; text-align:center;"></div>
+        <input id="authOtpInput" class="auth-input" type="text" placeholder="أدخل رمز التأكيد المرسل" />
+        <button class="auth-btn" onclick="confirmAuthAndEnter()">تأكيد والدخول إلى سكاي</button>
+        <button class="action-btn" style="width:100%; margin-top:8px;" onclick="backAuthStep1()">تغيير البيانات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- الشريط العلوي داخل الغرفة فقط (الضغط على صورتك يفتح ملفك الشخصي أنا) -->
+  <header id="roomTopBar" class="top-bar">
+    <div class="room-info">
+      <img id="topRoomAvatar" class="room-avatar" src="" alt="Room" onclick="event.stopPropagation(); switchSection('profile');" title="ملفي الشخصي" />
+      <div onclick="switchSection('rooms')">
+        <div id="topOwnerTitle" class="room-title"></div>
+        <div id="topRoomMeta" class="room-id"></div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" onclick="openRoomUsersModal()">👥 <span id="roomUsersCount">0</span></button>
+      <button class="icon-btn gold" onclick="openCupModal()">🏆</button>
+      <button class="icon-btn gold" onclick="openVipModal()">👑</button>
+    </div>
+  </header>
+
+  <main class="main-view">
+    <!-- 1. قسم الغرف (بدون شريط علوي) -->
+    <section id="sec-rooms" class="view-section active">
+      <div class="rooms-header">
+        <div class="tabs-row">
+          <button id="tabAllRooms" class="tab-pill active" onclick="filterRooms('all')">كل الغرف</button>
+          <button id="tabFollowedRooms" class="tab-pill" onclick="filterRooms('followed')">متابع</button>
+        </div>
+        <button class="create-room-btn" onclick="openCreateRoomModal()">
+          <span>+</span>
+          <span>إنشاء غرفة جديدة</span>
+        </button>
+      </div>
+
+      <!-- شريط الأعلام للفلترة -->
+      <div id="flagsStrip" class="flags-strip"></div>
+
+      <!-- شبكة الغرف -->
+      <div id="roomsGrid" class="rooms-grid"></div>
+    </section>
+
+    <!-- 2. قسم الغرفة والمايكات -->
+    <section id="sec-room-view" class="view-section room-canvas-bg">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <button class="icon-btn" onclick="switchSection('rooms')">⬅️ الغرف</button>
+        <div style="display:flex; gap:6px;">
+          <button class="icon-btn" onclick="openInviteByIdModal()">➕ دعوة ID</button>
+          <button class="icon-btn" onclick="toggleFollowCurrentRoom()">⭐ <span id="followBtnText">متابعة</span></button>
+        </div>
+      </div>
+
+      <!-- مشغل الموسيقى (مع زر إخفاء وزر إكس للفصل التام) -->
+      <div id="musicBar" class="music-bar hidden">
+        <div style="font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:165px;">
+          🎶 <strong id="trackTitle">تشغيل الصوت</strong>
+        </div>
+        <div class="music-controls">
+          <button class="music-btn" id="playPauseBtn" onclick="toggleMusicPlay()">⏸️</button>
+          <button class="music-btn" onclick="hideMusicBar()">إخفاء</button>
+          <button class="music-btn" style="background:#dc2626;" onclick="stopAndDisconnectMusic()">✖</button>
+        </div>
+      </div>
+
+      <!-- شبكة المايكات -->
+      <div id="micsGrid" class="mics-grid mics-9"></div>
+
+      <!-- تبويبات الدردشة -->
+      <div class="chat-tabs">
+        <button id="chatTabAll" class="chat-tab active" onclick="setChatFilter('all')">جميع</button>
+        <button id="chatTabChat" class="chat-tab" onclick="setChatFilter('chat')">دردشة</button>
+        <button id="chatTabGift" class="chat-tab" onclick="setChatFilter('gift')">هدية</button>
+      </div>
+
+      <div id="roomChatBox" class="chat-box"></div>
+
+      <!-- الأدوات السفلية: هدية، سماعة كتم الغرفة، مايكك، إيموشنات، ألعاب، ترس إعدادات الغرفة فقط، الموسيقى -->
+      <div class="room-bottom-tools">
+        <button class="icon-btn gold" onclick="openGiftBoxModal('normal', 1)">🎁 هدية</button>
+        <button class="icon-btn" id="muteRoomSpeakerBtn" onclick="toggleRoomSpeakerMute()">🔊</button>
+        <button class="icon-btn" id="muteMyMicBtn" onclick="toggleMyMicMute()">🎙️</button>
+        <button class="icon-btn" onclick="openEmojiPickerModal()">😄</button>
+        <button class="icon-btn" onclick="openGamesModal()">🎮 ألعاب</button>
+        <button class="icon-btn" onclick="openRoomSettingsModal()" title="إعدادات الغرفة">⚙️</button>
+        <button class="icon-btn" onclick="openMusicStudioModal()">🎵</button>
+      </div>
+
+      <div class="chat-input-row">
+        <input id="roomChatInput" class="chat-input" type="text" placeholder="اكتب رسالتك..." />
+        <button class="send-btn" onclick="sendRoomMessage()">إرسال</button>
+      </div>
+    </section>
+
+    <!-- 3. قسم نشاط -->
+    <section id="sec-activity" class="view-section">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="font-size:16px;">📢 نشاط وإعلانات العملاء</h3>
+        <button class="create-room-btn" onclick="openAddActivityModal()">+ نشر جديد</button>
+      </div>
+      <div id="adsFeedContainer"></div>
+    </section>
+
+    <!-- 4. قسم الرسائل (بدون شريط علوي وكلمة الرسائل عادية) -->
+    <section id="sec-messages" class="view-section">
+      <div style="font-size:18px; font-weight:bold; margin-bottom:10px;">الرسائل</div>
+      <div class="tabs-row">
+        <button id="tabFriends" class="tab-pill active" onclick="switchMsgTab('friends')">الأصدقاء</button>
+        <button id="tabChats" class="tab-pill" onclick="switchMsgTab('chats')">الرسائل الخاصة</button>
+        <button id="tabInvites" class="tab-pill" onclick="switchMsgTab('invites')">دعوات الانضمام</button>
+      </div>
+      <div id="friendsListView"></div>
+      <div id="privateChatView" style="display:none;">
+        <button class="icon-btn" style="margin-bottom:8px;" onclick="backToFriendsList()">⬅️ رجوع</button>
+        <div id="pmChatTitle" style="font-weight:bold; margin-bottom:8px;"></div>
+        <div id="pmChatBox" class="chat-box" style="height:230px;"></div>
+        <div class="chat-input-row">
+          <input id="pmChatInput" class="chat-input" type="text" placeholder="اكتب رسالة خاصة..." />
+          <button class="send-btn" onclick="sendPrivateMessage()">إرسال</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. قسم أنا -->
+    <section id="sec-profile" class="view-section">
+      <div style="background:var(--bg-card); padding:14px; border-radius:16px; border:1px solid rgba(255,255,255,0.1);">
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+          <img id="myAvatar" class="room-avatar" style="width:58px; height:58px;" src="" alt="Me" />
+          <div>
+            <div id="myNameDisplay" style="font-size:16px; font-weight:bold;"></div>
+            <div id="myIdDisplay" style="font-size:12px; color:var(--text-muted);"></div>
+            <div style="display:flex; gap:6px; align-items:center; margin-top:4px;">
+              <span id="myVipDisplay" class="vip-badge"></span>
+              <span id="myCrownDisplay" style="font-size:12px; color:var(--gold);"></span>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <input id="editNameInput" class="chat-input" type="text" placeholder="تعديل الاسم..." />
+          <button class="send-btn" onclick="updateMyName()">حفظ</button>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <label class="action-btn" style="flex:1; cursor:pointer;">
+            🖼️ تغيير الصورة
+            <input type="file" accept="image/*" style="display:none;" onchange="handleAvatarUpload(event)" />
+          </label>
+          <button class="action-btn" style="flex:1; border-color:var(--gold); color:var(--gold);" onclick="enterMyRoom()">
+            🚪 غرفتي الخاصة
+          </button>
+        </div>
+      </div>
+
+      <!-- الأيقونات المنفصلة داخل صفحة أنا -->
+      <div class="me-icons-grid">
+        <div class="me-tile" onclick="openWalletAndRechargeModal('wallet')">
+          <div class="me-tile-icon">💰</div>
+          <div>المحفظة والشحن</div>
+          <div id="meCoinsMini" style="font-size:11px; color:var(--gold);">0</div>
+        </div>
+        <div class="me-tile" onclick="openAgencyModal()">
+          <div class="me-tile-icon">🏢</div>
+          <div>الوكالة</div>
+        </div>
+        <div class="me-tile" onclick="openEntriesAndCrownModal()">
+          <div class="me-tile-icon">🚘</div>
+          <div>الدخوليات والتاج</div>
+        </div>
+        <div class="me-tile" onclick="openVipModal()">
+          <div class="me-tile-icon">👑</div>
+          <div>VIP والإطارات</div>
+        </div>
+        <div class="me-tile" onclick="openJoinedRoomModal()">
+          <div class="me-tile-icon">🤝</div>
+          <div>غرفة انضمامي</div>
+        </div>
+        <div class="me-tile" onclick="openGiftsSentModal()">
+          <div class="me-tile-icon">🎁</div>
+          <div>هدايا أرسلتها</div>
+        </div>
+      </div>
+
+      <!-- عرض الهدايا كأيقونات في المساحة أسفل صفحة أنا -->
+      <div id="meGiftsShelf" class="me-gifts-shelf"></div>
+    </section>
+  </main>
+
+  <!-- الشريط السفلي (الغرف - نشاط - الرسائل - أنا) -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-rooms" onclick="switchSection('rooms')">🏠<span>الغرف</span></button>
+    <button class="nav-item" id="nav-activity" onclick="switchSection('activity')">📢<span>نشاط</span></button>
+    <button class="nav-item" id="nav-messages" onclick="switchSection('messages')">💬<span>الرسائل</span></button>
+    <button class="nav-item" id="nav-profile" onclick="switchSection('profile')">👤<span>أنا</span></button>
+  </nav>
+
+  <!-- نافذة منبثقة عامة -->
+  <div id="modalOverlay" class="modal-overlay" onclick="closeModalOnBackdrop(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <span id="modalTitle">نافذة</span>
+        <button class="close-btn" onclick="closeModal()">✖</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
 
