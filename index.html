@@ -232,4 +232,670 @@
       <div id="modalBody"></div>
     </div>
   </div>
+  <script>
+    // --- البيانات الأساسية للتطبيق (سكاي) ---
+    const STORAGE_KEY = 'sky_live_app_v1';
+
+    const VIP_TIERS = [
+      { level: 1, name: 'VIP 1', cost: 100000, badge: '🥉', color: '#cd7f32', perk: 'إطار برونزي مميز + أولوية في الغرف' },
+      { level: 2, name: 'VIP 2', cost: 250000, badge: '🥈', color: '#c0c0c0', perk: 'إطار فضي + تأثير دخول' },
+      { level: 3, name: 'VIP 3', cost: 500000, badge: '🥇', color: '#ffd700', perk: 'إطار ذهبي + شارة اسم لامعة' },
+      { level: 4, name: 'VIP 4', cost: 1000000, badge: '💎', color: '#38bdf8', perk: 'إطار سماوي + هدايا خاصة' },
+      { level: 5, name: 'VIP 5', cost: 2000000, badge: '💠', color: '#818cf8', perk: 'إطار نيلي + دخول ملكي' },
+      { level: 6, name: 'VIP 6', cost: 3500000, badge: '🔮', color: '#c084fc', perk: 'إطار بنفسجي متوهج' },
+      { level: 7, name: 'VIP 7', cost: 5000000, badge: '🌹', color: '#f472b6', perk: 'إطار وردي فاخر + مميزات الدردشة' },
+      { level: 8, name: 'VIP 8', cost: 7000000, badge: '🔥', color: '#fb923c', perk: 'إطار ناري + شارة بارزة' },
+      { level: 9, name: 'VIP 9', cost: 8500000, badge: '⚡', color: '#facc15', perk: 'إطار صاعقة ذهبية' },
+      { level: 10, name: 'VIP 10', cost: 10000000, badge: '👑', color: '#ff2e93', perk: 'التاج الأعلى في سكاي + ظهور استثنائي' }
+    ];
+
+    const TRACKS = [
+      'موسيقى سكاي الهادئة - Sky Chill',
+      'جلسة سمر وصوت - Acoustic Night',
+      'إيقاع سريع للغرف - Upbeat Lounge'
+    ];
+
+    const REGULAR_GIFTS = [
+      { id: 'rose', name: 'وردة', icon: '🌹', price: 1000 },
+      { id: 'car', name: 'سيارة', icon: '🚗', price: 15000 },
+      { id: 'castle', name: 'قلعة', icon: '🏰', price: 50000 }
+    ];
+
+    // خاتم الارتباط موجود حصراً داخل هدايا الـ VIP
+    const VIP_GIFTS = [
+      { id: 'bond_ring', name: 'خاتم الارتباط', icon: '💍', price: 100000 },
+      { id: 'sky_crown', name: 'تاج سكاي الملكي', icon: '👑', price: 250000 }
+    ];
+
+    let state = {
+      me: {
+        id: '500001',
+        name: 'محمد',
+        coins: 250000,
+        vipLevel: 0,
+        followedRooms: ['room_cs'],
+        friends: [
+          { id: '500002', name: 'سلطان', mutual: true, vip: 3 },
+          { id: '500003', name: 'إبراهيم', mutual: true, vip: 2 },
+          { id: '500004', name: 'ليلى', mutual: true, vip: 1 }
+        ],
+        privateChats: {
+          '500002': [{ sender: '500002', text: 'أهلاً يا محمد، منور سكاي!' }],
+          '500003': [{ sender: '500003', text: 'جاهزين للغرفة اليوم؟' }]
+        }
+      },
+      activeRoomId: 'room_cs',
+      activePmFriendId: null,
+      musicVisible: true,
+      musicPlaying: false,
+      trackIndex: 0,
+      rooms: {
+        room_cs: {
+          id: 'room_cs',
+          codeId: '100000',
+          title: 'غرفة عملاء سكاي',
+          isCustomerService: true,
+          ownerId: '500001',
+          moderators: ['500002'],
+          bannedIds: [],
+          mutedIds: [],
+          micCount: 9,
+          bgTheme: 'default',
+          usersCount: 24,
+          image: 'https://ui-avatars.com/api/?name=Sky+CS&background=ffd447&color=000',
+          mics: Array.from({ length: 20 }, (_, i) => ({ index: i, user: null, emoji: null })),
+          donors: [
+            { userId: '500002', name: 'سلطان', amount: 75000 },
+            { userId: '500001', name: 'محمد', amount: 50000 },
+            { userId: '500003', name: 'إبراهيم', amount: 20000 },
+            { userId: '500004', name: 'ليلى', amount: 12000 }
+          ],
+          messages: [
+            { sender: 'النظام', text: 'مرحباً بكم في غرفة عملاء سكاي الرسمية.' }
+          ]
+        },
+        room_1: {
+          id: 'room_1',
+          codeId: '100101',
+          title: 'سهرة الأحباب',
+          isCustomerService: false,
+          ownerId: '500001',
+          moderators: ['500002'],
+          bannedIds: [],
+          mutedIds: [],
+          micCount: 9,
+          bgTheme: 'default',
+          usersCount: 15,
+          image: 'https://ui-avatars.com/api/?name=Room+1&background=8b3dff&color=fff',
+          mics: Array.from({ length: 20 }, (_, i) => ({ index: i, user: null, emoji: null })),
+          donors: [
+            { userId: '500001', name: 'محمد', amount: 60000 },
+            { userId: '500002', name: 'سلطان', amount: 40000 }
+          ],
+          messages: [
+            { sender: 'النظام', text: 'تم فتح الغرفة بنجاح.' }
+          ]
+        },
+        room_2: {
+          id: 'room_2',
+          codeId: '100202',
+          title: 'ديوانية الصوت',
+          isCustomerService: false,
+          ownerId: '500002',
+          moderators: [],
+          bannedIds: [],
+          mutedIds: [],
+          micCount: 12,
+          bgTheme: 'default',
+          usersCount: 9,
+          image: 'https://ui-avatars.com/api/?name=Room+2&background=ec4899&color=fff',
+          mics: Array.from({ length: 20 }, (_, i) => ({ index: i, user: null, emoji: null })),
+          donors: [
+            { userId: '500003', name: 'إبراهيم', amount: 30000 }
+          ],
+          messages: [
+            { sender: 'النظام', text: 'أهلاً بكم في ديوانية الصوت.' }
+          ]
+        }
+      }
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state = { ...state, ...parsed, me: { ...state.me, ...(parsed.me || {}) } };
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function getCurrentRoom() {
+      return state.rooms[state.activeRoomId] || state.rooms.room_cs;
+    }
+
+    function isOwnerOrMod(room, userId = state.me.id) {
+      return room.ownerId === userId || (room.moderators && room.moderators.includes(userId));
+    }
+
+    function switchSection(sec) {
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById('sec-' + sec);
+      if (target) target.classList.add('active');
+      const navMap = { rooms: 'nav-rooms', 'room-view': 'nav-room', messages: 'nav-messages', profile: 'nav-profile' };
+      if (navMap[sec]) document.getElementById(navMap[sec]).classList.add('active');
+      renderAll();
+    }
+
+    function filterRooms(mode) {
+      document.getElementById('tabAllRooms').classList.toggle('active', mode === 'all');
+      document.getElementById('tabFollowedRooms').classList.toggle('active', mode === 'followed');
+      renderRoomsGrid(mode);
+    }
+
+    function renderRoomsGrid(mode = 'all') {
+      const grid = document.getElementById('roomsGrid');
+      const list = Object.values(state.rooms).sort((a, b) => (b.isCustomerService ? 1 : 0) - (a.isCustomerService ? 1 : 0));
+      const filtered = mode === 'followed'
+        ? list.filter(r => state.me.followedRooms.includes(r.id))
+        : list;
+
+      if (!filtered.length) {
+        grid.innerHTML = '<div style="grid-column:span 2; text-align:center; color:var(--text-muted); padding:24px;">لا توجد غرف متابعة حالياً.</div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map(room => `
+        <div class="room-card ${room.isCustomerService ? 'pinned' : ''}" onclick="enterRoom('${room.id}')">
+          <img src="${room.image}" alt="${room.title}" />
+          <div class="room-card-body">
+            <div class="room-card-title">${room.isCustomerService ? '🎧 ' : ''}${room.title}</div>
+            <div class="room-card-meta">
+              <span>ID: ${room.codeId}</span>
+              <span>👥 ${room.usersCount}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function enterRoom(roomId) {
+      const room = state.rooms[roomId];
+      if (!room) return;
+      if (room.bannedIds && room.bannedIds.includes(state.me.id)) {
+        alert('أنت مطرود من هذه الغرفة.');
+        return;
+      }
+      state.activeRoomId = roomId;
+      saveState();
+      switchSection('room-view');
+    }
+
+    function toggleFollowCurrentRoom() {
+      const room = getCurrentRoom();
+      const idx = state.me.followedRooms.indexOf(room.id);
+      if (idx === -1) state.me.followedRooms.push(room.id);
+      else state.me.followedRooms.splice(idx, 1);
+      saveState();
+      renderTopAndRoom();
+    }
+
+    // --- المايكات والتحكم الفردي ---
+    function renderMics() {
+      const room = getCurrentRoom();
+      const grid = document.getElementById('micsGrid');
+      grid.className = 'mics-grid mics-' + room.micCount;
+
+      const bgMap = {
+        default: 'transparent',
+        galaxy: 'rgba(139, 61, 255, 0.14)',
+        emerald: 'rgba(16, 185, 129, 0.14)'
+      };
+      grid.style.background = bgMap[room.bgTheme] || 'transparent';
+      grid.style.borderRadius = '14px';
+      grid.style.padding = '8px';
+
+      const visibleMics = room.mics.slice(0, room.micCount);
+      grid.innerHTML = visibleMics.map(mic => {
+        const occ = mic.user;
+        const isMuted = occ && room.mutedIds.includes(occ.id);
+        const isMod = occ && isOwnerOrMod(room, occ.id);
+        const avatarSrc = occ
+          ? `https://ui-avatars.com/api/?name=${encodeURIComponent(occ.name)}&background=22d3ee&color=000`
+          : '';
+
+        return `
+          <div class="mic-slot" onclick="onMicClick(${mic.index})">
+            <div class="mic-circle ${occ ? 'occupied' : ''} ${isMuted ? 'muted' : ''}">
+              ${occ ? `<img src="${avatarSrc}" alt="${occ.name}" />` : `🎙️`}
+              ${mic.emoji ? `<div class="mic-emo">${mic.emoji}</div>` : ''}
+            </div>
+            <div class="mic-name">
+              ${isMod ? `<span class="mod-badge">🛡️</span>` : ''}
+              ${occ ? occ.name : `مايك ${mic.index + 1}`}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function onMicClick(index) {
+      const room = getCurrentRoom();
+      const mic = room.mics[index];
+      if (!mic) return;
+
+      const occ = mic.user;
+      const canManage = isOwnerOrMod(room);
+      let buttonsHtml = '';
+
+      if (!occ) {
+        buttonsHtml += `<button class="action-btn" onclick="takeMic(${index}); closeModal();">⬆️ طلوع على المايك ${index + 1}</button>`;
+      } else {
+        if (occ.id === state.me.id || canManage) {
+          buttonsHtml += `<button class="action-btn danger" onclick="leaveMic(${index}); closeModal();">⬇️ نزول من المايك</button>`;
+        }
+        const isMuted = room.mutedIds.includes(occ.id);
+        if (occ.id === state.me.id || canManage) {
+          buttonsHtml += `<button class="action-btn" onclick="toggleMuteUser('${occ.id}'); closeModal();">${isMuted ? '🔊 فتح الصوت' : '🔇 كتم الصوت'}</button>`;
+        }
+        if (canManage && occ.id !== state.me.id) {
+          buttonsHtml += `<button class="action-btn danger" onclick="kickUserFromRoom('${occ.id}', ${index}); closeModal();">🚫 طرد من الغرفة</button>`;
+        }
+      }
+
+      if (!buttonsHtml) {
+        buttonsHtml = `<div style="text-align:center; color:var(--text-muted); font-size:13px;">هذا المايك مشغول بواسطة ${occ.name}</div>`;
+      }
+
+      openModal(`خيارات المايك (${index + 1})`, `<div class="action-list">${buttonsHtml}</div>`);
+    }
+
+    function takeMic(index) {
+      const room = getCurrentRoom();
+      // إزالة المستخدم من أي مايك سابق ليكون المايك مستقلاً
+      room.mics.forEach(m => { if (m.user && m.user.id === state.me.id) m.user = null; });
+      room.mics[index].user = { id: state.me.id, name: state.me.name };
+      saveState();
+      renderMics();
+    }
+
+    function leaveMic(index) {
+      const room = getCurrentRoom();
+      if (room.mics[index]) room.mics[index].user = null;
+      saveState();
+      renderMics();
+    }
+
+    function toggleMuteUser(userId) {
+      const room = getCurrentRoom();
+      const idx = room.mutedIds.indexOf(userId);
+      if (idx === -1) room.mutedIds.push(userId);
+      else room.mutedIds.splice(idx, 1);
+      saveState();
+      renderMics();
+    }
+
+    function kickUserFromRoom(userId, micIndex) {
+      const room = getCurrentRoom();
+      if (!room.bannedIds.includes(userId)) room.bannedIds.push(userId);
+      if (room.mics[micIndex]) room.mics[micIndex].user = null;
+      saveState();
+      renderMics();
+    }
+
+    function sendMicEmoji(emo) {
+      const room = getCurrentRoom();
+      const myMic = room.mics.find(m => m.user && m.user.id === state.me.id);
+      if (!myMic) {
+        alert('اطلع على المايك أولاً ليظهر الإيموشن فوق مايكك.');
+        return;
+      }
+      myMic.emoji = emo;
+      renderMics();
+      setTimeout(() => {
+        myMic.emoji = null;
+        renderMics();
+      }, 2500);
+    }
+
+    // --- إعدادات الغرفة والمشرفين وعدد المايكات ---
+    function openRoomSettingsModal() {
+      const room = getCurrentRoom();
+      const allowed = isOwnerOrMod(room);
+      if (!allowed) {
+        alert('إعدادات الغرفة متاحة لصاحب الغرفة والمشرفين فقط.');
+        return;
+      }
+
+      const modsHtml = state.me.friends.map(f => {
+        const active = room.moderators.includes(f.id);
+        return `<button class="action-btn" onclick="toggleMod('${f.id}'); openRoomSettingsModal();">${active ? '✅ إزالة إشراف:' : '➕ تعيين مشرف:'} ${f.name}</button>`;
+      }).join('');
+
+      openModal('إعدادات الغرفة', `
+        <div class="action-list">
+          <div style="font-size:12px; color:var(--text-muted);">عدد المايكات في الغرفة:</div>
+          <div style="display:flex; gap:6px;">
+            <button class="action-btn" style="flex:1;" onclick="setMicCount(9); closeModal();">9 مايك</button>
+            <button class="action-btn" style="flex:1;" onclick="setMicCount(12); closeModal();">12 مايك</button>
+            <button class="action-btn" style="flex:1;" onclick="setMicCount(20); closeModal();">20 مايك</button>
+          </div>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:6px;">تغيير خلفية الغرفة:</div>
+          <div style="display:flex; gap:6px;">
+            <button class="action-btn" style="flex:1;" onclick="setRoomBg('default'); closeModal();">افتراضي</button>
+            <button class="action-btn" style="flex:1;" onclick="setRoomBg('galaxy'); closeModal();">بنفسجي</button>
+            <button class="action-btn" style="flex:1;" onclick="setRoomBg('emerald'); closeModal();">زمردي</button>
+          </div>
+          ${room.ownerId === state.me.id ? `<div style="font-size:12px; color:var(--text-muted); margin-top:6px;">إدارة المشرفين:</div>${modsHtml}` : ''}
+        </div>
+      `);
+    }
+
+    function setMicCount(count) {
+      const room = getCurrentRoom();
+      room.micCount = count;
+      saveState();
+      renderMics();
+    }
+
+    function setRoomBg(bg) {
+      const room = getCurrentRoom();
+      room.bgTheme = bg;
+      saveState();
+      renderMics();
+    }
+
+    function toggleMod(userId) {
+      const room = getCurrentRoom();
+      if (room.ownerId !== state.me.id) return;
+      const idx = room.moderators.indexOf(userId);
+      if (idx === -1) room.moderators.push(userId);
+      else room.moderators.splice(idx, 1);
+      saveState();
+      renderMics();
+    }
+
+    // --- الموسيقى ---
+    function hideMusicBar() {
+      state.musicVisible = false;
+      saveState();
+      renderMusicBar();
+    }
+
+    function toggleMusicBar() {
+      state.musicVisible = !state.musicVisible;
+      saveState();
+      renderMusicBar();
+    }
+
+    function renderMusicBar() {
+      const bar = document.getElementById('musicBar');
+      bar.classList.toggle('hidden', !state.musicVisible);
+      document.getElementById('trackTitle').textContent = TRACKS[state.trackIndex];
+      document.getElementById('playPauseBtn').textContent = state.musicPlaying ? '⏸️' : '▶️';
+    }
+
+    function togglePlayTrack() {
+      state.musicPlaying = !state.musicPlaying;
+      renderMusicBar();
+    }
+
+    function nextTrack() {
+      state.trackIndex = (state.trackIndex + 1) % TRACKS.length;
+      renderMusicBar();
+    }
+
+    function prevTrack() {
+      state.trackIndex = (state.trackIndex - 1 + TRACKS.length) % TRACKS.length;
+      renderMusicBar();
+    }
+
+    // --- الكأس والأعلام وعدد المتواجدين و VIP ---
+    function openCupModal() {
+      const room = getCurrentRoom();
+      const sorted = [...room.donors].sort((a, b) => b.amount - a.amount);
+      const medals = ['🥇 الأول', '🥈 الثاني', '🥉 الثالث'];
+      const html = sorted.map((d, i) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:8px; margin-bottom:6px; border-radius:10px; background:${i < 3 ? 'rgba(255,212,71,0.14)' : 'rgba(255,255,255,0.05)'}; border:${i < 3 ? '1px solid var(--gold)' : 'none'};">
+          <span><strong>${medals[i] || `#${i + 1}`}</strong> — ${d.name}</span>
+          <span style="color:var(--gold); font-weight:bold;">${d.amount.toLocaleString()}</span>
+        </div>
+      `).join('');
+      openModal('🏆 متصدرو الكوينز في الغرفة', html || 'لا يوجد متبرعون بعد.');
+    }
+
+    function openFlagsModal() {
+      openModal('🏳️ الأعلام واللغات', `
+        <div class="action-list">
+          <div class="action-btn">🇸🇦 السعودية</div>
+          <div class="action-btn">🇪🇬 مصر</div>
+          <div class="action-btn">🇦🇪 الإمارات</div>
+          <div class="action-btn">🇩🇪 ألمانيا</div>
+        </div>
+      `);
+    }
+
+    function openRoomCountModal() {
+      const room = getCurrentRoom();
+      openModal('👥 عدد المتواجدين', `<div style="text-align:center; padding:12px;">إجمالي المتواجدين في <strong>${room.title}</strong>: <strong>${room.usersCount}</strong></div>`);
+    }
+
+    function openVipModal() {
+      const html = VIP_TIERS.map(tier => {
+        const owned = state.me.vipLevel >= tier.level;
+        return `
+          <div style="padding:10px; border-radius:12px; margin-bottom:8px; background:rgba(255,255,255,0.05); border:1px solid ${tier.color};">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <strong style="color:${tier.color};">${tier.badge} ${tier.name}</strong>
+              <span>💰 ${tier.cost.toLocaleString()}</span>
+            </div>
+            <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">${tier.perk}</div>
+            <button class="action-btn" onclick="buyVip(${tier.level}, ${tier.cost})">${owned ? 'مفعّل بالفعل' : 'شراء المستوى'}</button>
+          </div>
+        `;
+      }).join('');
+      openModal('👑 مستويات VIP (من 100 ألف إلى 10 مليون)', html);
+    }
+
+    function buyVip(level, cost) {
+      if (state.me.vipLevel >= level) {
+        alert('هذا المستوى مفعّل بالفعل.');
+        return;
+      }
+      if (state.me.coins < cost) {
+        alert('رصيد الكوينز غير كافٍ لشراء هذا المستوى.');
+        return;
+      }
+      state.me.coins -= cost;
+      state.me.vipLevel = level;
+      saveState();
+      renderAll();
+      openVipModal();
+    }
+
+    // --- الهدايا (خاتم الارتباط داخل هدايا VIP فقط) ---
+    function openGiftsModal(vipOnly) {
+      const list = vipOnly ? VIP_GIFTS : REGULAR_GIFTS;
+      const html = list.map(g => `
+        <button class="action-btn" onclick="sendGift('${g.name}', ${g.price}); closeModal();">
+          ${g.icon} ${g.name} — 💰 ${g.price.toLocaleString()}
+        </button>
+      `).join('');
+      openModal(vipOnly ? '💎 هدايا VIP (وتشمل خاتم الارتباط)' : '🎁 الهدايا العامة', `<div class="action-list">${html}</div>`);
+    }
+
+    function sendGift(giftName, price) {
+      if (state.me.coins < price) {
+        alert('رصيد الكوينز غير كافٍ.');
+        return;
+      }
+      state.me.coins -= price;
+      const room = getCurrentRoom();
+      room.messages.push({ sender: '🎁 هدية', text: `${state.me.name} أرسل (${giftName}) بقيمة ${price.toLocaleString()} كوينز` });
+      const donor = room.donors.find(d => d.userId === state.me.id);
+      if (donor) donor.amount += price;
+      else room.donors.push({ userId: state.me.id, name: state.me.name, amount: price });
+      saveState();
+      renderAll();
+    }
+
+    // --- الدردشة والأصدقاء والرسائل الخاصة ---
+    function sendRoomMessage() {
+      const input = document.getElementById('roomChatInput');
+      const text = input.value.trim();
+      if (!text) return;
+      const room = getCurrentRoom();
+      if (room.mutedIds && room.mutedIds.includes(state.me.id)) {
+        alert('أنت مكتوم في هذه الغرفة.');
+        return;
+      }
+      room.messages.push({ sender: state.me.name, text });
+      input.value = '';
+      saveState();
+      renderChat();
+    }
+
+    function renderChat() {
+      const room = getCurrentRoom();
+      const box = document.getElementById('roomChatBox');
+      box.innerHTML = room.messages.map(m => `<div class="chat-msg"><strong>${m.sender}:</strong> ${m.text}</div>`).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function switchMsgTab(tab) {
+      document.getElementById('tabFriends').classList.toggle('active', tab === 'friends');
+      document.getElementById('tabChats').classList.toggle('active', tab === 'chats');
+      document.getElementById('privateChatView').style.display = 'none';
+      document.getElementById('friendsListView').style.display = 'block';
+      renderFriendsOrChats(tab);
+    }
+
+    function renderFriendsOrChats(tab = 'friends') {
+      const container = document.getElementById('friendsListView');
+      const mutuals = state.me.friends.filter(f => f.mutual);
+      if (!mutuals.length) {
+        container.innerHTML = '<div style="color:var(--text-muted); text-align:center; padding:20px;">لا يوجد أصدقاء مضافون بشكل متبادل.</div>';
+        return;
+      }
+      container.innerHTML = mutuals.map(f => {
+        const msgs = state.me.privateChats[f.id] || [];
+        const lastMsg = msgs.length ? msgs[msgs.length - 1].text : 'اضغط لبدء محادثة خاصة';
+        return `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:10px; background:var(--bg-card); border-radius:12px; margin-bottom:8px; cursor:pointer;" onclick="openPrivateChat('${f.id}')">
+            <div>
+              <div style="font-weight:bold;">${f.name} <span style="font-size:11px; color:var(--text-muted);">(ID: ${f.id})</span></div>
+              <div style="font-size:12px; color:var(--text-muted);">${tab === 'chats' ? lastMsg : 'صديق متبادل'}</div>
+            </div>
+            <span class="vip-badge">VIP ${f.vip}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openPrivateChat(friendId) {
+      const friend = state.me.friends.find(f => f.id === friendId);
+      if (!friend) return;
+      state.activePmFriendId = friendId;
+      document.getElementById('friendsListView').style.display = 'none';
+      document.getElementById('privateChatView').style.display = 'block';
+      document.getElementById('pmChatTitle').textContent = `محادثة خاصة مع ${friend.name}`;
+      renderPrivateMessages();
+    }
+
+    function backToFriendsList() {
+      state.activePmFriendId = null;
+      document.getElementById('privateChatView').style.display = 'none';
+      document.getElementById('friendsListView').style.display = 'block';
+      renderFriendsOrChats('friends');
+    }
+
+    function renderPrivateMessages() {
+      const box = document.getElementById('pmChatBox');
+      const msgs = state.me.privateChats[state.activePmFriendId] || [];
+      box.innerHTML = msgs.map(m => {
+        const isMe = m.sender === state.me.id;
+        return `<div class="chat-msg"><strong>${isMe ? state.me.name : 'الطرف الآخر'}:</strong> ${m.text}</div>`;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendPrivateMessage() {
+      const input = document.getElementById('pmChatInput');
+      const text = input.value.trim();
+      if (!text || !state.activePmFriendId) return;
+      if (!state.me.privateChats[state.activePmFriendId]) state.me.privateChats[state.activePmFriendId] = [];
+      state.me.privateChats[state.activePmFriendId].push({ sender: state.me.id, text });
+      input.value = '';
+      saveState();
+      renderPrivateMessages();
+    }
+
+    // --- الحساب ---
+    function updateMyName() {
+      const val = document.getElementById('editNameInput').value.trim();
+      if (!val) return;
+      state.me.name = val;
+      document.getElementById('editNameInput').value = '';
+      saveState();
+      renderAll();
+    }
+
+    function addDemoCoins() {
+      state.me.coins += 100000;
+      saveState();
+      renderAll();
+    }
+
+    // --- النوافذ ---
+    function openModal(title, bodyHtml) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = bodyHtml;
+      document.getElementById('modalOverlay').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.remove('open');
+    }
+
+    function closeModalOnBackdrop(e) {
+      if (e.target.id === 'modalOverlay') closeModal();
+    }
+
+    function renderTopAndRoom() {
+      const room = getCurrentRoom();
+      document.getElementById('topTitle').textContent = room.title;
+      document.getElementById('topSub').textContent = `ID: ${room.codeId}`;
+      document.getElementById('topAvatar').src = room.image;
+      document.getElementById('roomUsersCount').textContent = room.usersCount;
+
+      const followed = state.me.followedRooms.includes(room.id);
+      document.getElementById('followBtnText').textContent = followed ? 'متابَع' : 'متابعة';
+
+      document.getElementById('myNameDisplay').textContent = state.me.name;
+      document.getElementById('myIdDisplay').textContent = `ID: ${state.me.id}`;
+      document.getElementById('myCoinsDisplay').textContent = state.me.coins.toLocaleString();
+      document.getElementById('myVipDisplay').textContent = `VIP ${state.me.vipLevel}`;
+    }
+
+    function renderAll() {
+      renderTopAndRoom();
+      renderRoomsGrid(document.getElementById('tabFollowedRooms').classList.contains('active') ? 'followed' : 'all');
+      renderMusicBar();
+      renderMics();
+      renderChat();
+      renderFriendsOrChats(document.getElementById('tabChats').classList.contains('active') ? 'chats' : 'friends');
+    }
+
+    loadState();
+    renderAll();
+  </script>
+</body>
+</html>
 
