@@ -367,4 +367,1669 @@
       <div id="modalBody"></div>
     </div>
   </div>
+  <script>
+    const STORAGE_KEY = 'sky_live_ultimate_v4';
+    const FOUNDER_WALLET_KEY = 'sky_founder_secret_vault_v1';
+
+    const COUNTRIES = [
+      { code: 'ALL', label: '🌍 كل الدول' },
+      { code: 'SA', label: '🇸🇦 السعودية' },
+      { code: 'EG', label: '🇪🇬 مصر' },
+      { code: 'AE', label: '🇦🇪 الإمارات' },
+      { code: 'KW', label: '🇰🇼 الكويت' },
+      { code: 'QA', label: '🇶🇦 قطر' },
+      { code: 'BH', label: '🇧🇭 البحرين' },
+      { code: 'OM', label: '🇴🇲 عمان' },
+      { code: 'JO', label: '🇯🇴 الأردن' },
+      { code: 'IQ', label: '🇮🇶 العراق' },
+      { code: 'LB', label: '🇱🇧 لبنان' },
+      { code: 'MA', label: '🇲🇦 المغرب' },
+      { code: 'DZ', label: '🇩🇿 الجزائر' },
+      { code: 'TN', label: '🇹🇳 تونس' },
+      { code: 'TR', label: '🇹🇷 تركيا' },
+      { code: 'DE', label: '🇩🇪 ألمانيا' },
+      { code: 'GB', label: '🇬🇧 بريطانيا' },
+      { code: 'US', label: '🇺🇸 أمريكا' }
+    ];
+
+    const EMOJIS_LIST = ['😂', '❤️', '🔥', '👏', '🎵', '😎', '🤩', '🥳', '😍', '🙌', '💥', '👑', '🌹', '💃', '🕺', '🎉'];
+
+    const VIP_TIERS = [
+      { level: 1, name: 'VIP 1', cost: 100000, badge: '🥉', color: '#cd7f32', perk: 'إطار برونزي + شارة مميزة' },
+      { level: 2, name: 'VIP 2', cost: 250000, badge: '🥈', color: '#c0c0c0', perk: 'إطار فضي + أولوية دخول' },
+      { level: 3, name: 'VIP 3', cost: 500000, badge: '🥇', color: '#ffd700', perk: 'إطار ذهبي + تمييز الاسم' },
+      { level: 4, name: 'VIP 4', cost: 1000000, badge: '💎', color: '#38bdf8', perk: 'إطار سماوي + هدايا خاصة' },
+      { level: 5, name: 'VIP 5', cost: 2000000, badge: '💠', color: '#818cf8', perk: 'إطار نيلي + مظهر ملكي' },
+      { level: 6, name: 'VIP 6', cost: 3500000, badge: '🔮', color: '#c084fc', perk: 'إطار بنفسجي متوهج' },
+      { level: 7, name: 'VIP 7', cost: 5000000, badge: '🌹', color: '#f472b6', perk: 'إطار وردي فاخر' },
+      { level: 8, name: 'VIP 8', cost: 7000000, badge: '🔥', color: '#fb923c', perk: 'إطار ناري بارز' },
+      { level: 9, name: 'VIP 9', cost: 8500000, badge: '⚡', color: '#facc15', perk: 'إطار صاعقة ذهبية' },
+      { level: 10, name: 'VIP 10', cost: 10000000, badge: '👑', color: '#ff2e93', perk: 'التاج الأعلى في سكاي' }
+    ];
+
+    const ENTRY_RIDES = [
+      { id: 'ride_falcon', name: 'دخولية الصقر الذهبي', icon: '🦅', cost: 150000, soundFreq: 520 },
+      { id: 'ride_car', name: 'دخولية السيارة الفاخرة', icon: '🏎️', cost: 350000, soundFreq: 660 },
+      { id: 'ride_dragon', name: 'دخولية التنين الملكي', icon: '🐉', cost: 800000, soundFreq: 780 }
+    ];
+
+    const CROWNS_SHOP = [
+      { id: 'crown_1', name: 'تاج الأمير', icon: '👑', cost: 120000 },
+      { id: 'crown_2', name: 'تاج الماس', icon: '💎', cost: 400000 },
+      { id: 'crown_3', name: 'تاج الإمبراطور', icon: '🔱', cost: 900000 }
+    ];
+
+    const RECHARGE_PACKAGES = [
+      { usd: '$1', coins: 100000 },
+      { usd: '$5', coins: 600000 },
+      { usd: '$10', coins: 1500000 },
+      { usd: '$25', coins: 4000000 },
+      { usd: '$50', coins: 10000000 }
+    ];
+
+    const LUCKY_MULTIPLIERS = [1, 7, 15, 40, 77, 10];
+    const LUCKY_GIFTS = [
+      { name: 'حظ الصغير', icon: '🎲', price: 5 },
+      { name: 'نجمة الحظ', icon: '⭐', price: 50 },
+      { name: 'شعلة الحظ', icon: '🔥', price: 250 },
+      { name: 'صندوق الحظ الكبير', icon: '🧰', price: 1000 }
+    ];
+
+    const NORMAL_GIFTS = [
+      { name: 'وردة', icon: '🌹', price: 500 },
+      { name: 'قلب ذهبي', icon: '💛', price: 2000 },
+      { name: 'ميكروفون ماسي', icon: '🎤', price: 10000 },
+      { name: 'يخت فاخر', icon: '🛥️', price: 45000 },
+      { name: 'قصر سكاي', icon: '🏰', price: 150000 }
+    ];
+
+    const COUNTRY_GIFTS = [
+      { name: 'علم السعودية', icon: '🇸🇦', price: 15000 },
+      { name: 'علم مصر', icon: '🇪🇬', price: 15000 },
+      { name: 'علم الإمارات', icon: '🇦🇪', price: 20000 },
+      { name: 'علم الكويت', icon: '🇰🇼', price: 20000 },
+      { name: 'علم المغرب', icon: '🇲🇦', price: 20000 },
+      { name: 'علم ألمانيا', icon: '🇩🇪', price: 30000 }
+    ];
+
+    const VIP_CATEGORY_GIFTS = [
+      { name: 'خاتم الارتباط', icon: '💍', price: 250000, isBondRing: true },
+      { name: 'سوار الوفاء', icon: '📿', price: 500000, globalAlert: true },
+      { name: 'تاج سكاي الملكي', icon: '👑', price: 1200000, globalAlert: true }
+    ];
+
+    const VPN_GIFTS = [
+      { name: 'درع VPN الذهبي', icon: '🛡️', price: 400000, globalAlert: true },
+      { name: 'نفق VPN الملكي', icon: '🌐', price: 950000, globalAlert: true },
+      { name: 'قوة VPN المطلقة', icon: '⚡', price: 2000000, globalAlert: true }
+    ];
+
+    const PRESET_BACKGROUNDS = [
+      { id: 'ocean', name: 'البحر الأزرق', css: 'linear-gradient(180deg, #06283d, #0d47a1)' },
+      { id: 'giraffe', name: 'سفاري الزرافة', css: 'linear-gradient(180deg, #5c3a16, #b45309)' },
+      { id: 'lion', name: 'عرين الأسد', css: 'linear-gradient(180deg, #451a03, #991b1b)' }
+    ];
+
+    let pendingOtp = '';
+    let tempContact = '';
+    let tempPass = '';
+    let localAudioEl = new Audio();
+    let localStream = null;
+    let roomSpeakerMuted = false;
+    let myMicMuted = false;
+
+    let state = {
+      isAuthenticated: false,
+      registeredAccounts: {}, // حفظ حساب واحد لكل رقم هاتف أو Gmail
+      selectedCountry: 'ALL',
+      chatFilter: 'all',
+      musicPlaying: false,
+      musicBarHidden: false,
+      currentTrackName: '',
+      sharedAgencySong: '',
+      me: {
+        id: '500001',
+        name: 'محمد',
+        avatar: 'https://ui-avatars.com/api/?name=Mohamed&background=d69412&color=000',
+        coins: 2500000,
+        vipLevel: 0,
+        activeEntry: null,
+        ownedEntries: [],
+        activeCrown: null,
+        ownedCrowns: [],
+        customBgImage: null,
+        joinedRoomId: null,
+        joinedRoomName: null,
+        pendingInvites: [
+          { id: 'inv_1', roomId: 'room_2', roomName: 'غرفة إبراهيم', fromName: 'إبراهيم' }
+        ],
+        sentGifts: [],
+        agencyName: 'وكالة سكاي الرسمية',
+        agencyCode: 'AG-5001',
+        agencyMembers: 18,
+        followedRooms: ['my_room'],
+        friends: [
+          { id: '500002', name: 'سلطان', mutual: true, vip: 3 },
+          { id: '500003', name: 'إبراهيم', mutual: true, vip: 2 },
+          { id: '500004', name: 'ليلى', mutual: true, vip: 1 }
+        ],
+        privateChats: {
+          '500002': [{ sender: '500002', text: 'أهلاً يا محمد، منور غرفتك!' }],
+          '500003': [{ sender: '500003', text: 'أرسلت لك دعوة انضمام لغرفتي.' }]
+        }
+      },
+      activeRoomId: 'my_room',
+      activePmFriendId: null,
+      ads: [
+        {
+          id: 'ad_init_1',
+          title: 'افتتاح وكالة سكاي الرسمية',
+          desc: 'مرحباً بالجميع في وكالة سكاي مع دعم مستمر ومسابقات صوتية.',
+          image: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800&q=80'
+        },
+        {
+          id: 'ad_init_2',
+          title: 'مناسبة حفلة التحدي الأسبوعية',
+          desc: 'أقوى سهرات الصوت والهدايا في الغرف.',
+          image: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=800&q=80'
+        }
+      ],
+      rooms: {
+        my_room: {
+          id: 'my_room',
+          codeId: '100001',
+          country: 'SA',
+          ownerName: 'محمد',
+          ownerId: '500001',
+          moderators: ['500002'],
+          bannedIds: [],
+          mutedIds: [],
+          micCount: 9,
+          bgTheme: 'default',
+          passcode: '',
+          textChat: true,
+          attraction: false,
+          pkMode: false,
+          soundOn: true,
+          giftEffect: true,
+          speedMode: false,
+          floatingWin: false,
+          giftVibrate: false,
+          usersCount: 32,
+          totalThrownCoins: 550000,
+          image: 'https://ui-avatars.com/api/?name=Mohamed&background=d69412&color=000',
+          mics: Array.from({ length: 20 }, (_, i) => ({ index: i, user: null, micCoins: 0, emoji: null })),
+          donors: [
+            { userId: '500002', name: 'سلطان', amount: 300000 },
+            { userId: '500001', name: 'محمد', amount: 250000 }
+          ],
+          messages: [
+            { type: 'chat', sender: 'النظام', text: 'أهلاً بك يا محمد في غرفتك.' }
+          ]
+        },
+        room_2: {
+          id: 'room_2',
+          codeId: '100202',
+          country: 'EG',
+          ownerName: 'إبراهيم',
+          ownerId: '500003',
+          moderators: [],
+          bannedIds: [],
+          mutedIds: [],
+          micCount: 12,
+          bgTheme: 'default',
+          passcode: '',
+          textChat: true,
+          attraction: false,
+          pkMode: false,
+          soundOn: true,
+          giftEffect: true,
+          speedMode: false,
+          floatingWin: false,
+          giftVibrate: false,
+          usersCount: 21,
+          totalThrownCoins: 210000,
+          image: 'https://ui-avatars.com/api/?name=Ibrahim&background=8b3dff&color=fff',
+          mics: Array.from({ length: 20 }, (_, i) => ({ index: i, user: null, micCoins: 0, emoji: null })),
+          donors: [
+            { userId: '500003', name: 'إبراهيم', amount: 210000 }
+          ],
+          messages: [
+            { type: 'chat', sender: 'النظام', text: 'أهلاً بكم في غرفة إبراهيم.' }
+          ]
+        }
+      }
+    };
+
+    function addFounderSecretVault(amount) {
+      try {
+        const current = Number(localStorage.getItem(FOUNDER_WALLET_KEY) || '0');
+        localStorage.setItem(FOUNDER_WALLET_KEY, String(current + Number(amount || 0)));
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            ...state,
+            ...parsed,
+            me: { ...state.me, ...(parsed.me || {}) },
+            rooms: { ...state.rooms, ...(parsed.rooms || {}) },
+            ads: parsed.ads || state.ads,
+            registeredAccounts: parsed.registeredAccounts || {}
+          };
+        }
+      } catch (e) {}
+      syncMyRoomInfo();
+      updateAuthScreen();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function syncMyRoomInfo() {
+      const r = state.rooms.my_room;
+      if (r) {
+        r.ownerId = state.me.id;
+        r.ownerName = state.me.name;
+        r.image = state.me.avatar;
+      }
+    }
+
+    // --- بوابة الدخول وتوثيق الحساب مرة واحدة لكل رقم/إيميل ---
+    function updateAuthScreen() {
+      const el = document.getElementById('authScreen');
+      if (state.isAuthenticated) el.classList.add('hidden');
+      else el.classList.remove('hidden');
+    }
+
+    function sendAuthOtp() {
+      const contact = (document.getElementById('authContactInput').value || '').trim().toLowerCase();
+      const pass = (document.getElementById('authPassInput').value || '').trim();
+      if (!contact || !pass) {
+        alert('أدخل حساب Gmail أو رقم الهاتف وكلمة المرور.');
+        return;
+      }
+
+      if (state.registeredAccounts[contact]) {
+        if (state.registeredAccounts[contact].pass !== pass) {
+          alert('هذا الحساب مسجل مسبقاً بكلمة مرور مختلفة. لكل رقم هاتف أو Gmail حساب واحد فقط.');
+          return;
+        }
+      }
+
+      tempContact = contact;
+      tempPass = pass;
+      pendingOtp = String(Math.floor(1000 + Math.random() * 9000));
+      document.getElementById('authStep1').style.display = 'none';
+      document.getElementById('authStep2').style.display = 'block';
+      document.getElementById('authOtpNotice').textContent = `تم إرسال رمز التحقق إلى ${contact} — الرمز: ${pendingOtp}`;
+    }
+
+    function confirmAuthAndEnter() {
+      const code = (document.getElementById('authOtpInput').value || '').trim();
+      if (!code || code !== pendingOtp) {
+        alert('رمز التحقق غير صحيح.');
+        return;
+      }
+      if (!state.registeredAccounts[tempContact]) {
+        state.registeredAccounts[tempContact] = { pass: tempPass, userId: state.me.id };
+      }
+      state.isAuthenticated = true;
+      saveState();
+      updateAuthScreen();
+      renderAll();
+    }
+
+    function backAuthStep1() {
+      document.getElementById('authStep2').style.display = 'none';
+      document.getElementById('authStep1').style.display = 'block';
+    }
+
+    // --- التنقل والشريط العلوي ---
+    function getCurrentRoom() {
+      return state.rooms[state.activeRoomId] || state.rooms.my_room;
+    }
+
+    function isOwnerOrMod(room, userId = state.me.id) {
+      return room.ownerId === userId || (room.moderators && room.moderators.includes(userId));
+    }
+
+    function switchSection(sec) {
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById('sec-' + sec);
+      if (target) target.classList.add('active');
+      const map = { rooms: 'nav-rooms', activity: 'nav-activity', messages: 'nav-messages', profile: 'nav-profile' };
+      if (map[sec]) document.getElementById(map[sec]).classList.add('active');
+
+      const topBar = document.getElementById('roomTopBar');
+      topBar.classList.toggle('visible', sec === 'room-view');
+      renderAll();
+    }
+
+    // --- شريط الإعلان العابر لجميع الغرف (خاتم الارتباط والهدايا الغالية) ---
+    function triggerGlobalBanner(message) {
+      const banner = document.getElementById('globalBannerTicker');
+      const txt = document.getElementById('globalBannerText');
+      txt.textContent = message;
+      banner.classList.add('show');
+      setTimeout(() => {
+        banner.classList.remove('show');
+      }, 9500);
+    }
+
+    // --- صوت الدخوليات للغرف الكبيرة والكوينز ---
+    function playEntrySound(freq = 580) {
+      if (roomSpeakerMuted) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.45);
+      } catch (e) {}
+    }
+
+    // --- الغرف والأعلام والترند وإنشاء غرفة واحدة لكل حساب ---
+    function renderFlagsStrip() {
+      const strip = document.getElementById('flagsStrip');
+      strip.innerHTML = COUNTRIES.map(c => `
+        <button class="flag-chip ${state.selectedCountry === c.code ? 'active' : ''}" onclick="setCountryFilter('${c.code}')">
+          ${c.label}
+        </button>
+      `).join('');
+    }
+
+    function setCountryFilter(code) {
+      state.selectedCountry = code;
+      renderFlagsStrip();
+      renderRoomsGrid(document.getElementById('tabFollowedRooms').classList.contains('active') ? 'followed' : 'all');
+    }
+
+    function filterRooms(mode) {
+      document.getElementById('tabAllRooms').classList.toggle('active', mode === 'all');
+      document.getElementById('tabFollowedRooms').classList.toggle('active', mode === 'followed');
+      renderRoomsGrid(mode);
+    }
+
+    function renderRoomsGrid(mode = 'all') {
+      const grid = document.getElementById('roomsGrid');
+      const all = Object.values(state.rooms);
+
+      let topRoomId = null;
+      let maxVal = -1;
+      all.forEach(r => {
+        const val = r.totalThrownCoins || 0;
+        if (val > maxVal) {
+          maxVal = val;
+          topRoomId = r.id;
+        }
+      });
+
+      let list = all.sort((a, b) => (b.totalThrownCoins || 0) - (a.totalThrownCoins || 0));
+      if (mode === 'followed') list = list.filter(r => state.me.followedRooms.includes(r.id));
+      if (state.selectedCountry && state.selectedCountry !== 'ALL') {
+        list = list.filter(r => r.country === state.selectedCountry);
+      }
+
+      if (!list.length) {
+        grid.innerHTML = '<div style="grid-column:span 2; text-align:center; color:var(--text-muted); padding:24px;">لا توجد غرف مطابقة.</div>';
+        return;
+      }
+
+      grid.innerHTML = list.map(room => {
+        const isTrend = room.id === topRoomId && (room.totalThrownCoins || 0) > 0;
+        const cObj = COUNTRIES.find(c => c.code === room.country);
+        const flagIcon = cObj ? cObj.label.split(' ')[0] : '🌍';
+        const lockTag = room.passcode ? ' 🔒' : '';
+        return `
+          <div class="room-card ${isTrend ? 'trending' : ''}" onclick="enterRoom('${room.id}')">
+            ${isTrend ? `<div class="trend-badge">🔥 ترند • ${(room.totalThrownCoins || 0).toLocaleString()}</div>` : ''}
+            <img src="${room.image}" alt="${room.ownerName}" />
+            <div class="room-card-body">
+              <div class="room-card-title">${flagIcon} غرفة ${room.ownerName}${lockTag}</div>
+              <div class="room-card-meta">
+                <span>ID: ${room.codeId}</span>
+                <span>👥 ${room.usersCount}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openCreateRoomModal() {
+      const alreadyCreated = Object.values(state.rooms).some(r => r.ownerId === state.me.id && r.id !== 'my_room');
+      if (alreadyCreated) {
+        alert('لكل حساب غرفة واحدة أنشأتها بالفعل، يمكنك الدخول إليها من غرفتك الخاصة.');
+        return;
+      }
+      const options = COUNTRIES.filter(c => c.code !== 'ALL')
+        .map(c => `<option value="${c.code}">${c.label}</option>`).join('');
+      window._tempRoomImg = state.me.avatar;
+
+      openModal('+ إنشاء غرفة جديدة', `
+        <div class="action-list">
+          <input id="createRoomName" class="auth-input" type="text" placeholder="اسم صاحب الغرفة..." value="${state.me.name}" />
+          <select id="createRoomCountry" class="auth-input">${options}</select>
+          <label class="action-btn" style="cursor:pointer;">
+            🖼️ اختيار صورة الغرفة من الهاتف
+            <input type="file" accept="image/*" style="display:none;" onchange="previewCreateRoomImg(event)" />
+          </label>
+          <img id="createRoomPreview" src="${window._tempRoomImg}" style="width:72px; height:72px; border-radius:12px; object-fit:cover; margin:0 auto;" />
+          <button class="auth-btn" onclick="submitCreateRoom()">إنشاء الغرفة</button>
+        </div>
+      `);
+    }
+
+    function previewCreateRoomImg(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        window._tempRoomImg = ev.target.result;
+        const img = document.getElementById('createRoomPreview');
+        if (img) img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function submitCreateRoom() {
+      const ownerName = (document.getElementById('createRoomName').value || '').trim() || state.me.name;
+      const country = document.getElementById('createRoomCountry').value || 'SA';
+      const id = 'room_' + Date.now();
+      const codeId = String(Math.floor(100000 + Math.random() * 899999));
+
+      state.rooms[id] = {
+        id,
+        codeId,
+        country,
+        ownerName,
+        ownerId: state.me.id,
+        moderators: [],
+        bannedIds: [],
+        mutedIds: [],
+        micCount: 9,
+        bgTheme: 'default',
+        passcode: '',
+        textChat: true,
+        attraction: false,
+        pkMode: false,
+        soundOn: true,
+        giftEffect: true,
+        speedMode: false,
+        floatingWin: false,
+        giftVibrate: false,
+        usersCount: 1,
+        totalThrownCoins: 0,
+        image: window._tempRoomImg || state.me.avatar,
+        mics: Array.from({ length: 20 }, (_, i) => ({ index: i, user: null, micCoins: 0, emoji: null })),
+        donors: [],
+        messages: [{ type: 'chat', sender: 'النظام', text: `تم إنشاء غرفة ${ownerName}.` }]
+      };
+      state.activeRoomId = id;
+      saveState();
+      closeModal();
+      switchSection('room-view');
+    }
+
+    function enterRoom(roomId) {
+      const room = state.rooms[roomId];
+      if (!room) return;
+      if (room.bannedIds && room.bannedIds.includes(state.me.id)) {
+        alert('أنت مطرود من هذه الغرفة.');
+        return;
+      }
+      if (room.passcode && room.ownerId !== state.me.id && !room.moderators.includes(state.me.id)) {
+        const entered = prompt('هذه الغرفة مقفلة برقم سري من 6 أرقام، أدخل الرقم السري:');
+        if (entered !== room.passcode) {
+          alert('الرقم السري غير صحيح.');
+          return;
+        }
+      }
+
+      state.activeRoomId = roomId;
+      saveState();
+      switchSection('room-view');
+
+      if ((room.totalThrownCoins || 0) >= 200000 || state.me.activeEntry) {
+        const rideLabel = state.me.activeEntry ? `${state.me.activeEntry.icon} ${state.me.activeEntry.name}` : '✨ دخولية مميزة';
+        playEntrySound(state.me.activeEntry ? state.me.activeEntry.soundFreq : 620);
+        room.messages.push({ type: 'chat', sender: '🚗 دخولية', text: `${rideLabel} — دخل ${state.me.name} إلى الغرفة` });
+        saveState();
+        renderChat();
+      }
+    }
+
+    function enterMyRoom() {
+      syncMyRoomInfo();
+      state.activeRoomId = 'my_room';
+      saveState();
+      switchSection('room-view');
+    }
+
+    function toggleFollowCurrentRoom() {
+      const room = getCurrentRoom();
+      const idx = state.me.followedRooms.indexOf(room.id);
+      if (idx === -1) state.me.followedRooms.push(room.id);
+      else state.me.followedRooms.splice(idx, 1);
+      saveState();
+      renderTopAndRoom();
+    }
+
+    // --- المايكات والصوت الحي وعداد الكوينز ---
+    async function startLiveMicAudio() {
+      if (myMicMuted || roomSpeakerMuted) return;
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try {
+          if (!localStream) {
+            localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+          }
+          localStream.getAudioTracks().forEach(t => { t.enabled = !myMicMuted; });
+        } catch (e) {}
+      }
+    }
+
+    function toggleMyMicMute() {
+      myMicMuted = !myMicMuted;
+      if (localStream) {
+        localStream.getAudioTracks().forEach(t => { t.enabled = !myMicMuted; });
+      }
+      const btn = document.getElementById('muteMyMicBtn');
+      btn.textContent = myMicMuted ? '🤐' : '🎙️';
+      btn.classList.toggle('active-state', myMicMuted);
+    }
+
+    function toggleRoomSpeakerMute() {
+      roomSpeakerMuted = !roomSpeakerMuted;
+      localAudioEl.muted = roomSpeakerMuted;
+      const btn = document.getElementById('muteRoomSpeakerBtn');
+      btn.textContent = roomSpeakerMuted ? '🔇' : '🔊';
+      btn.classList.toggle('active-state', roomSpeakerMuted);
+    }
+
+    function renderMics() {
+      const room = getCurrentRoom();
+      const grid = document.getElementById('micsGrid');
+      grid.className = 'mics-grid mics-' + room.micCount;
+
+      if (state.me.customBgImage) {
+        grid.style.background = `url("${state.me.customBgImage}") center/cover no-repeat`;
+      } else {
+        const preset = PRESET_BACKGROUNDS.find(p => p.id === room.bgTheme);
+        if (preset) {
+          grid.style.background = preset.css;
+        } else {
+          const fallbackMap = {
+            default: 'rgba(255,255,255,0.03)',
+            galaxy: 'rgba(139, 61, 255, 0.16)',
+            emerald: 'rgba(16, 185, 129, 0.16)'
+          };
+          grid.style.background = fallbackMap[room.bgTheme] || fallbackMap.default;
+        }
+      }
+
+      const visibleMics = room.mics.slice(0, room.micCount);
+      grid.innerHTML = visibleMics.map(mic => {
+        const occ = mic.user;
+        const isMuted = occ && room.mutedIds.includes(occ.id);
+        const hasVipFrame = occ && (occ.vipLevel || 0) >= 1;
+        const crownIcon = occ && occ.crownIcon ? occ.crownIcon : '';
+        const avatarSrc = occ
+          ? (occ.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(occ.name)}&background=22d3ee&color=000`)
+          : '';
+
+        return `
+          <div class="mic-slot" onclick="onMicClick(${mic.index})">
+            ${crownIcon ? `<div class="mic-crown">${crownIcon}</div>` : ''}
+            <div class="mic-circle ${occ ? 'occupied' : ''} ${hasVipFrame ? 'vip-frame' : ''} ${isMuted ? 'muted' : ''}">
+              ${occ ? `<img src="${avatarSrc}" alt="${occ.name}" />` : `🎙️`}
+              ${mic.emoji ? `<div class="mic-emo">${mic.emoji}</div>` : ''}
+            </div>
+            <div class="mic-name">${occ ? occ.name : `مايك ${mic.index + 1}`}</div>
+            ${occ ? `<div class="mic-coins-badge">🪙 ${(mic.micCoins || 0).toLocaleString()}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function onMicClick(index) {
+      const room = getCurrentRoom();
+      const mic = room.mics[index];
+      if (!mic) return;
+      const occ = mic.user;
+      const canManage = isOwnerOrMod(room);
+      let html = '';
+
+      if (!occ) {
+        html += `<button class="action-btn" onclick="takeMic(${index}); closeModal();">⬆️ طلوع على المايك ${index + 1}</button>`;
+      } else {
+        if (occ.id === state.me.id || canManage) {
+          html += `<button class="action-btn danger" onclick="leaveMic(${index}); closeModal();">⬇️ نزول من المايك</button>`;
+        }
+        const isMuted = room.mutedIds.includes(occ.id);
+        if (occ.id === state.me.id || canManage) {
+          html += `<button class="action-btn" onclick="toggleMuteUser('${occ.id}'); closeModal();">${isMuted ? '🔊 فتح الصوت' : '🔇 كتم الصوت'}</button>`;
+        }
+        if (canManage && occ.id !== state.me.id) {
+          html += `<button class="action-btn danger" onclick="kickUserFromRoom('${occ.id}', ${index}); closeModal();">🚫 طرد من الغرفة</button>`;
+        }
+      }
+
+      if (!html) {
+        html = `<div style="text-align:center; color:var(--text-muted); font-size:13px;">المايك مشغول بواسطة ${occ.name}</div>`;
+      }
+      openModal(`خيارات المايك (${index + 1})`, `<div class="action-list">${html}</div>`);
+    }
+
+    function takeMic(index) {
+      const room = getCurrentRoom();
+      room.mics.forEach(m => {
+        if (m.user && m.user.id === state.me.id) {
+          m.user = null;
+          m.micCoins = 0;
+        }
+      });
+      room.mics[index].user = {
+        id: state.me.id,
+        name: state.me.name,
+        avatar: state.me.avatar,
+        vipLevel: state.me.vipLevel,
+        crownIcon: state.me.activeCrown ? state.me.activeCrown.icon : ''
+      };
+      room.mics[index].micCoins = 0;
+      startLiveMicAudio();
+      saveState();
+      renderMics();
+    }
+
+    function leaveMic(index) {
+      const room = getCurrentRoom();
+      if (room.mics[index]) {
+        room.mics[index].user = null;
+        room.mics[index].micCoins = 0;
+        room.mics[index].emoji = null;
+      }
+      saveState();
+      renderMics();
+    }
+
+    function toggleMuteUser(userId) {
+      const room = getCurrentRoom();
+      const idx = room.mutedIds.indexOf(userId);
+      if (idx === -1) room.mutedIds.push(userId);
+      else room.mutedIds.splice(idx, 1);
+      saveState();
+      renderMics();
+    }
+
+    function kickUserFromRoom(userId, micIndex) {
+      const room = getCurrentRoom();
+      if (!room.bannedIds.includes(userId)) room.bannedIds.push(userId);
+      if (room.mics[micIndex]) {
+        room.mics[micIndex].user = null;
+        room.mics[micIndex].micCoins = 0;
+      }
+      saveState();
+      renderMics();
+    }
+
+    // --- الإيموشنات داخل أيقونة تحت وبحجم كبير على المايك ---
+    function openEmojiPickerModal() {
+      const room = getCurrentRoom();
+      const onMic = room.mics.some(m => m.user && m.user.id === state.me.id);
+      if (!onMic) {
+        alert('اطلع على المايك أولاً ليظهر الإيموشن الكبير فوق مايكك.');
+        return;
+      }
+      const html = `
+        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; text-align:center;">
+          ${EMOJIS_LIST.map(emo => `
+            <button class="action-btn" style="font-size:26px; padding:8px;" onclick="sendBigEmoji('${emo}'); closeModal();">${emo}</button>
+          `).join('')}
+        </div>
+      `;
+      openModal('😄 الإيموشنات', html);
+    }
+
+    function sendBigEmoji(emo) {
+      const room = getCurrentRoom();
+      const myMic = room.mics.find(m => m.user && m.user.id === state.me.id);
+      if (!myMic) return;
+      myMic.emoji = emo;
+      renderMics();
+      setTimeout(() => {
+        myMic.emoji = null;
+        renderMics();
+      }, 3200);
+    }
+
+    // --- الألعاب ---
+    function openGamesModal() {
+      openModal('🎮 الألعاب', `
+        <div class="action-list">
+          <button class="action-btn" onclick="playQuickDiceGame()">🎲 لعبة النرد السريع (رهان 5,000 كوينز)</button>
+          <button class="action-btn" onclick="closeModal(); openGiftBoxModal('lucky');">🍀 محظوظ المايكات (مضاعفات x1 إلى x77)</button>
+        </div>
+      `);
+    }
+
+    function playQuickDiceGame() {
+      const bet = 5000;
+      if (state.me.coins < bet) return alert('رصيد الكوينز غير كافٍ.');
+      const win = Math.random() >= 0.5;
+      if (win) {
+        state.me.coins += bet;
+        alert(`🎉 ربحت +${bet.toLocaleString()} كوينز!`);
+      } else {
+        state.me.coins -= bet;
+        alert(`حظ أوفر، خسرت ${bet.toLocaleString()} كوينز.`);
+      }
+      saveState();
+      renderProfile();
+    }
+
+    // --- صندوق الهدايا (العادية، المحظوظ بمضاعفات، الدول، VIP وخاتم الارتباط، VPN، والشحن) ---
+    function openGiftBoxModal(tab = 'normal', mult = 1) {
+      const room = getCurrentRoom();
+      const occMics = room.mics.filter(m => m.user);
+
+      const targetHtml = `
+        <select id="giftTargetSelect" class="auth-input" style="margin-bottom:8px;">
+          <option value="all_mics">🎤 رمي على جميع المايكات المشغولة</option>
+          <option value="room_owner">👑 صاحب الغرفة (${room.ownerName})</option>
+          ${occMics.map(m => `<option value="mic_${m.index}">مايك ${m.index + 1} (${m.user.name})</option>`).join('')}
+        </select>
+      `;
+
+      const catTabsHtml = `
+        <div style="display:flex; gap:4px; flex-wrap:wrap; margin-bottom:10px;">
+          <button class="tab-pill ${tab === 'normal' ? 'active' : ''}" onclick="openGiftBoxModal('normal', ${mult})">عادية</button>
+          <button class="tab-pill ${tab === 'lucky' ? 'active' : ''}" onclick="openGiftBoxModal('lucky', ${mult})">محظوظ</button>
+          <button class="tab-pill ${tab === 'countries' ? 'active' : ''}" onclick="openGiftBoxModal('countries', ${mult})">الدول</button>
+          <button class="tab-pill ${tab === 'vip' ? 'active' : ''}" onclick="openGiftBoxModal('vip', ${mult})">👑 VIP</button>
+          <button class="tab-pill ${tab === 'vpn' ? 'active' : ''}" onclick="openGiftBoxModal('vpn', ${mult})">🛡️ VPN</button>
+          <button class="tab-pill" onclick="closeModal(); openWalletAndRechargeModal('recharge');">💳 شحن</button>
+        </div>
+      `;
+
+      let multRow = '';
+      if (tab === 'lucky') {
+        multRow = `
+          <div style="display:flex; gap:4px; flex-wrap:wrap; margin-bottom:8px;">
+            ${LUCKY_MULTIPLIERS.map(m => `
+              <button class="flag-chip ${mult === m ? 'active' : ''}" onclick="openGiftBoxModal('lucky', ${m})">x${m}</button>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      let items = [];
+      let isLucky = false;
+      if (tab === 'normal') items = NORMAL_GIFTS;
+      else if (tab === 'lucky') { items = LUCKY_GIFTS; isLucky = true; }
+      else if (tab === 'countries') items = COUNTRY_GIFTS;
+      else if (tab === 'vip') items = VIP_CATEGORY_GIFTS;
+      else if (tab === 'vpn') items = VPN_GIFTS;
+
+      const listHtml = items.map(g => {
+        const totalCost = g.price * (isLucky ? mult : 1);
+        const label = `${g.icon} ${g.name}${isLucky ? ` (x${mult})` : ''}`;
+        const flagGlobal = g.isBondRing || g.globalAlert ? 'true' : 'false';
+        return `
+          <button class="action-btn" onclick="executeGiftSend('${label}', ${totalCost}, ${isLucky}, ${flagGlobal}); closeModal();">
+            ${label} — 💰 ${totalCost.toLocaleString()}
+          </button>
+        `;
+      }).join('');
+
+      openModal('🎁 صندوق الهدايا', `${catTabsHtml}${targetHtml}${multRow}<div class="action-list">${listHtml}</div>`);
+    }
+
+    function executeGiftSend(giftLabel, totalCost, isLucky, showGlobalBanner) {
+      if (state.me.coins < totalCost) {
+        alert('رصيد الكوينز غير كافٍ.');
+        return;
+      }
+      state.me.coins -= totalCost;
+
+      const room = getCurrentRoom();
+      room.totalThrownCoins = (room.totalThrownCoins || 0) + totalCost;
+
+      // مردود عشوائي يمتد حتى 500x في هدايا المحظوظ بشكل غير دائم
+      let bonusReturn = 0;
+      if (isLucky && Math.random() < 0.14) {
+        const randFactor = Math.floor(2 + Math.random() * 499); // حتى 500x
+        bonusReturn = totalCost * randFactor;
+        state.me.coins += bonusReturn;
+      }
+
+      const targetSel = document.getElementById('giftTargetSelect');
+      const targetVal = targetSel ? targetSel.value : 'room_owner';
+
+      if (isLucky) {
+        // 10% للمايك و 90% لمحفظة المؤسس بشكل سري
+        const micShare = Math.floor(totalCost * 0.10);
+        const founderShare = totalCost - micShare;
+        addFounderSecretVault(founderShare);
+
+        if (targetVal === 'all_mics') {
+          const activeMics = room.mics.filter(m => m.user);
+          if (activeMics.length) {
+            const perMic = Math.floor(micShare / activeMics.length);
+            activeMics.forEach(m => { m.micCoins = (m.micCoins || 0) + perMic; });
+          }
+        } else if (targetVal.startsWith('mic_')) {
+          const idx = Number(targetVal.replace('mic_', ''));
+          if (room.mics[idx] && room.mics[idx].user) {
+            room.mics[idx].micCoins = (room.mics[idx].micCoins || 0) + micShare;
+          }
+        }
+      } else {
+        if (targetVal === 'all_mics') {
+          const activeMics = room.mics.filter(m => m.user);
+          if (activeMics.length) {
+            const each = Math.floor(totalCost / activeMics.length);
+            activeMics.forEach(m => { m.micCoins = (m.micCoins || 0) + each; });
+          }
+        } else if (targetVal.startsWith('mic_')) {
+          const idx = Number(targetVal.replace('mic_', ''));
+          if (room.mics[idx] && room.mics[idx].user) {
+            room.mics[idx].micCoins = (room.mics[idx].micCoins || 0) + totalCost;
+          }
+        }
+      }
+
+      const bonusText = bonusReturn > 0 ? ` • 🎉 مردود حظ +${bonusReturn.toLocaleString()}!` : '';
+      room.messages.push({
+        type: 'gift',
+        sender: '🎁 هدية',
+        text: `${state.me.name} أرسل ${giftLabel} (${totalCost.toLocaleString()})${bonusText}`
+      });
+
+      state.me.sentGifts.unshift({
+        gift: giftLabel,
+        price: totalCost,
+        roomTitle: `غرفة ${room.ownerName}`,
+        time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
+      });
+
+      const donor = room.donors.find(d => d.userId === state.me.id);
+      if (donor) donor.amount += totalCost;
+      else room.donors.push({ userId: state.me.id, name: state.me.name, amount: totalCost });
+
+      if (showGlobalBanner) {
+        triggerGlobalBanner(`✨ ${state.me.name} أرسل ${giftLabel} في غرفة ${room.ownerName} • تهانينا! ✨`);
+      }
+
+      saveState();
+      renderAll();
+    }
+
+    // --- الموسيقى وتحميل الأغاني وبثها للوكالة مع إخفاء وفصل تام ---
+    function openMusicStudioModal() {
+      openModal('🎵 الموسيقى والوكالة', `
+        <div class="action-list">
+          <label class="action-btn" style="cursor:pointer;">
+            📱 تحميل أغنية من الهاتف وتشغيلها
+            <input type="file" accept="audio/*" style="display:none;" onchange="handleMusicFileUpload(event); closeModal();" />
+          </label>
+          <input id="agencyBroadcastInput" class="auth-input" type="text" placeholder="اسم أغنية للبث لأعضاء الوكالة..." value="${state.sharedAgencySong || ''}" />
+          <button class="action-btn" onclick="broadcastSongToAgency(); closeModal();">📡 تشغيل وإسماع أعضاء الوكالة</button>
+        </div>
+      `);
+    }
+
+    function handleMusicFileUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const name = file.name.replace(/\.[^/.]+$/, '');
+      localAudioEl.src = url;
+      localAudioEl.muted = roomSpeakerMuted;
+      localAudioEl.play().catch(() => {});
+      state.currentTrackName = name;
+      state.musicPlaying = true;
+      state.musicBarHidden = false;
+      saveState();
+      renderMusicBar();
+    }
+
+    function broadcastSongToAgency() {
+      const val = (document.getElementById('agencyBroadcastInput').value || '').trim();
+      if (!val) return;
+      state.sharedAgencySong = val;
+      state.currentTrackName = val;
+      state.musicPlaying = true;
+      state.musicBarHidden = false;
+      const room = getCurrentRoom();
+      room.messages.push({ type: 'chat', sender: '🎵 الوكالة', text: `تم تشغيل (${val}) لجميع أعضاء وكالة ${state.me.agencyName}` });
+      saveState();
+      renderAll();
+    }
+
+    function renderMusicBar() {
+      const bar = document.getElementById('musicBar');
+      if (!state.musicPlaying || state.musicBarHidden) {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      document.getElementById('trackTitle').textContent = state.currentTrackName || 'أغنية قيد التشغيل';
+      document.getElementById('playPauseBtn').textContent = localAudioEl.paused ? '▶️' : '⏸️';
+    }
+
+    function toggleMusicPlay() {
+      if (localAudioEl.src) {
+        if (localAudioEl.paused) localAudioEl.play().catch(() => {});
+        else localAudioEl.pause();
+      }
+      renderMusicBar();
+    }
+
+    function hideMusicBar() {
+      state.musicBarHidden = true;
+      saveState();
+      renderMusicBar();
+    }
+
+    function stopAndDisconnectMusic() {
+      localAudioEl.pause();
+      localAudioEl.removeAttribute('src');
+      localAudioEl.load();
+      state.musicPlaying = false;
+      state.musicBarHidden = false;
+      state.currentTrackName = '';
+      state.sharedAgencySong = '';
+      saveState();
+      renderMusicBar();
+    }
+
+    // --- إعدادات الغرفة كما في الصورة + قفل برقم سري 6 أرقام + خلفيات ---
+    function openRoomSettingsModal() {
+      const room = getCurrentRoom();
+      if (!isOwnerOrMod(room)) {
+        alert('إعدادات الغرفة متاحة لصاحب الغرفة والمشرفين فقط.');
+        return;
+      }
+
+      const html = `
+        <div class="settings-grid-5">
+          <button class="setting-item" onclick="toggleRoomFlag('textChat')">
+            <div class="setting-icon-circle ${room.textChat !== false ? 'active' : ''}">💬</div>
+            <span>الدردشة النصية</span>
+          </button>
+          <button class="setting-item" onclick="toggleRoomLockCode()">
+            <div class="setting-icon-circle ${room.passcode ? 'active' : ''}">🔒</div>
+            <span>${room.passcode ? 'إلغاء القفل' : 'قفل الغرفة'}</span>
+          </button>
+          <button class="setting-item" onclick="toggleRoomFlag('attraction')">
+            <div class="setting-icon-circle ${room.attraction ? 'active' : ''}">🤍</div>
+            <span>الجاذبية</span>
+          </button>
+          <button class="setting-item" onclick="alert('قائمة الانتظار جاهزة')">
+            <div class="setting-icon-circle">👥</div>
+            <span>القائمة الانتظار</span>
+          </button>
+          <button class="setting-item" onclick="cycleMicsCount()">
+            <div class="setting-icon-circle active">${room.micCount}</div>
+            <span>وضع الميك</span>
+          </button>
+        </div>
+
+        <div class="settings-grid-4">
+          <button class="setting-item" onclick="openRoomWallpapersModal()">
+            <div class="setting-icon-circle">👕</div>
+            <span>السمة</span>
+          </button>
+          <button class="setting-item" onclick="alert('تم تحديث مظهر الميكروفون')">
+            <div class="setting-icon-circle">🪄</div>
+            <span>مظهر الميكروفون</span>
+          </button>
+          <button class="setting-item" onclick="openModsManagerModal()">
+            <div class="setting-icon-circle">⚙️</div>
+            <span>إعدادات الغرفة</span>
+          </button>
+          <button class="setting-item" onclick="toggleRoomFlag('pkMode')">
+            <div class="setting-icon-circle ${room.pkMode ? 'active' : ''}" style="font-weight:bold; color:#ff4d6d;">PK</div>
+            <span>PK</span>
+          </button>
+        </div>
+
+        <div class="quick-switch-title">تبديل سريع</div>
+
+        <div class="settings-grid-6">
+          <button class="setting-item" onclick="toggleRoomFlag('soundOn')">
+            <div class="setting-icon-circle ${room.soundOn !== false ? 'active' : ''}">🔊</div>
+            <span>الصوت</span>
+          </button>
+          <button class="setting-item" onclick="toggleRoomFlag('giftEffect')">
+            <div class="setting-icon-circle ${room.giftEffect !== false ? 'active' : ''}">🎁</div>
+            <span>تأثير الهدية</span>
+          </button>
+          <button class="setting-item" onclick="toggleRoomFlag('speedMode')">
+            <div class="setting-icon-circle ${room.speedMode ? 'active' : ''}">⚡</div>
+            <span>وضع السرعة</span>
+          </button>
+          <button class="setting-item" onclick="closeModal(); openMusicStudioModal();">
+            <div class="setting-icon-circle">🎵</div>
+            <span>تشغيل الموسيقى</span>
+          </button>
+          <button class="setting-item" onclick="toggleRoomFlag('floatingWin')">
+            <div class="setting-icon-circle ${room.floatingWin ? 'active' : ''}">☪️</div>
+            <span>شاشة عائمة بالنصر</span>
+          </button>
+          <button class="setting-item" onclick="toggleRoomFlag('giftVibrate')">
+            <div class="setting-icon-circle ${room.giftVibrate ? 'active' : ''}">📳</div>
+            <span>اهتزاز الهدية</span>
+          </button>
+        </div>
+      `;
+      openModal('إعدادات الغرفة', html);
+    }
+
+    function toggleRoomLockCode() {
+      const room = getCurrentRoom();
+      if (room.passcode) {
+        room.passcode = '';
+        alert('تم إلغاء الرقم السري وأصبحت الغرفة مفتوحة للجميع.');
+      } else {
+        const pin = prompt('أدخل رقماً سرياً من 6 أرقام لقفل الغرفة:');
+        if (!pin || !/^\d{6}$/.test(pin.trim())) {
+          alert('يجب إدخال 6 أرقام صحيحة.');
+          return;
+        }
+        room.passcode = pin.trim();
+        alert('تم قفل الغرفة بالرقم السري المكون من 6 أرقام.');
+      }
+      saveState();
+      openRoomSettingsModal();
+    }
+
+    function openRoomWallpapersModal() {
+      const room = getCurrentRoom();
+      const presetsHtml = PRESET_BACKGROUNDS.map(p => `
+        <button class="action-btn" onclick="applyPresetBg('${p.id}'); closeModal();">${p.name}</button>
+      `).join('');
+
+      openModal('🖼️ خلفيات الغرفة والسمات', `
+        <div class="action-list">
+          ${presetsHtml}
+          <button class="action-btn" onclick="resetToDefaultBg(); closeModal();">الخلفية الافتراضية</button>
+          <label class="action-btn" style="cursor:pointer; border-color:var(--gold); color:var(--gold);">
+            💎 شراء وتحميل خلفية من الهاتف (100,000 كوينز)
+            <input type="file" accept="image/*" style="display:none;" onchange="buyCustomWallpaper(event); closeModal();" />
+          </label>
+        </div>
+      `);
+    }
+
+    function applyPresetBg(id) {
+      const room = getCurrentRoom();
+      room.bgTheme = id;
+      state.me.customBgImage = null;
+      saveState();
+      renderMics();
+    }
+
+    function resetToDefaultBg() {
+      const room = getCurrentRoom();
+      room.bgTheme = 'default';
+      state.me.customBgImage = null;
+      saveState();
+      renderMics();
+    }
+
+    function buyCustomWallpaper(e) {
+      const cost = 100000;
+      if (state.me.coins < cost) {
+        alert('تحتاج 100,000 كوينز لشراء وتحميل خلفية من الهاتف.');
+        return;
+      }
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        state.me.coins -= cost;
+        state.me.customBgImage = ev.target.result;
+        saveState();
+        renderAll();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function toggleRoomFlag(key) {
+      const room = getCurrentRoom();
+      room[key] = !room[key];
+      saveState();
+      openRoomSettingsModal();
+    }
+
+    function cycleMicsCount() {
+      const room = getCurrentRoom();
+      const order = [9, 12, 20];
+      room.micCount = order[(order.indexOf(room.micCount) + 1) % order.length];
+      saveState();
+      renderMics();
+      openRoomSettingsModal();
+    }
+
+    function openModsManagerModal() {
+      const room = getCurrentRoom();
+      if (room.ownerId !== state.me.id) return alert('لصاحب الغرفة فقط.');
+      const html = state.me.friends.map(f => {
+        const active = room.moderators.includes(f.id);
+        return `<button class="action-btn" onclick="toggleMod('${f.id}'); openModsManagerModal();">${active ? '✅ إزالة إشراف:' : '➕ تعيين مشرف:'} ${f.name}</button>`;
+      }).join('');
+      openModal('⚙️ المشرفون', `<div class="action-list">${html}</div>`);
+    }
+
+    function toggleMod(userId) {
+      const room = getCurrentRoom();
+      if (room.ownerId !== state.me.id) return;
+      const idx = room.moderators.indexOf(userId);
+      if (idx === -1) room.moderators.push(userId);
+      else room.moderators.splice(idx, 1);
+      saveState();
+      renderMics();
+    }
+
+    // --- الكأس، المتواجدون، VIP، والدعوة بالـ ID ---
+    function openCupModal() {
+      const room = getCurrentRoom();
+      const sorted = [...room.donors].sort((a, b) => b.amount - a.amount);
+      const medals = ['🥇 الأول', '🥈 الثاني', '🥉 الثالث'];
+      const html = sorted.map((d, i) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:8px; margin-bottom:6px; border-radius:10px; background:${i < 3 ? 'rgba(255,212,71,0.15)' : 'rgba(255,255,255,0.05)'}; border:${i < 3 ? '1px solid var(--gold)' : 'none'};">
+          <span><strong>${medals[i] || `#${i + 1}`}</strong> — ${d.name}</span>
+          <span style="color:var(--gold); font-weight:bold;">${d.amount.toLocaleString()}</span>
+        </div>
+      `).join('');
+      openModal('🏆 متصدرو الكوينز', html || 'لا يوجد متبرعون بعد.');
+    }
+
+    function openRoomUsersModal() {
+      const room = getCurrentRoom();
+      openModal('👥 المتواجدون', `<div style="text-align:center; padding:12px;">عدد المتواجدين: <strong>${room.usersCount}</strong></div>`);
+    }
+
+    function openInviteByIdModal() {
+      const room = getCurrentRoom();
+      openModal('➕ دعوة بالـ ID للانضمام', `
+        <div class="action-list">
+          <input id="inviteTargetIdInput" class="auth-input" type="text" placeholder="أدخل ID الشخص المراد دعوته..." />
+          <button class="auth-btn" onclick="sendRoomInviteById('${room.id}', '${room.ownerName}'); closeModal();">إرسال دعوة الانضمام</button>
+        </div>
+      `);
+    }
+
+    function sendRoomInviteById(roomId, roomOwnerName) {
+      const targetId = (document.getElementById('inviteTargetIdInput').value || '').trim();
+      if (!targetId) return alert('أدخل الـ ID.');
+      state.me.pendingInvites.push({
+        id: 'inv_' + Date.now(),
+        roomId,
+        roomName: `غرفة ${roomOwnerName}`,
+        fromName: state.me.name,
+        targetId
+      });
+      saveState();
+      alert(`تم إرسال دعوة الانضمام إلى ID: ${targetId}`);
+    }
+
+    // --- الدردشة ---
+    function setChatFilter(f) {
+      state.chatFilter = f;
+      document.getElementById('chatTabAll').classList.toggle('active', f === 'all');
+      document.getElementById('chatTabChat').classList.toggle('active', f === 'chat');
+      document.getElementById('chatTabGift').classList.toggle('active', f === 'gift');
+      renderChat();
+    }
+
+    function sendRoomMessage() {
+      const room = getCurrentRoom();
+      if (room.textChat === false && !isOwnerOrMod(room)) {
+        return alert('الدردشة النصية مغلقة حالياً من إعدادات الغرفة.');
+      }
+      if (room.mutedIds && room.mutedIds.includes(state.me.id)) {
+        return alert('أنت مكتوم في هذه الغرفة.');
+      }
+      const input = document.getElementById('roomChatInput');
+      const text = (input.value || '').trim();
+      if (!text) return;
+      room.messages.push({ type: 'chat', sender: state.me.name, text });
+      input.value = '';
+      saveState();
+      renderChat();
+    }
+
+    function renderChat() {
+      const room = getCurrentRoom();
+      const box = document.getElementById('roomChatBox');
+      const list = room.messages.filter(m => state.chatFilter === 'all' || m.type === state.chatFilter);
+      box.innerHTML = list.map(m => `<div class="chat-msg"><strong>${m.sender}:</strong> ${m.text}</div>`).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // --- نشاط (نصوص وإعلانات بالصور للعملاء) ---
+    function renderAds() {
+      const container = document.getElementById('adsFeedContainer');
+      container.innerHTML = state.ads.map(ad => `
+        <div class="ad-card">
+          ${ad.image ? `<img src="${ad.image}" alt="${ad.title}" />` : ''}
+          <div class="ad-card-body">
+            <div class="ad-title">${ad.title}</div>
+            <div class="ad-desc">${ad.desc}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openAddActivityModal() {
+      window._tempAdImg = '';
+      openModal('+ نشر في النشاط', `
+        <div class="action-list">
+          <input id="actTitleInput" class="auth-input" type="text" placeholder="عنوان الإعلان أو المنشور..." />
+          <textarea id="actDescInput" class="auth-input" rows="3" placeholder="اكتب ما تريد نشره في قائمة نشاط..."></textarea>
+          <label class="action-btn" style="cursor:pointer;">
+            🖼️ إرفاق صورة من الهاتف (اختياري)
+            <input type="file" accept="image/*" style="display:none;" onchange="previewActImg(event)" />
+          </label>
+          <img id="actImgPreview" src="" style="width:100%; height:105px; object-fit:cover; border-radius:10px; display:none;" />
+          <button class="auth-btn" onclick="publishActivityPost()">نشر الآن</button>
+        </div>
+      `);
+    }
+
+    function previewActImg(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        window._tempAdImg = ev.target.result;
+        const img = document.getElementById('actImgPreview');
+        if (img) {
+          img.src = ev.target.result;
+          img.style.display = 'block';
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function publishActivityPost() {
+      const title = (document.getElementById('actTitleInput').value || '').trim();
+      const desc = (document.getElementById('actDescInput').value || '').trim();
+      if (!title && !desc) return alert('اكتب عنواناً أو نصاً للنشر.');
+      state.ads.unshift({
+        id: 'act_' + Date.now(),
+        title: title || `منشور ${state.me.name}`,
+        desc: desc || '',
+        image: window._tempAdImg || ''
+      });
+      saveState();
+      closeModal();
+      renderAds();
+    }
+
+    // --- الرسائل والأصدقاء ودعوات الانضمام ---
+    function switchMsgTab(tab) {
+      document.getElementById('tabFriends').classList.toggle('active', tab === 'friends');
+      document.getElementById('tabChats').classList.toggle('active', tab === 'chats');
+      document.getElementById('tabInvites').classList.toggle('active', tab === 'invites');
+      document.getElementById('privateChatView').style.display = 'none';
+      document.getElementById('friendsListView').style.display = 'block';
+      renderMessagesTab(tab);
+    }
+
+    function renderMessagesTab(tab = 'friends') {
+      const container = document.getElementById('friendsListView');
+      if (tab === 'invites') {
+        if (!state.me.pendingInvites || !state.me.pendingInvites.length) {
+          container.innerHTML = '<div style="color:var(--text-muted); text-align:center; padding:20px;">لا توجد دعوات انضمام حالياً.</div>';
+          return;
+        }
+        container.innerHTML = state.me.pendingInvites.map(inv => `
+          <div style="background:var(--bg-card); padding:12px; border-radius:12px; margin-bottom:8px; border:1px solid rgba(255,255,255,0.1);">
+            <div style="font-weight:bold; margin-bottom:4px;">دعوة انضمام إلى: ${inv.roomName}</div>
+            <div style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">من: ${inv.fromName}</div>
+            <div style="display:flex; gap:8px;">
+              <button class="send-btn" style="padding:6px 14px;" onclick="respondToInvite('${inv.id}', true)">قبول</button>
+              <button class="action-btn danger" style="padding:6px 14px;" onclick="respondToInvite('${inv.id}', false)">رفض</button>
+            </div>
+          </div>
+        `).join('');
+        return;
+      }
+
+      const mutuals = state.me.friends.filter(f => f.mutual);
+      container.innerHTML = mutuals.map(f => {
+        const msgs = state.me.privateChats[f.id] || [];
+        const last = msgs.length ? msgs[msgs.length - 1].text : 'اضغط للمراسلة الخاصة';
+        return `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:10px; background:var(--bg-card); border-radius:12px; margin-bottom:8px; cursor:pointer;" onclick="openPrivateChat('${f.id}')">
+            <div>
+              <div style="font-weight:bold;">${f.name} <span style="font-size:11px; color:var(--text-muted);">(ID: ${f.id})</span></div>
+              <div style="font-size:12px; color:var(--text-muted);">${tab === 'chats' ? last : 'صديق متبادل'}</div>
+            </div>
+            <span class="vip-badge">VIP ${f.vip}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function respondToInvite(invId, accepted) {
+      const idx = state.me.pendingInvites.findIndex(i => i.id === invId);
+      if (idx === -1) return;
+      const inv = state.me.pendingInvites[idx];
+      if (accepted) {
+        if (state.me.joinedRoomId && state.me.joinedRoomId !== inv.roomId) {
+          alert('لديك انضمام حالي لغرفة واحدة؛ يجب فك الانضمام أولاً قبل الانضمام لغرفة أخرى.');
+          return;
+        }
+        state.me.joinedRoomId = inv.roomId;
+        state.me.joinedRoomName = inv.roomName;
+        alert(`تم قبول الانضمام إلى ${inv.roomName}.`);
+      }
+      state.me.pendingInvites.splice(idx, 1);
+      saveState();
+      renderMessagesTab('invites');
+      renderProfile();
+    }
+
+    function openPrivateChat(friendId) {
+      const friend = state.me.friends.find(f => f.id === friendId);
+      if (!friend) return;
+      state.activePmFriendId = friendId;
+      document.getElementById('friendsListView').style.display = 'none';
+      document.getElementById('privateChatView').style.display = 'block';
+      document.getElementById('pmChatTitle').textContent = `محادثة خاصة مع ${friend.name}`;
+      renderPrivateMessages();
+    }
+
+    function backToFriendsList() {
+      state.activePmFriendId = null;
+      document.getElementById('privateChatView').style.display = 'none';
+      document.getElementById('friendsListView').style.display = 'block';
+      renderMessagesTab('friends');
+    }
+
+    function renderPrivateMessages() {
+      const box = document.getElementById('pmChatBox');
+      const msgs = state.me.privateChats[state.activePmFriendId] || [];
+      box.innerHTML = msgs.map(m => {
+        const isMe = m.sender === state.me.id;
+        return `<div class="chat-msg"><strong>${isMe ? state.me.name : 'الطرف الآخر'}:</strong> ${m.text}</div>`;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendPrivateMessage() {
+      const input = document.getElementById('pmChatInput');
+      const text = (input.value || '').trim();
+      if (!text || !state.activePmFriendId) return;
+      if (!state.me.privateChats[state.activePmFriendId]) state.me.privateChats[state.activePmFriendId] = [];
+      state.me.privateChats[state.activePmFriendId].push({ sender: state.me.id, text });
+      input.value = '';
+      saveState();
+      renderPrivateMessages();
+    }
+
+    // --- نوافذ أيقونات صفحة أنا المنفصلة ---
+    function updateMyName() {
+      const val = (document.getElementById('editNameInput').value || '').trim();
+      if (!val) return;
+      state.me.name = val;
+      if (state.me.avatar.includes('ui-avatars.com')) {
+        state.me.avatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(val)}&background=d69412&color=000`;
+      }
+      syncMyRoomInfo();
+      document.getElementById('editNameInput').value = '';
+      saveState();
+      renderAll();
+    }
+
+    function handleAvatarUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        state.me.avatar = ev.target.result;
+        syncMyRoomInfo();
+        saveState();
+        renderAll();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function openWalletAndRechargeModal(mode = 'wallet') {
+      const pkgsHtml = RECHARGE_PACKAGES.map(p => `
+        <button class="action-btn" onclick="buyRechargePackage(${p.coins}, '${p.usd}')">
+          شحن ${p.coins.toLocaleString()} كوينز — <strong>${p.usd}</strong>
+        </button>
+      `).join('');
+
+      openModal(mode === 'recharge' ? '💳 شحن الكوينز' : '💰 المحفظة والشحن', `
+        <div style="text-align:center; margin-bottom:10px; font-size:14px;">
+          رصيد محفظتك الحالي: <strong style="color:var(--gold);">${state.me.coins.toLocaleString()}</strong> كوينز
+        </div>
+        <div class="action-list">${pkgsHtml}</div>
+      `);
+    }
+
+    function buyRechargePackage(coins, usd) {
+      state.me.coins += coins;
+      saveState();
+      renderProfile();
+      alert(`تم شحن ${coins.toLocaleString()} كوينز مقابل ${usd}.`);
+      openWalletAndRechargeModal('wallet');
+    }
+
+    function openAgencyModal() {
+      openModal('🏢 الوكالة', `
+        <div class="action-list">
+          <div style="padding:10px; background:var(--bg-glass); border-radius:10px;">
+            <div>اسم الوكالة: <strong>${state.me.agencyName}</strong></div>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">كود الوكالة: ${state.me.agencyCode} • الأعضاء: ${state.me.agencyMembers}</div>
+          </div>
+          <button class="action-btn" onclick="closeModal(); openMusicStudioModal();">🎵 تشغيل أغنية لأعضاء الوكالة</button>
+        </div>
+      `);
+    }
+
+    function openEntriesAndCrownModal() {
+      const ridesHtml = ENTRY_RIDES.map(r => {
+        const owned = state.me.ownedEntries.includes(r.id);
+        const equipped = state.me.activeEntry && state.me.activeEntry.id === r.id;
+        return `
+          <button class="action-btn" onclick="selectOrBuyEntry('${r.id}', '${r.name}', '${r.icon}', ${r.cost}, ${r.soundFreq})">
+            ${r.icon} ${r.name} — ${owned ? (equipped ? '✅ مفعّلة' : 'تفعيل') : `💰 ${r.cost.toLocaleString()}`}
+          </button>
+        `;
+      }).join('');
+
+      const crownsHtml = CROWNS_SHOP.map(c => {
+        const owned = state.me.ownedCrowns.includes(c.id);
+        const equipped = state.me.activeCrown && state.me.activeCrown.id === c.id;
+        return `
+          <button class="action-btn" onclick="selectOrBuyCrown('${c.id}', '${c.name}', '${c.icon}', ${c.cost})">
+            ${c.icon} ${c.name} — ${owned ? (equipped ? '✅ ملبوس' : 'لبس التاج') : `💰 ${c.cost.toLocaleString()}`}
+          </button>
+        `;
+      }).join('');
+
+      openModal('🚘 الدخوليات والتاج', `
+        <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">دخوليات الغرف ذات الكوينز الكبيرة (بصوت):</div>
+        <div class="action-list" style="margin-bottom:12px;">${ridesHtml}</div>
+        <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">تاج يظهر فوق صورتك على المايك:</div>
+        <div class="action-list">${crownsHtml}</div>
+      `);
+    }
+
+    function selectOrBuyEntry(id, name, icon, cost, soundFreq) {
+      if (!state.me.ownedEntries.includes(id)) {
+        if (state.me.coins < cost) return alert('رصيد الكوينز غير كافٍ.');
+        state.me.coins -= cost;
+        state.me.ownedEntries.push(id);
+      }
+      state.me.activeEntry = { id, name, icon, soundFreq };
+      playEntrySound(soundFreq);
+      saveState();
+      renderProfile();
+      openEntriesAndCrownModal();
+    }
+
+    function selectOrBuyCrown(id, name, icon, cost) {
+      if (!state.me.ownedCrowns.includes(id)) {
+        if (state.me.coins < cost) return alert('رصيد الكوينز غير كافٍ.');
+        state.me.coins -= cost;
+        state.me.ownedCrowns.push(id);
+      }
+      state.me.activeCrown = { id, name, icon };
+      Object.values(state.rooms).forEach(r => {
+        r.mics.forEach(m => {
+          if (m.user && m.user.id === state.me.id) m.user.crownIcon = icon;
+        });
+      });
+      saveState();
+      renderAll();
+      openEntriesAndCrownModal();
+    }
+
+    function openJoinedRoomModal() {
+      if (!state.me.joinedRoomId) {
+        openModal('🤝 غرفة انضمامي', `
+          <div style="text-align:center; color:var(--text-muted); padding:10px;">
+            لست منضماً لأي غرفة حالياً (انضمام واحد لكل حساب).
+          </div>
+        `);
+        return;
+      }
+      openModal('🤝 غرفة انضمامي', `
+        <div class="action-list">
+          <div style="padding:10px; background:var(--bg-glass); border-radius:10px;">
+            الغرفة المنضم إليها: <strong>${state.me.joinedRoomName}</strong>
+          </div>
+          <button class="action-btn" onclick="enterRoom('${state.me.joinedRoomId}'); closeModal();">🚪 دخول الغرفة المنضم إليها</button>
+          <button class="action-btn danger" onclick="unlinkJoinedRoom(); closeModal();">🔓 فك الانضمام</button>
+        </div>
+      `);
+    }
+
+    function unlinkJoinedRoom() {
+      state.me.joinedRoomId = null;
+      state.me.joinedRoomName = null;
+      saveState();
+      renderProfile();
+    }
+
+    function openGiftsSentModal() {
+      const html = !state.me.sentGifts || !state.me.sentGifts.length
+        ? '<div style="text-align:center; color:var(--text-muted); padding:10px;">لا توجد هدايا مرسلة بعد.</div>'
+        : state.me.sentGifts.map(g => `
+            <div style="padding:7px 9px; background:var(--bg-glass); border-radius:9px; margin-bottom:6px; font-size:12px;">
+              <strong>${g.gift}</strong> — ${g.price.toLocaleString()} (${g.roomTitle} • ${g.time})
+            </div>
+          `).join('');
+      openModal('🎁 هدايا أرسلتها', html);
+    }
+
+    function openVipModal() {
+      const html = VIP_TIERS.map(tier => {
+        const owned = state.me.vipLevel >= tier.level;
+        return `
+          <div style="padding:10px; border-radius:12px; margin-bottom:8px; background:rgba(255,255,255,0.05); border:1px solid ${tier.color};">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <strong style="color:${tier.color};">${tier.badge} ${tier.name}</strong>
+              <span>💰 ${tier.cost.toLocaleString()}</span>
+            </div>
+            <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">${tier.perk}</div>
+            <button class="action-btn" onclick="buyVipLevel(${tier.level}, ${tier.cost})">${owned ? 'مفعّل' : 'شراء VIP'}</button>
+          </div>
+        `;
+      }).join('');
+      openModal('👑 VIP والإطارات', html);
+    }
+
+    function buyVipLevel(level, cost) {
+      if (state.me.vipLevel >= level) return alert('هذا المستوى مفعّل بالفعل.');
+      if (state.me.coins < cost) return alert('رصيد الكوينز غير كافٍ.');
+      state.me.coins -= cost;
+      state.me.vipLevel = level;
+      Object.values(state.rooms).forEach(r => {
+        r.mics.forEach(m => {
+          if (m.user && m.user.id === state.me.id) m.user.vipLevel = level;
+        });
+      });
+      saveState();
+      renderAll();
+      openVipModal();
+    }
+
+    // --- النوافذ العامة ---
+    function openModal(title, bodyHtml) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = bodyHtml;
+      document.getElementById('modalOverlay').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.remove('open');
+    }
+
+    function closeModalOnBackdrop(e) {
+      if (e.target.id === 'modalOverlay') closeModal();
+    }
+
+    function renderTopAndRoom() {
+      syncMyRoomInfo();
+      const room = getCurrentRoom();
+      document.getElementById('topRoomAvatar').src = room.image;
+      document.getElementById('topOwnerTitle').textContent = `غرفة ${room.ownerName}`;
+      document.getElementById('topRoomMeta').textContent = `ID: ${room.codeId}`;
+      document.getElementById('roomUsersCount').textContent = room.usersCount;
+
+      const followed = state.me.followedRooms.includes(room.id);
+      document.getElementById('followBtnText').textContent = followed ? 'متابَع' : 'متابعة';
+    }
+
+    function renderProfile() {
+      document.getElementById('myAvatar').src = state.me.avatar;
+      document.getElementById('myNameDisplay').textContent = state.me.name;
+      document.getElementById('myIdDisplay').textContent = `ID: ${state.me.id}`;
+      document.getElementById('myVipDisplay').textContent = `VIP ${state.me.vipLevel}`;
+      document.getElementById('myCrownDisplay').textContent = state.me.activeCrown ? `${state.me.activeCrown.icon} ${state.me.activeCrown.name}` : '';
+      document.getElementById('meCoinsMini').textContent = state.me.coins.toLocaleString();
+    }
+
+    function renderAll() {
+      renderFlagsStrip();
+      renderTopAndRoom();
+      renderRoomsGrid(document.getElementById('tabFollowedRooms').classList.contains('active') ? 'followed' : 'all');
+      renderMusicBar();
+      renderMics();
+      renderChat();
+      renderAds();
+      renderMessagesTab(document.getElementById('tabChats').classList.contains('active') ? 'chats' : 'friends');
+      renderProfile();
+    }
+
+    loadState();
+    renderAll();
+  </script>
+</body>
+</html>
 
