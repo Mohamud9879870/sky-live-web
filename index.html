@@ -1,1 +1,828 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>سكاي - Sky Live</title>
+  <style>
+    :root {
+      --bg-app: #090617;
+      --bg-card: #16102b;
+      --bg-glass: rgba(255, 255, 255, 0.08);
+      --gold: #ffd447;
+      --gold-deep: #d69412;
+      --purple: #8b3dff;
+      --pink: #ec4899;
+      --cyan: #22d3ee;
+      --text-main: #ffffff;
+      --text-muted: #a49dba;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+    html, body { width: 100%; max-width: 100vw; overflow-x: hidden; background: var(--bg-app); color: var(--text-main); height: 100dvh; display: flex; flex-direction: column; }
+
+    /* شريط إعلان عابر لجميع الغرف مكبّر للأسفل */
+    #globalBannerTicker {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      min-height: 36px;
+      z-index: 95;
+      background: linear-gradient(90deg, #7c1d6f, #d97706, #7c1d6f);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 8px 10px;
+      overflow: hidden;
+      white-space: nowrap;
+      border-bottom: 1.5px solid var(--gold);
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    }
+    #globalBannerTicker.show { display: flex; }
+    .ticker-marquee-wrap { flex: 1; overflow: hidden; white-space: nowrap; }
+    .ticker-text { display: inline-block; padding-left: 100%; animation: tickerMove 9s linear infinite; }
+    .ticker-go-btn { background: var(--gold); color: #090617; border: none; border-radius: 999px; padding: 4px 12px; font-size: 11px; font-weight: 900; cursor: pointer; flex-shrink: 0; }
+    @keyframes tickerMove { 0% { transform: translateX(0%); } 100% { transform: translateX(200%); } }
+
+    /* أيقونة الغرفة المصغّرة عند الضغط على تصغير */
+    #minimizedRoomPill {
+      display: none;
+      position: fixed;
+      bottom: 72px;
+      left: 12px;
+      z-index: 85;
+      background: linear-gradient(135deg, #2e1065, #8b3dff);
+      border: 1.5px solid var(--gold);
+      color: #fff;
+      border-radius: 999px;
+      padding: 6px 12px 6px 7px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+    }
+    #minimizedRoomPill.show { display: inline-flex; }
+    #minimizedRoomPill img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--gold); }
+
+    /* إشعار القنبلة لمدة 5 ثوانٍ مع زر تأكيد */
+    #bombClaimToast {
+      display: none;
+      position: fixed;
+      top: 48px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 92;
+      width: calc(100% - 24px);
+      max-width: 380px;
+      background: linear-gradient(135deg, #2e1065, #181034);
+      border: 1.5px solid var(--gold);
+      border-radius: 16px;
+      padding: 10px 12px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.75);
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    #bombClaimToast.show { display: flex; }
+    .bomb-claim-btn {
+      background: linear-gradient(135deg, var(--gold-deep), var(--gold));
+      color: #090617;
+      border: none;
+      border-radius: 11px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* شاشة تسجيل الدخول وإعداد الحساب */
+    #authScreen {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(139, 61, 255, 0.36), transparent 44%),
+        radial-gradient(circle at 84% 24%, rgba(236, 72, 153, 0.24), transparent 42%),
+        radial-gradient(circle at 50% 88%, rgba(255, 212, 71, 0.16), transparent 48%),
+        linear-gradient(165deg, #0b071b 0%, #120b2a 52%, #080514 100%);
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    #authScreen::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 212, 71, 0.14) 1px, transparent 1px);
+      background-size: 26px 26px;
+      pointer-events: none;
+      opacity: 0.55;
+    }
+    #authScreen.hidden { display: none; }
+    .auth-box {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 385px;
+      background: rgba(22, 16, 43, 0.92);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 212, 71, 0.3);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 28px rgba(139, 61, 255, 0.22);
+      border-radius: 22px;
+      padding: 20px 16px;
+    }
+    .sky-badge-pill {
+      display: inline-block;
+      margin: 0 auto 8px;
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gold);
+      background: rgba(255, 212, 71, 0.12);
+      border: 1px solid rgba(255, 212, 71, 0.35);
+    }
+    .sky-logo-hero {
+      text-align: center;
+      font-size: 26px;
+      font-weight: 900;
+      background: linear-gradient(90deg, #ffe58f, var(--gold), #ff85c0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 4px;
+    }
+    .auth-sub { text-align: center; font-size: 12px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.45; }
+    .auth-input { width: 100%; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 13px; padding: 10px 12px; color: #fff; font-size: 13px; margin-bottom: 9px; outline: none; transition: border-color 0.2s; }
+    .auth-input:focus { border-color: var(--gold); }
+    .auth-input option { background: #16102b; color: #fff; }
+    .auth-btn { width: 100%; background: linear-gradient(135deg, var(--purple), var(--pink)); border: 1px solid rgba(255, 212, 71, 0.35); color: #fff; padding: 11px; border-radius: 13px; font-weight: bold; font-size: 14px; cursor: pointer; margin-top: 4px; box-shadow: 0 8px 20px rgba(139, 61, 255, 0.35); }
+    .setup-avatar-preview { width: 76px; height: 76px; border-radius: 50%; object-fit: cover; border: 2.5px solid var(--gold); margin: 0 auto 8px; display: block; }
+
+    /* الشريط العلوي داخل الغرفة */
+    .top-bar { display: none; align-items: center; justify-content: space-between; padding: 8px 10px; background: rgba(14,10,32,0.95); border-bottom: 1px solid rgba(255,255,255,0.08); z-index: 20; width: 100%; }
+    .top-bar.visible { display: flex; }
+    .room-info { display: flex; align-items: center; gap: 8px; cursor: pointer; min-width: 0; }
+    .room-avatar { width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--gold); object-fit: cover; flex-shrink: 0; }
+    .room-title { font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .room-id { font-size: 10.5px; color: var(--text-muted); }
+    .top-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .icon-btn { background: var(--bg-glass); border: 1px solid rgba(255,255,255,0.14); color: #fff; padding: 5px 8px; border-radius: 16px; font-size: 11.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+    .icon-btn.gold { border-color: var(--gold); color: var(--gold); }
+    .icon-btn.power { border-color: #f87171; color: #fca5a5; background: rgba(239, 68, 68, 0.14); }
+    .icon-btn.active-state { background: var(--purple); border-color: var(--gold); color: #fff; }
+
+    /* المحتوى الرئيسي مضغوط ليظهر بالكامل دون تمرير طويل */
+    .main-view { flex: 1; overflow-y: auto; overflow-x: hidden; padding-bottom: 62px; width: 100%; }
+    .view-section { display: none; padding: 8px 10px; width: 100%; max-width: 100%; }
+    .view-section.active { display: block; }
+    .room-canvas-bg { background-size: cover; background-position: center; background-repeat: no-repeat; border-radius: 14px; position: relative; }
+
+    /* شاشة الغرف */
+    .rooms-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 6px; flex-wrap: wrap; }
+    .tabs-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .tab-pill { padding: 5px 10px; border-radius: 20px; background: var(--bg-glass); font-size: 11.5px; cursor: pointer; border: none; color: #fff; }
+    .tab-pill.active { background: linear-gradient(135deg, var(--purple), var(--pink)); font-weight: bold; }
+    .rooms-right-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .create-room-btn { background: linear-gradient(135deg, var(--gold-deep), var(--gold)); color: #000; border: none; border-radius: 20px; padding: 5px 11px; font-size: 11.5px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+    .flags-strip { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; }
+    .flag-chip { background: var(--bg-glass); border: 1px solid rgba(255,255,255,0.12); color: #fff; padding: 4px 9px; border-radius: 16px; font-size: 11px; white-space: nowrap; cursor: pointer; }
+    .flag-chip.active { border-color: var(--gold); background: rgba(255,212,71,0.18); color: var(--gold); }
+    .rooms-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .room-card { background: var(--bg-card); border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,255,255,0.08); cursor: pointer; position: relative; }
+    .room-card.trending { border: 1.5px solid var(--gold); }
+    .trend-badge { position: absolute; top: 6px; left: 6px; background: linear-gradient(90deg, #ff512f, #f09819); color: #fff; font-size: 10px; font-weight: bold; padding: 2px 7px; border-radius: 10px; }
+    .room-card img { width: 100%; height: 96px; object-fit: cover; }
+    .room-card-body { padding: 7px 8px; }
+    .room-card-title { font-size: 12.5px; font-weight: 700; margin-bottom: 2px; }
+    .room-card-meta { font-size: 10.5px; color: var(--text-muted); display: flex; justify-content: space-between; }
+
+    /* المايكات والملصقات المتحركة وتردد الصوت وعلامة الميوت الصغيرة */
+    .mics-grid { display: grid; gap: 5px 4px; justify-items: center; margin: 4px 0 2px; padding: 4px 2px; width: 100%; }
+    .mics-9 { grid-template-columns: repeat(3, 1fr); }
+    .mics-12 { grid-template-columns: repeat(4, 1fr); }
+    .mics-20 { grid-template-columns: repeat(5, 1fr); }
+    .mic-slot { display: flex; flex-direction: column; align-items: center; cursor: pointer; position: relative; width: 100%; max-width: 72px; }
+    .mic-crown { font-size: 12px; line-height: 1; margin-bottom: -3px; z-index: 5; }
+    .mic-circle { width: 44px; height: 44px; border-radius: 50%; background: rgba(15,10,35,0.75); border: 2px solid rgba(255,255,255,0.22); display: flex; align-items: center; justify-content: center; font-size: 18px; position: relative; transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease; }
+    .mics-20 .mic-circle { width: 38px; height: 38px; font-size: 15px; }
+    .mic-circle.occupied { border-color: var(--cyan); }
+    .mic-circle.vip-frame { border: 2.5px solid var(--gold); box-shadow: 0 0 10px rgba(255, 212, 71, 0.5); }
+    .mic-circle.locked-seat { border-color: #f59e0b; background: rgba(120, 53, 15, 0.55); }
+    .mic-circle.speaking-wave {
+      border-color: #34d399 !important;
+      box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.35), 0 0 0 9px rgba(34, 211, 238, 0.18), 0 0 18px rgba(52, 211, 153, 0.85) !important;
+      transform: scale(1.07);
+    }
+    .mic-circle img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+    .mic-mute-mini-badge {
+      position: absolute;
+      bottom: -3px;
+      left: -3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #dc2626;
+      color: #fff;
+      font-size: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid #090617;
+      z-index: 11;
+    }
+    .mic-sticker-anim {
+      position: absolute;
+      top: -22px;
+      right: -16px;
+      font-size: 38px;
+      line-height: 1;
+      filter: drop-shadow(0 4px 10px rgba(0,0,0,0.9));
+      z-index: 12;
+      animation: stickerFlyMotion 0.65s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    @keyframes stickerFlyMotion {
+      0% { transform: translateY(3px) translateX(0px) scale(0.92) rotate(-12deg); }
+      50% { transform: translateY(-8px) translateX(4px) scale(1.18) rotate(8deg); }
+      100% { transform: translateY(-2px) translateX(-4px) scale(1.08) rotate(14deg); }
+    }
+    .mic-name { font-size: 10px; margin-top: 2px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 68px; text-shadow: 0 1px 3px #000; }
+    .mic-coins-badge { font-size: 9px; color: var(--gold); background: rgba(0,0,0,0.68); border: 1px solid rgba(255,212,71,0.4); padding: 0px 4px; border-radius: 7px; margin-top: 1px; }
+
+    /* القنبلة على يسار المايكات تحتها وتحتها صندوق الهدايا الملوّنة */
+    .room-side-widgets {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 5px;
+      margin: 2px 0 4px;
+    }
+    .bomb-trigger-btn {
+      background: rgba(17, 12, 36, 0.85);
+      border: 1.5px solid rgba(34, 211, 238, 0.6);
+      border-radius: 13px;
+      padding: 4px 9px;
+      color: #fff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    }
+    .bomb-icon-pulse { font-size: 18px; animation: bombPulse 1.3s ease-in-out infinite; }
+    @keyframes bombPulse {
+      0%, 100% { transform: scale(1) rotate(-4deg); }
+      50% { transform: scale(1.12) rotate(5deg); }
+    }
+    .color-boxes-strip {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .color-gift-box-btn {
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      border-radius: 11px;
+      padding: 4px 7px;
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    /* شريط أيقونات المايكات والأشخاص المحددين فوق الهدايا */
+    .gift-targets-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 6px 4px 8px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .gift-target-chip {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      background: rgba(255,255,255,0.05);
+      border: 2px solid transparent;
+      border-radius: 14px;
+      padding: 5px 7px;
+      cursor: pointer;
+      color: #fff;
+      min-width: 54px;
+      flex-shrink: 0;
+    }
+    .gift-target-chip.selected {
+      border-color: var(--gold);
+      background: rgba(255, 212, 71, 0.16);
+      box-shadow: 0 0 12px rgba(255, 212, 71, 0.32);
+    }
+    .gift-target-avatar-wrap {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(139, 61, 255, 0.25);
+      font-size: 18px;
+    }
+    .gift-target-avatar-wrap img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    .gift-target-seat-badge {
+      position: absolute;
+      bottom: -3px;
+      right: -3px;
+      background: #090617;
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      font-size: 9px;
+      font-weight: 800;
+      min-width: 15px;
+      height: 15px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 3px;
+    }
+    .gift-target-check {
+      position: absolute;
+      top: -4px;
+      left: -3px;
+      background: var(--gold);
+      color: #000;
+      font-size: 9px;
+      font-weight: 900;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .gift-target-chip.selected .gift-target-check { display: flex; }
+    .gift-target-label {
+      font-size: 10px;
+      font-weight: 700;
+      max-width: 56px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* قائمة خيارات المقعد والمايك ونافذة الباور */
+    .seat-sheet-list { display: flex; flex-direction: column; gap: 2px; background: #140f26; border-radius: 14px; overflow: hidden; }
+    .seat-sheet-btn {
+      width: 100%;
+      background: #1b1533;
+      border: none;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      color: #ffffff;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+    }
+    .seat-sheet-btn:hover { background: rgba(139, 61, 255, 0.25); }
+    .seat-sheet-btn.danger { color: #fca5a5; }
+    .seat-sheet-btn.cancel { background: #120d24; color: #e2dcf5; border-bottom: none; margin-top: 4px; border-radius: 10px; }
+
+    .power-card-panel { background: #ffffff; color: #111827; border-radius: 20px; padding: 16px 14px; }
+    .power-profile-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; padding: 0 4px; }
+    .power-user-name { font-size: 18px; font-weight: 800; color: #111827; }
+    .power-user-avatar { width: 56px; height: 56px; border-radius: 14px; object-fit: cover; border: 2px solid #e5e7eb; }
+    .power-actions-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+    .power-action-item { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 7px; cursor: pointer; color: #1f2937; font-size: 13px; font-weight: 700; }
+    .power-circle-btn { width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #fff; box-shadow: 0 6px 14px rgba(0,0,0,0.14); }
+    .power-circle-btn.minimize { background: #e5e7eb; color: #374151; }
+    .power-circle-btn.exit { background: #6d28d9; color: #ffffff; }
+    .power-circle-btn.dismiss { background: #5b21b6; color: #ffffff; }
+
+    /* قائمة المتواجدين داخل الغرفة بالاسم والصورة تحت بعض */
+    .room-users-list { display: flex; flex-direction: column; gap: 8px; }
+    .room-user-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .room-user-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .room-user-row img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--gold); flex-shrink: 0; }
+    .room-user-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .room-user-sub { font-size: 11px; color: var(--text-muted); }
+
+    /* لوحة الإيموشنات والملصقات داخل الغرفة */
+    .emo-tabs-bar { display: flex; align-items: center; gap: 18px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 8px; margin-bottom: 10px; }
+    .emo-tab-btn { background: none; border: none; color: var(--text-muted); font-size: 14px; font-weight: 700; cursor: pointer; position: relative; padding-bottom: 4px; }
+    .emo-tab-btn.active { color: #e879f9; }
+    .emo-tab-btn.active::after { content: ""; position: absolute; bottom: -9px; left: 15%; right: 15%; height: 2.5px; border-radius: 99px; background: #e879f9; }
+    .emo-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 6px; }
+    .emo-tile { background: none; border: 1px solid transparent; border-radius: 12px; padding: 6px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; color: #fff; }
+    .emo-tile:hover { border-color: rgba(232, 121, 249, 0.45); background: rgba(255,255,255,0.05); }
+    .emo-face { font-size: 32px; line-height: 1.1; animation: emoIdleWiggle 2.2s ease-in-out infinite; }
+    @keyframes emoIdleWiggle { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+    .emo-label { font-size: 10.5px; color: #d8d2ea; font-weight: 600; }
+    .emo-vip-footer { margin-top: 12px; background: linear-gradient(90deg, #4c1d95, #be185d); border-radius: 12px; padding: 9px 12px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700; }
+    .emo-vip-pill { background: rgba(255,255,255,0.22); color: #fff; border: none; border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
+
+    /* الدردشة والرسالة فوق الشريط الكبير */
+    .chat-tabs { display: flex; gap: 12px; margin-bottom: 4px; font-size: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 4px; }
+    .chat-tab { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 12px; }
+    .chat-tab.active { color: var(--gold); font-weight: bold; }
+    .chat-box { background: rgba(0,0,0,0.48); border-radius: 11px; padding: 6px 8px; height: 82px; overflow-y: auto; margin-bottom: 6px; font-size: 11.5px; }
+    .chat-msg { margin-bottom: 4px; padding: 4px 7px; border-radius: 7px; background: rgba(255,255,255,0.06); }
+    .chat-input-row { display: flex; gap: 6px; width: 100%; margin-bottom: 6px; }
+    .chat-input { flex: 1; min-width: 0; background: var(--bg-glass); border: 1px solid rgba(255,255,255,0.16); border-radius: 20px; padding: 7px 12px; color: #fff; font-size: 12.5px; outline: none; }
+    .send-btn { background: var(--gold); color: #000; border: none; border-radius: 20px; padding: 0 14px; font-weight: bold; font-size: 12.5px; cursor: pointer; flex-shrink: 0; }
+
+    /* شريط الأدوات الكبير داخل الغرفة */
+    .room-bottom-tools {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 4px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      padding: 5px 4px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 15px;
+    }
+    .room-tool-btn {
+      position: relative;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #fff;
+      padding: 7px 10px;
+      border-radius: 18px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .room-tool-btn.gold { border-color: var(--gold); color: var(--gold); background: rgba(255, 212, 71, 0.12); }
+    .room-tool-btn.active-state { background: var(--purple); border-color: var(--gold); color: #fff; }
+    .unread-red-dot {
+      position: absolute;
+      top: 3px;
+      right: 4px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ef4444;
+      box-shadow: 0 0 8px #ef4444;
+      display: none;
+    }
+    .unread-red-dot.show { display: block; }
+
+    /* قائمة الأغاني */
+    .music-playlist-box { display: flex; flex-direction: column; gap: 5px; max-height: 220px; overflow-y: auto; background: rgba(0, 0, 0, 0.34); padding: 6px; border-radius: 10px; }
+    .music-track-item { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 7px 8px; border-radius: 8px; font-size: 11px; background: rgba(255, 255, 255, 0.06); }
+    .music-track-item.active { border: 1px solid var(--gold); color: var(--gold); background: rgba(255, 212, 71, 0.14); }
+    .music-track-title { flex: 1; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .music-del-btn { background: rgba(239, 68, 68, 0.22); border: 1px solid rgba(239, 68, 68, 0.5); color: #fca5a5; border-radius: 6px; padding: 3px 7px; font-size: 11px; cursor: pointer; }
+
+    /* شبكة الهدايا والألعاب والأيقونات */
+    .gifts-grid-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+    .gift-card-tile { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); border-radius: 14px; padding: 10px 6px; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #fff; min-height: 78px; }
+    .gift-card-tile:hover { border-color: var(--gold); background: rgba(255, 212, 71, 0.08); }
+    .gift-art-icon { font-size: 28px; line-height: 1.15; }
+    .gift-card-name { font-size: 11px; font-weight: bold; }
+    .gift-card-price { font-size: 11px; color: var(--gold); font-weight: 700; }
+
+    /* شبكة أيقونات صفحة أنا */
+    .me-icons-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .me-tile { background: var(--bg-card); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 10px 6px; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; }
+    .me-tile-icon { font-size: 21px; }
+    .me-gifts-shelf { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; background: rgba(255,255,255,0.03); padding: 8px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.08); }
+    .me-gift-mini { background: var(--bg-card); border-radius: 10px; padding: 7px 4px; text-align: center; font-size: 11px; border: 1px solid rgba(255,212,71,0.2); }
+
+    /* إعدادات الغرفة */
+    .settings-grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; text-align: center; margin-bottom: 12px; }
+    .settings-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; margin-bottom: 12px; }
+    .settings-grid-6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; margin-top: 8px; }
+    .setting-item { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; background: none; border: none; color: #fff; font-size: 10px; }
+    .setting-icon-circle { width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; font-size: 17px; border: 1px solid rgba(255,255,255,0.14); }
+    .setting-icon-circle.active { background: var(--purple); border-color: var(--gold); }
+    .quick-switch-title { text-align: center; font-size: 12px; font-weight: bold; color: var(--text-muted); border-top: 1px solid rgba(255,255,255,0.12); padding-top: 8px; margin-top: 4px; }
+
+    /* نشاط وإعلانات بالصور */
+    .ad-card { background: var(--bg-card); border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); margin-bottom: 10px; }
+    .ad-card img { width: 100%; height: 145px; object-fit: cover; }
+    .ad-card-body { padding: 9px; }
+    .ad-title { font-size: 13.5px; font-weight: bold; color: var(--gold); margin-bottom: 3px; }
+    .ad-desc { font-size: 11.5px; color: var(--text-muted); }
+
+    /* الشريط السفلي */
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 54px; background: #110c24; border-top: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-around; align-items: center; z-index: 30; }
+    .nav-item { position: relative; display: flex; flex-direction: column; align-items: center; font-size: 10.5px; color: var(--text-muted); cursor: pointer; background: none; border: none; }
+    .nav-item.active { color: var(--gold); font-weight: bold; }
+
+    /* النوافذ المنبثقة */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.78); display: none; align-items: center; justify-content: center; z-index: 60; padding: 14px; }
+    .modal-overlay.open { display: flex; }
+    .modal-box { background: #1b1436; border: 1px solid rgba(255,255,255,0.16); border-radius: 16px; width: 100%; max-width: 390px; padding: 14px; max-height: 85vh; overflow-y: auto; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-weight: bold; font-size: 14.5px; }
+    .close-btn { background: none; border: none; color: #fff; font-size: 18px; cursor: pointer; }
+    .action-list { display: flex; flex-direction: column; gap: 7px; }
+    .action-btn { background: var(--bg-glass); border: 1px solid rgba(255,255,255,0.12); color: #fff; padding: 8px 10px; border-radius: 10px; text-align: center; cursor: pointer; font-size: 12px; }
+    .action-btn.danger { background: rgba(239, 68, 68, 0.2); border-color: #ef4444; color: #fca5a5; }
+    .vip-badge { padding: 2px 7px; border-radius: 6px; font-size: 10px; font-weight: bold; background: linear-gradient(90deg, var(--gold-deep), var(--gold)); color: #000; }
+  </style>
+</head>
+<body>
+  <!-- شريط إعلان عابر لجميع الغرف مكبّر للأسفل مع زر جو -->
+  <div id="globalBannerTicker">
+    <div class="ticker-marquee-wrap">
+      <div id="globalBannerText" class="ticker-text"></div>
+    </div>
+    <button id="globalBannerGoBtn" class="ticker-go-btn" onclick="goToBannerRoom()">جو</button>
+  </div>
+
+  <!-- أيقونة الغرفة المصغّرة عند الضغط على تصغير -->
+  <button id="minimizedRoomPill" type="button" onclick="restoreMinimizedRoom()">
+    <img id="minimizedRoomAvatar" src="" alt="Room" />
+    <span id="minimizedRoomLabel">الغرفة</span>
+  </button>
+
+  <!-- إشعار القنبلة لمدة 5 ثوانٍ مع زر تأكيد -->
+  <div id="bombClaimToast">
+    <div>
+      <div id="bombToastTitle" style="font-size:12px; font-weight:900; color:var(--gold);">💣 انفجرت القنبلة!</div>
+      <div id="bombToastDesc" style="font-size:11px; color:#e9d5ff; margin-top:2px;">اضغط تأكيد خلال 5 ثوانٍ لاستلام جائزتك</div>
+    </div>
+    <button class="bomb-claim-btn" onclick="confirmBombReward()">تأكيد <span id="bombCountdownSec">5</span>s</button>
+  </div>
+
+  <!-- شاشة تسجيل الدخول وإعداد الحساب المستقل -->
+  <div id="authScreen">
+    <div class="auth-box">
+      <div style="text-align:center;">
+        <span class="sky-badge-pill">🎙️ غرف صوتية وتفاعل مباشر</span>
+      </div>
+      <div class="sky-logo-hero">✨ سكاي • SKY ✨</div>
+      <div class="auth-sub">كل حساب مستقل ببياناته واسمه وصورته وID خاص به</div>
+
+      <div id="authStep1">
+        <input id="authContactInput" class="auth-input" type="text" placeholder="حساب الدخول أو رقم الهاتف" />
+        <input id="authPassInput" class="auth-input" type="password" placeholder="كلمة المرور" />
+        <button class="auth-btn" onclick="sendAuthOtp()">إرسال رمز التأكيد</button>
+      </div>
+
+      <div id="authStep2" style="display:none;">
+        <div id="authOtpNotice" style="font-size:12px; color:var(--gold); margin-bottom:8px; text-align:center;"></div>
+        <input id="authOtpInput" class="auth-input" type="text" placeholder="أدخل رمز التأكيد المرسل" />
+        <button class="auth-btn" onclick="verifyOtpAndOpenProfileSetup()">تأكيد والانتقال لإعداد حسابك</button>
+        <button class="action-btn" style="width:100%; margin-top:8px;" onclick="backAuthStep1()">تغيير البيانات</button>
+      </div>
+
+      <div id="authStepProfileSetup" style="display:none;">
+        <div style="font-size:13px; font-weight:bold; color:var(--gold); text-align:center; margin-bottom:8px;">
+          ✨ إعداد ملفك الشخصي المستقل
+        </div>
+        <img id="setupAvatarPreview" class="setup-avatar-preview" src="" alt="Avatar" />
+        <input id="setupNameInput" class="auth-input" type="text" placeholder="اكتب اسمك في البرنامج..." oninput="refreshSetupDefaultAvatar()" />
+        <label class="action-btn" style="display:block; margin-bottom:8px; cursor:pointer; border-color:var(--gold); color:var(--gold);">
+          🖼️ اختيار صورة شخصية من الهاتف (أي صيغة)
+          <input type="file" accept="image/*,.png,.jpg,.jpeg,.webp,.gif,.bmp,.heic,.heif,.avif,.svg" style="display:none;" onchange="handleSetupAvatarChange(event)" />
+        </label>
+        <button class="auth-btn" onclick="finishProfileSetupAndEnter()">حفظ والدخول إلى سكاي</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- الشريط العلوي داخل الغرفة فقط -->
+  <header id="roomTopBar" class="top-bar">
+    <div class="room-info">
+      <img id="topRoomAvatar" class="room-avatar" src="" alt="Room" onclick="event.stopPropagation(); switchSection('profile');" title="ملفي الشخصي" />
+      <div onclick="switchSection('rooms')">
+        <div id="topOwnerTitle" class="room-title"></div>
+        <div id="topRoomMeta" class="room-id"></div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" onclick="openRoomUsersModal()">👥 <span id="roomUsersCount">0</span></button>
+      <button class="icon-btn gold" onclick="openCupModal()">🏆</button>
+      <button class="icon-btn gold" onclick="openVipModal()">👑</button>
+      <button class="icon-btn power" onclick="openRoomPowerModal()" title="خيارات الغرفة">⏻</button>
+    </div>
+  </header>
+
+  <main class="main-view">
+    <!-- 1. قسم الغرف -->
+    <section id="sec-rooms" class="view-section active">
+      <div class="rooms-header">
+        <div class="tabs-row">
+          <button id="tabAllRooms" class="tab-pill active" onclick="filterRooms('all')">كل الغرف</button>
+          <button id="tabFollowedRooms" class="tab-pill" onclick="filterRooms('followed')">متابع</button>
+          <button class="icon-btn gold" id="roomsLangBtn" onclick="openLanguageModal()" title="اللغة">🌐 <span id="roomsLangLabel">العربية</span></button>
+        </div>
+        <div class="rooms-right-actions">
+          <button class="icon-btn" id="searchIdBtn" onclick="openSearchRoomByIdModal()">🔍 <span id="searchIdLabel">بحث ID</span></button>
+          <button class="create-room-btn" onclick="openCreateRoomModal()">
+            <span>+</span>
+            <span id="createRoomLabel">إنشاء غرفة جديدة</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="flagsStrip" class="flags-strip"></div>
+      <div id="roomsGrid" class="rooms-grid"></div>
+    </section>
+
+    <!-- 2. قسم الغرفة والمايكات -->
+    <section id="sec-room-view" class="view-section room-canvas-bg">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; gap:6px; flex-wrap:wrap;">
+        <button class="icon-btn" id="backToRoomsBtn" onclick="switchSection('rooms')">⬅️ الغرف</button>
+        <div style="display:flex; gap:5px; align-items:center;">
+          <button class="icon-btn" id="inviteIdBtn" onclick="openInviteByIdModal()">➕ دعوة ID</button>
+          <button class="icon-btn" id="followRoomBtn" onclick="toggleFollowCurrentRoom()">⭐ <span id="followBtnText">متابعة</span></button>
+        </div>
+      </div>
+
+      <div id="micsGrid" class="mics-grid mics-9"></div>
+
+      <!-- القنبلة على اليسار تحت المايكات وتحتها الصناديق الملوّنة -->
+      <div class="room-side-widgets">
+        <button type="button" class="bomb-trigger-btn" onclick="detonateRoomBomb()">
+          <span class="bomb-icon-pulse">💣</span>
+          <span>قنبلة (<span id="bombProgressLabel">0</span>)</span>
+        </button>
+        <div id="colorBoxesStrip" class="color-boxes-strip"></div>
+      </div>
+
+      <div class="chat-tabs">
+        <button id="chatTabAll" class="chat-tab active" onclick="setChatFilter('all')">جميع</button>
+        <button id="chatTabChat" class="chat-tab" onclick="setChatFilter('chat')">دردشة</button>
+        <button id="chatTabGift" class="chat-tab" onclick="setChatFilter('gift')">هدية</button>
+      </div>
+
+      <div id="roomChatBox" class="chat-box"></div>
+
+      <div class="chat-input-row">
+        <input id="roomChatInput" class="chat-input" type="text" placeholder="اكتب رسالتك..." />
+        <button class="send-btn" id="sendRoomMsgBtn" onclick="sendRoomMessage()">إرسال</button>
+      </div>
+
+      <div class="room-bottom-tools">
+        <button class="room-tool-btn gold" id="toolGiftBtn" onclick="openGiftBoxModal('normal', 1)">🎁 هدية</button>
+        <button class="room-tool-btn" id="roomMsgBadgeBtn" onclick="openRoomMessagesShortcut()">
+          ✉️ رسائل
+          <span id="roomUnreadDot" class="unread-red-dot"></span>
+        </button>
+        <button class="room-tool-btn" id="muteRoomSpeakerBtn" onclick="toggleRoomSpeakerMute()">🔊</button>
+        <button class="room-tool-btn" id="muteMyMicBtn" onclick="toggleMyMicMute()">🎙️</button>
+        <button class="room-tool-btn" id="toolEmojiBtn" onclick="openEmojiPickerModal('default')">😄</button>
+        <button class="room-tool-btn" id="toolGamesBtn" onclick="openGamesModal()">🎮 ألعاب</button>
+        <button class="room-tool-btn" onclick="openRoomSettingsModal()" title="إعدادات الغرفة">⚙️</button>
+        <button class="room-tool-btn" id="toolMusicBtn" onclick="openMusicStudioModal()" title="قائمة الأغاني">🎵</button>
+      </div>
+    </section>
+
+    <!-- 3. قسم نشاط -->
+    <section id="sec-activity" class="view-section">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 id="activityHeading" style="font-size:15px;">📢 نشاط وإعلانات العملاء</h3>
+        <button class="create-room-btn" id="addActivityBtn" onclick="openAddActivityModal()">+ نشر جديد</button>
+      </div>
+      <div id="adsFeedContainer"></div>
+    </section>
+
+    <!-- 4. قسم الرسائل -->
+    <section id="sec-messages" class="view-section">
+      <div id="messagesHeading" style="font-size:17px; font-weight:bold; margin-bottom:8px;">الرسائل</div>
+      <div class="tabs-row">
+        <button id="tabFriends" class="tab-pill active" onclick="switchMsgTab('friends')">الأصدقاء</button>
+        <button id="tabChats" class="tab-pill" onclick="switchMsgTab('chats')">الرسائل الخاصة</button>
+        <button id="tabInvites" class="tab-pill" onclick="switchMsgTab('invites')">دعوات الانضمام</button>
+      </div>
+      <div id="friendsListView"></div>
+      <div id="privateChatView" style="display:none;">
+        <button class="icon-btn" style="margin-bottom:8px;" onclick="backToFriendsList()">⬅️ رجوع</button>
+        <div id="pmChatTitle" style="font-weight:bold; margin-bottom:8px;"></div>
+        <div id="pmChatBox" class="chat-box" style="height:210px;"></div>
+        <div class="chat-input-row">
+          <input id="pmChatInput" class="chat-input" type="text" placeholder="اكتب رسالة خاصة..." />
+          <button class="send-btn" onclick="sendPrivateMessage()">إرسال</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. قسم أنا -->
+    <section id="sec-profile" class="view-section">
+      <div style="background:var(--bg-card); padding:12px; border-radius:16px; border:1px solid rgba(255,255,255,0.1);">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+          <img id="myAvatar" class="room-avatar" style="width:52px; height:52px;" src="" alt="Me" />
+          <div>
+            <div id="myNameDisplay" style="font-size:15px; font-weight:bold;"></div>
+            <div id="myIdDisplay" style="font-size:11.5px; color:var(--text-muted);"></div>
+            <div style="display:flex; gap:6px; align-items:center; margin-top:3px;">
+              <span id="myVipDisplay" class="vip-badge"></span>
+              <span id="myCrownDisplay" style="font-size:11.5px; color:var(--gold);"></span>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:6px; margin-bottom:8px;">
+          <input id="editNameInput" class="chat-input" type="text" placeholder="تعديل الاسم..." />
+          <button class="send-btn" onclick="updateMyName()">حفظ</button>
+        </div>
+
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <label class="action-btn" style="flex:1; cursor:pointer;">
+            🖼️ تغيير الصورة (أي صيغة)
+            <input type="file" accept="image/*,.png,.jpg,.jpeg,.webp,.gif,.bmp,.heic,.heif,.avif,.svg" style="display:none;" onchange="handleAvatarUpload(event)" />
+          </label>
+          <button class="action-btn" style="flex:1; border-color:var(--gold); color:var(--gold);" onclick="openMyRoomOrCreatePrompt()">
+            🚪 غرفتي الخاصة
+          </button>
+          <button class="action-btn danger" style="width:100%; margin-top:2px;" onclick="logoutCurrentAccount()">
+            🚪 تسجيل خروج / تبديل الحساب
+          </button>
+        </div>
+      </div>
+
+      <div class="me-icons-grid">
+        <div class="me-tile" onclick="openWalletAndRechargeModal('wallet')">
+          <div class="me-tile-icon">💰</div>
+          <div>المحفظة والشحن</div>
+          <div id="meCoinsMini" style="font-size:11px; color:var(--gold);">0</div>
+        </div>
+        <div class="me-tile" onclick="openAgencyModal()">
+          <div class="me-tile-icon">🏢</div>
+          <div>الوكالة</div>
+        </div>
+        <div class="me-tile" onclick="openEntriesAndCrownModal()">
+          <div class="me-tile-icon">🚘</div>
+          <div>الدخوليات والتاج</div>
+        </div>
+        <div class="me-tile" onclick="openVipModal()">
+          <div class="me-tile-icon">👑</div>
+          <div>VIP والإطارات</div>
+        </div>
+        <div class="me-tile" onclick="openJoinedRoomModal()">
+          <div class="me-tile-icon">🤝</div>
+          <div>غرفة انضمامي</div>
+        </div>
+        <div class="me-tile" onclick="openGiftsSentModal()">
+          <div class="me-tile-icon">🎁</div>
+          <div>هدايا أرسلتها</div>
+        </div>
+      </div>
+
+      <div id="meGiftsShelf" class="me-gifts-shelf"></div>
+    </section>
+  </main>
+
+  <!-- الشريط السفلي -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-rooms" onclick="switchSection('rooms')">🏠<span id="navLblRooms">الغرف</span></button>
+    <button class="nav-item" id="nav-activity" onclick="switchSection('activity')">📢<span id="navLblActivity">نشاط</span></button>
+    <button class="nav-item" id="nav-messages" onclick="switchSection('messages')">💬<span id="navLblMessages">الرسائل</span><span id="navUnreadDot" class="unread-red-dot" style="top:0; right:6px;"></span></button>
+    <button class="nav-item" id="nav-profile" onclick="switchSection('profile')">👤<span id="navLblProfile">أنا</span></button>
+  </nav>
+
+  <!-- نافذة منبثقة عامة -->
+  <div id="modalOverlay" class="modal-overlay" onclick="closeModalOnBackdrop(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <span id="modalTitle">نافذة</span>
+        <button class="close-btn" onclick="closeModal()">✖</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
 
